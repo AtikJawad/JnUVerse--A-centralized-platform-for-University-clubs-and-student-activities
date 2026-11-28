@@ -47,3 +47,20 @@ Run: `cd backend && python -m pytest`. **Result (2026-11-28):** all backend test
 
 ## 5. Status codes (unchanged, enforced by the sweep)
 `200` ok · `201` created · `204` deleted · `400` invalid input · `401` not logged in · `403` wrong role or someone else's object · `404` not found or hidden draft · `409` state conflict (full event, already reviewed, locked event) · `415` wrong content type (for example JSON sent to an image upload).
+
+---
+
+## 6. Follow-up: answers to the frontend review (requests 7 to 9)
+
+| # | Request | Answer |
+|:---:|---|---|
+| 7 | `attendance_rate` above 100 % in `GET /api/analytics/student-activity/` | **Confirmed and fixed.** The numerator counted attended registrations of events that had started but not ended, while the denominator counted only ended events. Both now use ended published events, so the rate can never exceed 100 %. `events_attended` is unchanged (still all attended registrations). A regression test was added. After deploying, demo1 should show 100 % or below. |
+| 8 | Logins in `LOCAL_TEST_STACK.md` | **Fixed in the command.** `bootstrap_local_demo` now creates every demo account (`club1@…`, `democlub1…5@…`, `demo1…5@…`) with `Str0ng-Pass-123`, and the guide lists all of them. If your local database was already bootstrapped, the existing demo accounts keep `Demo-Pass-12345` until you reset the demo data (`seed_demo_events --reset` then the seed again) or drop and recreate the local database. |
+| 9 | macOS steps | **Added** to `LOCAL_TEST_STACK.md` (Homebrew PostgreSQL, `source venv/bin/activate`, `export`). |
+
+### Confirmation of the API points in section 5.6 (UML validation)
+Confirmed correct, the implementation is the reference:
+- Student registration with no matching record returns **400**; invalid login returns **400** ("Invalid credentials."); registering for a full or cancelled event returns **409**; rating not allowed returns **403** (not registered) or **409** (event not published, not ended, or window over).
+- A collaboration's related event is linked **when the request is sent** (own published event that has not ended). Accepting only records the partnership.
+- `ContentReport` and `EventRegistration.attended` exist in the backend and were missing from the class diagram. The club logo is the uploaded `logo_image`, with the old URL kept only as a fallback.
+- Notifications are sent for membership request and decision, event published, updated and cancelled, and collaboration request, response and cancellation. Re-requesting membership after rejected, left or removed is allowed and resets the same record to pending.

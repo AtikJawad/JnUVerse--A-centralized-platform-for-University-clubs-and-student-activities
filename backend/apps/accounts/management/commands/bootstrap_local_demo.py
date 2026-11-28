@@ -25,7 +25,7 @@ class Command(BaseCommand):
         Club.objects.get_or_create(
             operator=op, defaults={"name": "JnU Research Society", "description": "Research club",
                                    "contact_email": "club1@example.com"})
-        call_command("seed_demo_events")
+        call_command("seed_demo_events", password=DEMO_PASSWORD)  # every demo login uses one password
         self.stdout.write(self.style.SUCCESS(
-            f"Local demo ready. Operator: club1@example.com, students: demo1..demo5@demo.jnuverse.test, "
-            f"password: {DEMO_PASSWORD}"))
+            f"Local demo ready. Operators: club1@example.com, democlub1..democlub5@demo.jnuverse.test; "
+            f"students: demo1..demo5@demo.jnuverse.test; password for all: {DEMO_PASSWORD}"))

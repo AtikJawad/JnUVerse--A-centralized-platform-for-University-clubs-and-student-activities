@@ -1,8 +1,10 @@
-# Local test stack — step by step (Windows PowerShell)
+# Local test stack — step by step (Windows and macOS)
 
 Goal: run the backend on **your own computer** with its **own empty PostgreSQL database**, so you can test uploads, approvals, attendance and reports without touching the shared Supabase database.
 
 You need: PostgreSQL installed and running (the same one `pytest` already uses), the backend `venv`, and Node for the frontend.
+
+**Which section do I follow?** Windows: the steps below. macOS: jump to **macOS version** at the end of this file. Only the shell commands differ; the `python manage.py ... --settings=config.settings_local` lines are identical on both.
 
 Every backend command below ends with `--settings=config.settings_local`. That flag is what points Django at the local database. **Never leave it out**, or the command uses the shared Supabase database.
 
@@ -74,7 +76,8 @@ Make sure `frontend\.env` contains `VITE_API_BASE_URL=http://127.0.0.1:8000`. Op
 ### Logins (password for all: `Str0ng-Pass-123`)
 | Who | Login |
 |---|---|
-| Club operator | `club1@example.com` |
+| Main club operator (JnU Research Society) | `club1@example.com` |
+| Other demo club operators | `democlub1@demo.jnuverse.test` to `democlub5@demo.jnuverse.test` |
 | Students | `demo1@demo.jnuverse.test` to `demo5@demo.jnuverse.test` |
 
 Anything you change (uploads, approvals, attendance, reports) stays in your local database only.
@@ -115,3 +118,36 @@ Uploaded images are saved in `backend\media_local\` (ignored by git).
 | Frontend shows the real (Supabase) data | The backend was started without `--settings=config.settings_local`. Stop it and restart with the flag. |
 
 Backend automated tests are separate: `python -m pytest` (from `backend\`) creates and removes its own temporary database each time.
+
+---
+
+## macOS version (zsh / Terminal)
+
+Same steps as Part A and B. Only these commands change.
+
+**Install and start PostgreSQL (once):**
+```
+brew install postgresql@16
+brew services start postgresql@16
+createdb jnuverse_local
+```
+Homebrew creates a superuser named after your Mac login, with no password. Tell Django to use it (do this in every new Terminal window before the backend commands):
+```
+export LOCAL_DB_USER="$(whoami)"
+export LOCAL_DB_PASSWORD=""
+```
+
+**Backend (Terminal 1):**
+```
+cd /path/to/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/backend
+source venv/bin/activate
+export LOCAL_DB_USER="$(whoami)"
+export LOCAL_DB_PASSWORD=""
+python manage.py shell --settings=config.settings_local -c "from django.conf import settings; d=settings.DATABASES['default']; print(d['HOST'], d['NAME'])"   # must print: localhost jnuverse_local
+python manage.py migrate --settings=config.settings_local
+python manage.py bootstrap_local_demo --settings=config.settings_local
+python manage.py runserver --settings=config.settings_local
+```
+(`migrate` and `bootstrap_local_demo` are needed only the first time.)
+
+**Frontend (Terminal 2):** `cd .../frontend`, `npm run dev`. **Tests (Terminal 3):** `npm run test:resilience` works as is, because the script's default Chrome path is the macOS one. Reset commands in Part C are the same.

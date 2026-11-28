@@ -148,7 +148,9 @@ class StudentActivityView(APIView):
         now = timezone.now()
         regs = EventRegistration.objects.filter(student=profile, status=EventRegistration.Status.REGISTERED)
         attended = regs.filter(attended=True).count()
-        ended = regs.filter(event__status=Event.Status.PUBLISHED, event__ends_at__lt=now).count()
+        ended_regs = regs.filter(event__status=Event.Status.PUBLISHED, event__ends_at__lt=now)
+        ended = ended_regs.count()
+        attended_ended = ended_regs.filter(attended=True).count()  # same set as the denominator: rate <= 100
         joined = ClubMembership.objects.filter(student=profile, status=ClubMembership.Status.APPROVED).count()
         ratings = EventRating.objects.filter(student=profile).count()
         return Response({
@@ -156,7 +158,7 @@ class StudentActivityView(APIView):
             "clubs_followed": ClubFollow.objects.filter(student=profile).count(),
             "events_registered": regs.count(),
             "events_attended": attended,
-            "attendance_rate": pct(attended, ended),
+            "attendance_rate": pct(attended_ended, ended),
             "ratings_given": ratings,
             "activity_score": joined + attended + ratings,
         })

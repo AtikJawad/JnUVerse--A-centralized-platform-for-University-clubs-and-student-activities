@@ -141,6 +141,16 @@ def test_student_activity(api, club, login, seeded):
     assert r.data["events_attended"] == 0 and r.data["attendance_rate"] == 0.0 and r.data["activity_score"] == 0
 
 
+def test_student_attendance_rate_never_exceeds_100(api, club, login, seeded):
+    _, students = seeded
+    now = timezone.now()
+    ongoing = make_event(club, title="Ongoing", starts_at=now - timedelta(hours=1), ends_at=now + timedelta(hours=2))
+    EventRegistration.objects.create(event=ongoing, student=students[0], attended=True)
+    as_user(api, login, "an0@example.com")  # attended one ended event and is attending one still running
+    r = api.get(f"{BASE}/student-activity/")
+    assert r.data["events_attended"] == 2 and r.data["attendance_rate"] == 100.0
+
+
 def test_student_activity_empty_and_permissions(api, club, login):
     make_student()
     as_user(api, login, "s1@example.com")
