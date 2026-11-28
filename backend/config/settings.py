@@ -56,6 +56,11 @@ SECRET_KEY = env(
 
 DEBUG = env_bool("DJANGO_DEBUG", default=True)
 
+_DEV_SECRET_KEY = "dev-only-insecure-secret-key-change-me"
+if not DEBUG and SECRET_KEY == _DEV_SECRET_KEY:
+    # Fail fast: production must never run with the public development key.
+    raise RuntimeError("DJANGO_SECRET_KEY must be set to a real secret when DJANGO_DEBUG is False.")
+
 ALLOWED_HOSTS = env_list("DJANGO_ALLOWED_HOSTS", default="localhost,127.0.0.1")
 
 # ---------------------------------------------------------------------------
@@ -204,7 +209,14 @@ REST_FRAMEWORK = {
     "DEFAULT_AUTHENTICATION_CLASSES": (
         "rest_framework_simplejwt.authentication.JWTAuthentication",
     ),
-    
+    # Light rate limits on login and registration (see apps/accounts/throttles.py).
+    "DEFAULT_THROTTLE_RATES": {
+        "login": env("THROTTLE_LOGIN", "30/min"),                      # per IP
+        "login_identifier": env("THROTTLE_LOGIN_IDENTIFIER", "10/min"),  # per account
+        "register": env("THROTTLE_REGISTER", "20/hour"),               # per IP
+    },
+    # Number of proxies in front of the app (leave unset unless you know it; see docs/SECURITY_REVIEW.md).
+    "NUM_PROXIES": int(env("THROTTLE_NUM_PROXIES")) if env("THROTTLE_NUM_PROXIES") else None,
 }
 
 # ---------------------------------------------------------------------------
@@ -239,6 +251,11 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 if not DEBUG:
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True
+    # Render already redirects HTTP to HTTPS at its edge, so SECURE_SSL_REDIRECT stays off (opt in with env).
+    SECURE_SSL_REDIRECT = env_bool("SECURE_SSL_REDIRECT", default=False)
+    SECURE_HSTS_SECONDS = int(env("SECURE_HSTS_SECONDS", 2592000))  # 30 days
+    SECURE_CONTENT_TYPE_NOSNIFF = True
+    X_FRAME_OPTIONS = "DENY"
 
 
 

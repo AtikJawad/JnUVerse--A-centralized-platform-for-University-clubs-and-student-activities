@@ -99,3 +99,20 @@ def test_club_rules(club):
         make_club("test club", "dup@example.com")
     with must_fail():  # one club per operator
         Club.objects.create(operator=club.operator, name="Second Club")
+
+# ---- every declared constraint really exists in the database (catches missing migrations) ----
+from django.apps import apps  # noqa: E402
+from django.core.management import call_command  # noqa: E402
+from django.db import connection  # noqa: E402
+
+DECLARED = sorted((m._meta.db_table, c.name) for m in apps.get_models() for c in m._meta.constraints)
+
+
+@pytest.mark.parametrize("table,name", DECLARED, ids=[f"{t}.{n}" for t, n in DECLARED])
+def test_declared_constraint_exists_in_database(table, name):
+    with connection.cursor() as cursor:
+        assert name in connection.introspection.get_constraints(cursor, table)
+
+
+def test_models_and_migrations_are_in_sync():
+    call_command("makemigrations", "--check", "--dry-run", verbosity=0)  # exits non-zero if a migration is missing

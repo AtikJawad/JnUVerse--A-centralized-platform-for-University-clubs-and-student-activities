@@ -3,11 +3,12 @@
 **A Centralized Platform for University Clubs & Student Activities**
 Jagannath University (JnU), Bangladesh — Software Engineering course project.
 
-> Status: **Week 3 of 10: Clubs and Memberships**  
-> - **Backend:** Completed through Week 3 (accounts, clubs, follow/unfollow, membership workflow).  
-> - **Frontend:** Completed through Week 3 — Club directory explorer, search & filtering, detailed club profiles, follow/unfollow toggle, membership application workflow, student portal, operator member management, and Stitch design system verified.  
+> Status: **Week 10 of 10: Finalization and delivery** — all planned features are built.  
+> - **Backend:** accounts and student verification, clubs and memberships, events and registration, attendance, notices and notifications, ratings, collaboration, content reports, dashboards, five analytical reports, club logo and event banner uploads, rate limiting. 64 API operations (see `docs/api/openapi.yml`, served at `/api/docs/`).  
+> - **Frontend:** all screens integrated and tested (Week 9 integration test report in `frontend/docs/testing/`).  
 > - **Frontend Primary Guide:** [`frontend/FRONTEND_README.md`](frontend/FRONTEND_README.md) | [10-Week Workflow Logs](frontend/docs/workflow/)  
-> - **Backend Integration Handoff:** [`backend/FRONTEND_REQUIREMENTS.md`](backend/FRONTEND_REQUIREMENTS.md) | [Weekly Handoff Docs](backend/docs/frontend-handoff/)  
+> - **Backend Handoffs:** [`backend/FRONTEND_REQUIREMENTS.md`](backend/FRONTEND_REQUIREMENTS.md) | [Weekly Handoff Docs](backend/docs/frontend-handoff/)  
+> - **Final docs:** [Security review](backend/docs/SECURITY_REVIEW.md) | [Demo runbook](backend/docs/DEMO_RUNBOOK.md) | [Local test stack](backend/docs/LOCAL_TEST_STACK.md)  
 
 ---
 
@@ -35,8 +36,11 @@ The system defines two system-level roles:
   student record stored in the database (records imported by the team;
   implemented in Week 2).
 - **Event feedback is rating-only** — no written comments.
-- **Five analytical reports** are planned; their specifications will be
-  decided in a later week (Week 8 in the plan).
+- **Five analytical reports** are implemented (Week 8): department-wise
+  participation, post-event rating, club vs club, student activity, and a
+  club's own report. Operators mark event attendance to feed them.
+- Clubs can upload a **logo** and events a **banner** (images are stored in
+  Supabase Storage; the database keeps only the file path).
 
 ## 2. Technology Stack
 
@@ -44,7 +48,7 @@ The system defines two system-level roles:
 |---|---|
 | Frontend | React + Vite + JavaScript + Tailwind CSS + ESLint |
 | Backend | Python + Django + Django REST Framework |
-| Database | PostgreSQL, hosted on **Supabase** |
+| Database | PostgreSQL, hosted on **Supabase** (images in Supabase Storage) |
 | API | REST API, documented with OpenAPI/Swagger |
 | Authentication | JWT with Role-Based Access Control (RBAC) |
 | Version Control | Git + GitHub |
@@ -86,7 +90,9 @@ JnUVerse/
 │   │   ├── notifications/     # MVP notification audiences
 │   │   ├── feedback/          # Post-event ratings (rating-only)
 │   │   ├── collaborations/    # Club-to-club collaboration requests
-│   │   └── reports/           # Reporting inappropriate clubs/events
+│   │   ├── reports/           # Reporting inappropriate clubs/events
+│   │   ├── dashboard/         # Student and operator dashboards
+│   │   └── analytics/         # The five analytical reports
 │   ├── requirements.txt
 │   └── .env.example           # copy to .env locally — never commit .env
 │
@@ -116,7 +122,6 @@ JnUVerse/
 ```
 
 ## 5. Setup & Run Instructions
-after migrate, run python manage.py import_student_records data\student_records_sample.csv, with the team’s real list kept out of git.
 
 ### Prerequisites
 - Node.js 18+ and npm
@@ -137,8 +142,16 @@ cp .env.example .env
 # DJANGO_SECRET_KEY — never commit this file
 
 python manage.py migrate
+python manage.py import_student_records data/student_records_sample.csv   # sample list; keep the real list out of git
 python manage.py runserver
 ```
+
+Optional demo data: `python manage.py seed_demo_events` (`--reset` removes it again; add
+`--allow-remote` when the database is not local). To work without touching the shared
+database, use the local stack: [`backend/docs/LOCAL_TEST_STACK.md`](backend/docs/LOCAL_TEST_STACK.md).
+
+Production needs `DJANGO_DEBUG=False` and a real `DJANGO_SECRET_KEY` (the app refuses to start
+otherwise); see [`backend/docs/SECURITY_REVIEW.md`](backend/docs/SECURITY_REVIEW.md) section 7.
 
 The API will be available at `http://127.0.0.1:8000/`. A basic health-check
 endpoint is available at `http://127.0.0.1:8000/api/health/`.
@@ -163,11 +176,17 @@ placeholder homepage will show whether the frontend can successfully reach
 the backend's health-check endpoint.
 
 ### Running tests
+```bash
 cd backend
 pip install -r requirements-dev.txt
 # local PostgreSQL only; defaults: user postgres, password postgres, localhost:5432
 # override with TEST_DB_PASSWORD / TEST_DB_PORT / TEST_DB_USER if needed
 python -m pytest
+```
+The backend suite covers every module, database constraints, concurrent last-seat
+registration, the four end-to-end user journeys, rate limiting, and a sweep that
+calls every route with invalid input and asserts no server error. Frontend checks:
+`cd frontend && npm run audit:api` (contract) and `npm run test:resilience`.
 
 
 ## 6. Development Plan & Current Status
@@ -187,36 +206,25 @@ The project follows the **10-week development plan** (`10_week_development_plan.
 | 9 | Integration & testing |
 | 10 | Finalization & delivery |
 
-**Week 1 — what exists in the repository:**
-- Locked repository structure (backend, frontend, docs)
-- Django project (`config`) and seven app skeletons, registered in
-  `INSTALLED_APPS`; the only model is a placeholder `accounts.User` role
-  definition (Student / Club Officer)
-- Settings read from environment variables, pre-wired for Supabase PostgreSQL
-- A minimal `/api/health/` endpoint
-- React + Vite + Tailwind + ESLint scaffold with a placeholder page that
-  calls `/api/health/`
-- `.gitignore`, `requirements.txt`, `package.json`
+**Delivered (all weeks):** the full feature set listed in the status block at the top, with
+the frontend integrated against all 64 API operations.
 
-**Verification status (be honest about it):**
-- club list, detail and update; follow and unfollow; the full membership workflow (request, approve, reject, leave, remove, rejoin); and 57 automated tests on a local PostgreSQL.
-
-**Not implemented yet (later weeks):**  events, notices and notifications, ratings, collaboration, reports, and the five analytical reports.
+**Known limitations** (details in `backend/docs/SECURITY_REVIEW.md`): no password reset or
+email notifications, logout does not revoke tokens, no executive-committee feature,
+no moderation interface for content reports (Django admin only).
 
 ## 7. Team & Roles
 
-Responsibilities come from the team's role matrix. Individual Week 1
-contributions have **not** been recorded in this repository yet — each owner
-should add theirs to `docs/weekly-progress/` rather than have them assumed here.
+Responsibilities come from the team's role matrix.
 
-| Member | Course role | Responsibility | Week 1 contribution |
-|---|---|---|---|
-| Tahmida Aziza | Requirement Engineer | Requirements, use cases, documentation | TBD by member |
-| Md Sohag | Database Designer | ERD, schema, relationships | TBD by member |
-| Lutfun Nahar | UML Designer | Use Case, Class, Activity, Sequence diagrams | TBD by member |
-| Md Jahid Hasan | UI Designer | Wireframes, UI/UX consistency | TBD by member |
-| Anik Khondokar | MVC Coder (Frontend) | React/Vite implementation | TBD by member |
-| Atik Jawad | MVC Coder (Backend, Database) | Django/DRF, APIs, business logic | TBD by member |
-| Sheak Noor Muhammad Nabil | Tester | Test cases, integration testing, validation | TBD by member |
+| Member | Course role | Responsibility |
+|---|---|---|
+| Tahmida Aziza | Requirement Engineer | Requirements, use cases, documentation |
+| Md Sohag | Database Designer | ERD, schema, relationships |
+| Lutfun Nahar | UML Designer | Use Case, Class, Activity, Sequence diagrams |
+| Md Jahid Hasan | UI Designer | Wireframes, UI/UX consistency |
+| Anik Khondokar | MVC Coder (Frontend) | React/Vite implementation |
+| Atik Jawad | MVC Coder (Backend, Database) | Django/DRF, APIs, business logic |
+| Sheak Noor Muhammad Nabil | Tester | Test cases, integration testing, validation |
 
 

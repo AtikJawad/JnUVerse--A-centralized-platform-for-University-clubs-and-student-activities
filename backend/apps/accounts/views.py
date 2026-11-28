@@ -12,9 +12,11 @@ from .serializers import ClubRegistrationSerializer, ClubSerializer, StudentRegi
 from .constants import DEPARTMENTS
 from .models import Interest
 from .permissions import IsStudent
+from .throttles import LoginIPThrottle, LoginIdentifierThrottle, RegistrationThrottle
 
 class StudentRegisterView(APIView):
     authentication_classes = []
+    throttle_classes = [RegistrationThrottle]
     permission_classes = [AllowAny]
 
     @extend_schema(request=StudentRegistrationSerializer, responses={201: UserSerializer})
@@ -27,6 +29,7 @@ class StudentRegisterView(APIView):
 
 class ClubRegisterView(APIView):
     authentication_classes = []
+    throttle_classes = [RegistrationThrottle]
     permission_classes = [AllowAny]
 
     @extend_schema(
@@ -46,6 +49,7 @@ class ClubRegisterView(APIView):
 
 class LoginView(APIView):
     authentication_classes = []
+    throttle_classes = [LoginIPThrottle, LoginIdentifierThrottle]
     permission_classes = [AllowAny]
 
     @extend_schema(
