@@ -193,7 +193,7 @@ export default function MyClubs() {
               </div>
               <div className="flex items-center gap-2 mt-4 pt-2 border-t border-border-subtle/60">
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                <span className="text-xs text-text-muted">Official voting &amp; activity access</span>
+                <span className="text-xs text-text-muted">Member-only notices &amp; club activity</span>
               </div>
             </div>
 
@@ -376,7 +376,7 @@ export default function MyClubs() {
                         </ClubLogo>
                         <div className="flex flex-col items-end gap-1.5">
                           <span className="px-2.5 py-0.5 rounded-full bg-surface-container-high text-on-secondary-container text-[11px] font-semibold">
-                            Chartered
+                            Verified
                           </span>
                           {club.my_membership === "approved" && (
                             <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-bold flex items-center gap-1">
@@ -403,7 +403,7 @@ export default function MyClubs() {
 
                       {/* Description */}
                       <p className="text-xs text-text-muted line-clamp-2 mb-4 leading-relaxed">
-                        {club.description || "Official university student society promoting talent, research, and campus community engagement."}
+                        {club.description || "No description yet."}
                       </p>
 
                       {/* Metrics line */}

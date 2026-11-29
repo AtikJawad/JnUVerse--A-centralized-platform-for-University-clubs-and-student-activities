@@ -169,7 +169,7 @@ export default function OperatorDashboard() {
                     verified
                   </span>
                 </div>
-                <p className="text-[13px] text-slate-500">Chartered Guild · @{slug}</p>
+                <p className="text-[13px] text-slate-500">Club Operator · @{slug}</p>
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">

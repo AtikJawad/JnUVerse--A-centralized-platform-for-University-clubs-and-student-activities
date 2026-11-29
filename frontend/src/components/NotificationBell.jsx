@@ -537,7 +537,7 @@ export default function NotificationBell() {
                 </div>
                 <p className="text-xs font-bold text-on-surface">You're all caught up!</p>
                 <p className="text-[11px] text-text-muted mt-1 max-w-[240px] leading-relaxed">
-                  Official notices, membership updates, and event reminders will appear here.
+                  Club notices, membership updates and event updates will appear here.
                 </p>
               </div>
             ) : (

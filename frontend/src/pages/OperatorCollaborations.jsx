@@ -442,7 +442,7 @@ export default function OperatorCollaborations() {
       }
 
       setActionSuccess(
-        `Partnership with ${requestToAccept.requesting_club?.name} officially accepted and sealed!`
+        `Partnership with ${requestToAccept.requesting_club?.name} accepted.`
       );
       fetchMetrics();
     } catch (err) {
@@ -608,7 +608,7 @@ export default function OperatorCollaborations() {
                   CLUB PARTNERSHIPS
                 </span>
                 <span className="w-1.5 h-1.5 rounded-full bg-primary" />
-                <span className="text-xs text-text-muted">Inter-Society Dispatch</span>
+                <span className="text-xs text-text-muted">Between clubs</span>
               </div>
               <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-on-surface">
                 Manage collaborations.
@@ -627,15 +627,11 @@ export default function OperatorCollaborations() {
                   <div className="w-2.5 h-2.5 rounded-full bg-primary animate-ping absolute opacity-75" />
                 </div>
                 <div className="flex items-center gap-1.5 text-xs">
-                  <span className="text-text-muted">Managing Authority:</span>
+                  <span className="text-text-muted">Club:</span>
                   <span className="font-bold text-on-surface truncate max-w-[180px]">
                     {user?.name || "Your Society"}
                   </span>
                 </div>
-                <span className="text-text-muted text-[12px]">·</span>
-                <span className="text-[11px] text-primary font-semibold tracking-wide hidden sm:inline">
-                  Single-Club Registry
-                </span>
               </div>
 
               {/* Propose Collaboration Primary Action Button */}
@@ -970,7 +966,7 @@ export default function OperatorCollaborations() {
                               <span className="material-symbols-outlined text-[13px]">
                                 verified
                               </span>
-                              Chartered Guild
+                              Verified Club
                             </span>
 
                             {/* Status Badge */}
@@ -1212,7 +1208,7 @@ export default function OperatorCollaborations() {
               </div>
 
               <p className="text-xs text-on-surface-variant leading-relaxed">
-                Accepting this invitation creates an official inter-club partnership between your club and{" "}
+                Accepting this invitation creates a partnership between your club and{" "}
                 <strong className="text-on-surface">{requestToAccept.requesting_club?.name}</strong>. Both clubs will be listed as public partners, and a confirmation dispatch will be sent to their executive team.
               </p>
 

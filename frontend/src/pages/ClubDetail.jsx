@@ -597,15 +597,14 @@ export default function ClubDetail() {
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary font-bold text-xs uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                      Verified Campus Guild
+                      Verified Club
                     </span>
-                    <span className="text-text-muted text-xs">· Official Registry</span>
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-on-surface">
                     {club.name}
                   </h1>
                   <p className="text-sm text-text-muted mt-0.5">
-                    Official Jagannath University society profile and student engagement registry.
+                    Club profile on JnUVerse.
                   </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
@@ -651,17 +650,17 @@ export default function ClubDetail() {
                     <div className="flex flex-col gap-1 flex-1">
                       <div className="flex items-center justify-between flex-wrap gap-2">
                         <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-on-surface">Verified Student Guild</span>
+                          <span className="font-bold text-sm text-on-surface">Club Status</span>
                           <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active Charter
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active
                           </span>
                         </div>
                         <span className="px-2 py-0.5 rounded-md bg-canvas-base text-text-muted border border-border-subtle text-[11px] font-medium flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px]">lock</span>Read-only Tier
+                          <span className="material-symbols-outlined text-[13px]">lock</span>Read-only
                         </span>
                       </div>
                       <p className="text-xs text-text-muted leading-relaxed">
-                        Chartered by Jagannath University Proctorial &amp; Student Guild Board. Verification standing is officially synchronized.
+                        Your club is listed on JnUVerse. The club name can only be changed by the platform admin.
                       </p>
                     </div>
                   </div>
@@ -675,7 +674,7 @@ export default function ClubDetail() {
                           {isEditing ? "Edit Society Profile" : "About This Society"}
                         </h2>
                         <p className="text-xs text-text-muted mt-0.5">
-                          {isEditing ? "Update logo, description, contact email and interests." : "Charter information visible to all students."}
+                          {isEditing ? "Update logo, description, contact email and interests." : "Profile information visible to all students."}
                         </p>
                       </div>
 
@@ -716,10 +715,10 @@ export default function ClubDetail() {
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center justify-between">
                             <label className="text-xs font-bold text-on-surface flex items-center gap-1">
-                              Official Chartered Club Name
+                              Club Name
                               <span className="material-symbols-outlined text-text-muted text-[14px]">lock</span>
                             </label>
-                            <span className="text-[11px] text-text-muted">Managed by Registrar</span>
+                            <span className="text-[11px] text-text-muted">Cannot be changed here</span>
                           </div>
                           <div className="w-full h-11 px-4 flex items-center bg-surface-container-low rounded-xl border border-border-subtle text-xs text-text-muted select-none">
                             {club.name}
@@ -756,7 +755,7 @@ export default function ClubDetail() {
                             value={editFormData.contact_email}
                             onChange={(e) => setEditFormData({ ...editFormData, contact_email: e.target.value })}
                             className="w-full h-11 px-4 rounded-xl bg-surface-white text-on-surface text-xs border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
-                            placeholder="e.g. contact@jnuit.org"
+                            placeholder="e.g. yourclub@gmail.com"
                           />
                         </div>
 
@@ -801,7 +800,7 @@ export default function ClubDetail() {
                             Mission Statement
                           </span>
                           <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                            {club.description || "Official university student society promoting talent, research, and campus community engagement."}
+                            {club.description || "No description yet."}
                           </p>
                         </div>
 
@@ -822,7 +821,7 @@ export default function ClubDetail() {
                             <div className="flex flex-col min-w-0">
                               <span className="text-[11px] text-text-muted">Public Contact</span>
                               <span className="text-xs font-semibold text-on-surface truncate">
-                                {club.contact_email || "Registrar Verified"}
+                                {club.contact_email || "Not provided"}
                               </span>
                             </div>
                           </div>
@@ -846,7 +845,7 @@ export default function ClubDetail() {
                             <div className="flex items-center gap-3">
                               <span className="material-symbols-outlined text-primary text-[24px]">manage_accounts</span>
                               <div className="flex flex-col">
-                                <span className="text-xs font-bold text-on-surface">Member Roster Console</span>
+                                <span className="text-xs font-bold text-on-surface">Members</span>
                                 <span className="text-[11px] text-text-muted">Review applications and approved roster.</span>
                               </div>
                             </div>
@@ -1023,11 +1022,11 @@ export default function ClubDetail() {
                   <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-primary text-[20px]">visibility</span>
-                      <h2 className="text-sm font-bold text-on-surface">Student Viewport</h2>
+                      <h2 className="text-sm font-bold text-on-surface">Student View</h2>
                     </div>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-surface-lavender text-primary text-[11px] font-bold">
                       <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
-                      Live Mirror
+                      Live preview
                     </span>
                   </div>
 
@@ -1062,7 +1061,7 @@ export default function ClubDetail() {
 
                         <div className="flex items-center gap-1.5">
                           <span className="px-2.5 py-1 rounded-full bg-surface-lavender text-primary text-[11px] font-bold">
-                            Chartered
+                            Verified
                           </span>
                         </div>
                       </div>
@@ -1095,13 +1094,13 @@ export default function ClubDetail() {
                           <span className="text-base font-extrabold text-emerald-600 flex items-center justify-center gap-0.5">
                             <span className="material-symbols-outlined text-[15px]">verified_user</span>
                           </span>
-                          <span className="text-[11px] text-text-muted">Guild Tier</span>
+                          <span className="text-[11px] text-text-muted">Verified</span>
                         </div>
                       </div>
 
                       {/* Snippet Description */}
                       <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-3">
-                        {isEditing ? editFormData.description || "Club description..." : club.description || "Official student society."}
+                        {isEditing ? editFormData.description || "Club description..." : club.description || "No description yet."}
                       </p>
 
                       {/* Public Contact Row */}
@@ -1109,7 +1108,7 @@ export default function ClubDetail() {
                         <span className="material-symbols-outlined text-primary text-[16px]">mail</span>
                         <span className="text-text-muted">Contact:</span>
                         <span className="font-semibold text-primary truncate">
-                          {isEditing ? editFormData.contact_email || "contact@jnu.ac.bd" : club.contact_email || "Official Channel"}
+                          {isEditing ? editFormData.contact_email || "No contact email" : club.contact_email || "Not provided"}
                         </span>
                       </div>
 

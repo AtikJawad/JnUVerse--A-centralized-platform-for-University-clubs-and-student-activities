@@ -11,6 +11,7 @@ import {
   YourCommunities,
 } from "../components/dashboard/StudentDashboardSections";
 import { dashboardAPI, extractErrorMessage } from "../services/api";
+import { useClubInterestCounts } from "../hooks/useClubCount";
 
 /**
  * Dashboard — Week 7 Stage 4
@@ -20,20 +21,27 @@ import { dashboardAPI, extractErrorMessage } from "../services/api";
  * "Find your community." → "Your communities." → upcoming events, plus the Stage 3 interests prompt.
  * Club operators are routed to OperatorDashboard (Stage 5) by RoleDashboard in App.jsx.
  */
-// Decorative hero "constellation" tiles (Stitch copy and colors, anim-float-1/2/3 in index.css)
+// Decorative hero "constellation" tiles (Stitch layout and colors, anim-float-1/2/3 in index.css).
+// Subtitles are live: the number of clubs that list one of the tile's interests (showcase Phase 1).
 const HERO_TILES_LEFT = [
-  { title: "Tech & Code", subtitle: "4 Active Guilds", icon: "terminal", iconClass: "bg-sky-100 text-primary-container", anim: "anim-float-1" },
-  { title: "Debate & Eloquence", subtitle: "JnU DS Lead", icon: "record_voice_over", iconClass: "bg-purple-100 text-secondary", anim: "anim-float-2 ml-6" },
-  { title: "Sports & Athletics", subtitle: "Tournaments Live", icon: "sports_cricket", iconClass: "bg-emerald-100 text-emerald-800", anim: "anim-float-3" },
+  { title: "Tech & Code", interests: ["Technology", "Programming", "Robotics"], icon: "terminal", iconClass: "bg-sky-100 text-primary-container", anim: "anim-float-1" },
+  { title: "Debate & Research", interests: ["Debate", "Research", "Literature"], icon: "record_voice_over", iconClass: "bg-purple-100 text-secondary", anim: "anim-float-2 ml-6" },
+  { title: "Sports & Athletics", interests: ["Sports"], icon: "sports_cricket", iconClass: "bg-emerald-100 text-emerald-800", anim: "anim-float-3" },
 ];
 
 const HERO_TILES_RIGHT = [
-  { title: "Photography", subtitle: "Exhibition Open", icon: "photo_camera", iconClass: "bg-orange-100 text-orange-800", anim: "anim-float-2 mr-6" },
-  { title: "Music & Drama", subtitle: "Spring Fest Prep", icon: "theater_comedy", iconClass: "bg-pink-100 text-pink-800", anim: "anim-float-1" },
-  { title: "Art & Design", subtitle: "JnU Creators", icon: "palette", iconClass: "bg-amber-100 text-amber-800", anim: "anim-float-3 mr-4" },
+  { title: "Photography", interests: ["Photography"], icon: "photo_camera", iconClass: "bg-orange-100 text-orange-800", anim: "anim-float-2 mr-6" },
+  { title: "Music & Culture", interests: ["Cultural", "Music"], icon: "theater_comedy", iconClass: "bg-pink-100 text-pink-800", anim: "anim-float-1" },
+  { title: "Service & Environment", interests: ["Social Service", "Environment"], icon: "volunteer_activism", iconClass: "bg-amber-100 text-amber-800", anim: "anim-float-3 mr-4" },
 ];
 
-function HeroTile({ tile }) {
+const HERO_TILE_GROUPS = Object.fromEntries(
+  [...HERO_TILES_LEFT, ...HERO_TILES_RIGHT].map((tile) => [tile.title, tile.interests])
+);
+
+const heroTileSubtitle = (n) => (!n ? "Explore clubs" : `${n} ${n === 1 ? "club" : "clubs"}`);
+
+function HeroTile({ tile, count }) {
   return (
     <div
       className={`pointer-events-auto ${tile.anim} flex items-center gap-3 bg-surface-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(43,52,185,0.08)]`}
@@ -43,7 +51,7 @@ function HeroTile({ tile }) {
       </div>
       <div className="flex flex-col pr-2">
         <span className="text-xs text-on-surface font-bold">{tile.title}</span>
-        <span className="text-[11px] font-bold tracking-wide text-text-muted">{tile.subtitle}</span>
+        <span className="text-[11px] font-bold tracking-wide text-text-muted">{heroTileSubtitle(count)}</span>
       </div>
     </div>
   );
@@ -51,6 +59,7 @@ function HeroTile({ tile }) {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const heroCounts = useClubInterestCounts(HERO_TILE_GROUPS);
   const isStudent = user?.role === "student";
   const firstName = user?.name ? user.name.split(" ")[0] : "Student";
   const welcomeName =
@@ -145,14 +154,14 @@ export default function Dashboard() {
             {/* Left Flank Constellation Tiles (never overlaps center content) */}
             <div className="hidden xl:flex flex-col gap-5 absolute left-8 top-1/2 -translate-y-1/2 z-10 pointer-events-none" aria-hidden="true">
               {HERO_TILES_LEFT.map((tile) => (
-                <HeroTile key={tile.title} tile={tile} />
+                <HeroTile key={tile.title} tile={tile} count={heroCounts?.[tile.title]} />
               ))}
             </div>
 
             {/* Right Flank Constellation Tiles (never overlaps center content) */}
             <div className="hidden xl:flex flex-col gap-5 absolute right-8 top-1/2 -translate-y-1/2 z-10 pointer-events-none" aria-hidden="true">
               {HERO_TILES_RIGHT.map((tile) => (
-                <HeroTile key={tile.title} tile={tile} />
+                <HeroTile key={tile.title} tile={tile} count={heroCounts?.[tile.title]} />
               ))}
             </div>
 

@@ -10,14 +10,14 @@ const HIGHLIGHTS = [
   {
     title: "JnU Club Ecosystem",
     description:
-      "Connect with verified university clubs, research societies, debate forums, and student cultural organizations in one centralized platform.",
-    tag: "30+ Active Clubs",
+      "Connect with university clubs, research societies, debate forums and cultural organizations in one place.",
+    tag: "Clubs",
   },
   {
     title: "Verified Student Network",
     description:
-      "Log in with your official Jagannath University credentials. Real-time validation against verified university academic records.",
-    tag: "Official University ID",
+      "Sign in with the email or student ID you registered with. Every student account is checked against the JnU student list.",
+    tag: "Verified Students",
   },
   {
     title: "Campus Events & Fests",
@@ -262,7 +262,7 @@ export default function Login() {
                   {/* Central Planet Hub (Stable Anchor) */}
                   <div
                     className="relative z-20 w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-gradient-to-tr from-[#1423C6] via-primary to-[#4F5BFF] flex flex-col items-center justify-center text-white shadow-primary-glow border-4 border-white/60 transition-transform duration-300 hover:scale-105 cursor-pointer"
-                    title="Jagannath University Core"
+                    title="Jagannath University"
                   >
                     <span className="material-symbols-outlined text-[32px] sm:text-[38px]">
                       hub
@@ -272,96 +272,96 @@ export default function Login() {
                     </span>
                   </div>
 
-                  {/* Orbit Node 1: Top-Left - JnU IT Club */}
+                  {/* Orbit Node 1: Top-Left - Technology */}
                   <div className="absolute top-[28px] left-[35px] sm:top-[36px] sm:left-[45px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-2">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU IT Club"
+                          title="Technology clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#2b34b9]">
                             terminal
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          JnU IT Club
+                          Technology
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 2: Top-Right - Debating Society */}
+                  {/* Orbit Node 2: Top-Right - Debate */}
                   <div className="absolute top-[32px] right-[40px] sm:top-[42px] sm:right-[50px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-3">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Debating Society"
+                          title="Debate clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#4285F4]">
                             record_voice_over
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Debating Society
+                          Debate
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 3: Middle-Left - Photo Club */}
+                  {/* Orbit Node 3: Middle-Left - Photography */}
                   <div className="absolute top-[135px] left-[6px] sm:top-[160px] sm:left-[12px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-5">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Photographic Society"
+                          title="Photography clubs"
                         >
                           <span className="material-symbols-outlined text-[18px] text-[#EA4335]">
                             photo_camera
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Photo Club
+                          Photography
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 4: Middle-Right - Cultural Cell */}
+                  {/* Orbit Node 4: Middle-Right - Culture */}
                   <div className="absolute top-[140px] right-[8px] sm:top-[165px] sm:right-[15px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-4">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Cultural Council"
+                          title="Cultural clubs"
                         >
                           <span className="material-symbols-outlined text-[18px] text-[#9333ea]">
                             theater_comedy
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Cultural Cell
+                          Culture
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 5: Bottom-Center - Athletics Wing */}
+                  {/* Orbit Node 5: Bottom-Center - Sports */}
                   <div className="absolute bottom-[20px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
                     <div className="animate-orbit-float-7">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Sports & Athletics Wing"
+                          title="Sports clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#d97706]">
                             sports_soccer
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Athletics Wing
+                          Sports
                         </span>
                       </div>
                     </div>
@@ -402,10 +402,9 @@ export default function Login() {
       {/* Footer */}
       <footer className="w-full bg-surface-white/60 border-t border-border-subtle py-4">
         <div className="max-w-[1360px] mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
-          <span>&copy; 2026 Jagannath University (JnU). All rights reserved.</span>
+          <span>&copy; 2026 JnUVerse · A student project for Jagannath University</span>
           <div className="flex items-center gap-6">
             <span>Centralized Student &amp; Club Portal</span>
-            <span>Week 2 Auth Live</span>
           </div>
         </div>
       </footer>

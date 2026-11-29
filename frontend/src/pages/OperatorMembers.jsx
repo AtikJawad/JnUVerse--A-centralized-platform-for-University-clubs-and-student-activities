@@ -34,7 +34,7 @@ export default function OperatorMembers() {
       const myClub = user?.club;
 
       if (!myClub?.slug) {
-        setError("No chartered club profile found for this operator account.");
+        setError("No club profile was found for this operator account.");
         setLoading(false);
         return;
       }
@@ -401,7 +401,7 @@ export default function OperatorMembers() {
           )}
 
           {/* Loading View */}
-          {loading && <LoadingState message="Synchronizing membership roster..." />}
+          {loading && <LoadingState message="Loading members..." />}
 
           {/* Error View */}
           {!loading && error && (
@@ -447,7 +447,7 @@ export default function OperatorMembers() {
               <div className="hidden md:grid grid-cols-12 gap-4 px-5 py-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 border-b border-border-subtle/80">
                 <div className="col-span-4">Student Information</div>
                 <div className="col-span-3">Department &amp; Batch</div>
-                <div className="col-span-2">Guild Role / Status</div>
+                <div className="col-span-2">Status</div>
                 <div className="col-span-2">Date</div>
                 <div className="col-span-1 text-right">Actions</div>
               </div>
@@ -494,7 +494,7 @@ export default function OperatorMembers() {
                         </span>
                       </div>
 
-                      {/* Col 3: Guild Status */}
+                      {/* Col 3: Membership Status */}
                       <div className="col-span-2 flex items-center">
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-semibold ${
@@ -581,7 +581,7 @@ export default function OperatorMembers() {
             </div>
 
             <p className="text-xs text-slate-600 mb-4 leading-relaxed">
-              This action will revoke the student’s approved membership from your club roster. They will no longer have access to club activity announcements or internal guild communications.
+              This action will revoke the student’s approved membership from your club roster. They will no longer see member-only notices from your club.
             </p>
 
             {/* Target Member Preview Card */}

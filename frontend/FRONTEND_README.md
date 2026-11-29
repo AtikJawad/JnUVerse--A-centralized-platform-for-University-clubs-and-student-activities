@@ -92,6 +92,7 @@ frontend/
 │   ├── context/
 │   │   └── AuthContext.jsx          # User state, token lifecycle, login, register, logout
 │   ├── hooks/                       # Custom reusable React hooks
+│   │   └── useClubCount.js          # Live club count and clubs-per-interest (sign-in pages, dashboard hero)
 │   ├── layouts/                     # Shared layout wrappers for student & operator views
 │   ├── pages/                       # Route-level screens
 │   │   ├── ClubDetail.jsx           # Club profile, follow/unfollow, membership application & operator edits
@@ -562,6 +563,11 @@ Integration with the Week 9 backend (`d0cc389`), tested read-only against the sh
 - **UML validation:** `docs/testing/UML_DIAGRAM_VALIDATION.md` (use case → screen → API; 4 wrong status codes, the collaboration related-event step, missing `ContentReport`).
 - **Open:** backend request 7 (`attendance_rate` > 100 %); the manual script still has to be run on the local test stack.
 
+### 12. Week 10 Finalization (In Progress)
+Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). Demo showcase work runs alongside it (private plan in `docs/showcase/`, git-ignored because it holds team names and IDs).
+
+- **Showcase Phase 1, placeholder text removed (2026-11-29):** no invented figures or claims are left on any screen. Removed "4,200+ students", "40+ guilds", "30+ clubs", "100% Council Synchronized", "Fall 2025" applications, fake member initials and the "Chartered", "Guild" and "Registrar" wording; footers no longer claim to be Jagannath University's own product. Club counts are now live (`hooks/useClubCount.js`). Explore Clubs takes each club's category from its interests (the old keyword match put most clubs under Technology), sorts "Newest" by creation date, and no longer shows invented department badges.
+
 ---
 
 ## 9. Implementation Status Matrix
@@ -577,7 +583,7 @@ Integration with the Week 9 backend (`d0cc389`), tested read-only against the sh
 | **Reports & Dashboards** | Week 7 | **Completed** (Stages 1–7; lint, build and API checks passed; browser QA pending demo re-seed) | **Completed & Verified** (181 backend tests passing) | [Week 7 Workflow](docs/workflow/WEEK_07_REPORTS_AND_DASHBOARDS.md) |
 | **Five Analytical Reports** | Week 8 | **Completed** (Stages 1–7; lint, build and 31-check API matrix passed; browser QA pending) | **Completed** (see `WEEK_08_BACKEND_HANDOFF.md`) | [Week 8 Workflow](docs/workflow/WEEK_08_ANALYTICAL_REPORTS.md) |
 | **Integration & End-to-End Testing** | Week 9 | **Completed** (Stages 1–7: contract 64/64, roles 120/120, resilience 9/9, journeys 26/26, responsive audit, UML validation — [test report](docs/testing/INTEGRATION_TEST_REPORT.md); manual write-flow QA pending) | **Delivered** (`d0cc389`; requests 7–9 open) | [Week 9 Workflow](docs/workflow/WEEK_09_INTEGRATION_AND_TESTING.md) |
-| **Finalization & Production Delivery** | Week 10 | **Planned** (7 stages: deployed-stack verification, security review, final UI pass, regression, demo, documentation, sign-off) | Pending (final tests, security checks, deployment) | [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md) |
+| **Finalization & Production Delivery** | Week 10 | **In progress** (plan of 7 stages; showcase Phase 1 done: placeholder text removed) | **Delivered** (`b0d68f0`: rate limits, production hardening, security review, demo runbook; requests 7–9 fixed) | [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md) |
 
 ---
 

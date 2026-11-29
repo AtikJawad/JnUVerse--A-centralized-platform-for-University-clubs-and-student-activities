@@ -5,15 +5,17 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorAlert from "../components/ErrorAlert";
 import JnUHubMark from "../components/JnUHubMark";
+import useClubCount from "../hooks/useClubCount";
 
 const HIGHLIGHT_DESCRIPTIONS = [
-  "Built for Event broadcasting, Member management, and automated Council approvals.",
-  "Broadcast official society notices and publish campus-wide events with one click.",
-  "Streamlined member applications, role delegation, and real-time activity oversight.",
+  "Publish events, manage members and see who registered, all from one dashboard.",
+  "Send notices to everyone, your followers, your members or one department.",
+  "Approve membership requests, mark attendance and see how your events performed.",
 ];
 
 export default function RegisterClub() {
   const navigate = useNavigate();
+  const clubCount = useClubCount();
 
   // Form State
   const [formData, setFormData] = useState({
@@ -68,7 +70,7 @@ export default function RegisterClub() {
 
     if (!agreedToTerms) {
       setGeneralError(
-        "Please certify your authorization and agree to the Campus Society Guidelines to proceed."
+        "Please confirm that you are authorized to manage this club to continue."
       );
       return;
     }
@@ -171,13 +173,15 @@ export default function RegisterClub() {
                   <span className="text-primary font-extrabold">Campus Society</span>
                 </h2>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-on-surface font-semibold text-xs shadow-xs border border-border-subtle">
-                    <span className="font-extrabold text-primary">40+</span>{" "}
-                    Registered Societies
-                  </span>
+                  {clubCount !== null && clubCount > 0 && (
+                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-on-surface font-semibold text-xs shadow-xs border border-border-subtle">
+                      <span className="font-extrabold text-primary">{clubCount}</span>{" "}
+                      {clubCount === 1 ? "Club" : "Clubs"} on JnUVerse
+                    </span>
+                  )}
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-primary font-semibold text-xs shadow-xs border border-border-subtle">
-                    <span className="font-extrabold text-on-surface">100%</span> Council
-                    Synchronized
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">badge</span>
+                    One Operator Account per Club
                   </span>
                 </div>
               </div>
@@ -195,96 +199,96 @@ export default function RegisterClub() {
                   {/* Central Planet Hub */}
                   <JnUHubMark variant="orbital" />
 
-                  {/* Orbit Node 1: Top-Left - JnU IT Club */}
+                  {/* Orbit Node 1: Top-Left - Technology */}
                   <div className="absolute top-[28px] left-[35px] sm:top-[36px] sm:left-[45px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-2">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU IT Club"
+                          title="Technology clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#2b34b9]">
                             terminal
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          JnU IT Club
+                          Technology
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 2: Top-Right - Debating Society */}
+                  {/* Orbit Node 2: Top-Right - Debate */}
                   <div className="absolute top-[32px] right-[40px] sm:top-[42px] sm:right-[50px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-3">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Debating Society"
+                          title="Debate clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#4285F4]">
                             record_voice_over
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Debating Society
+                          Debate
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 3: Middle-Left - Photo Club */}
+                  {/* Orbit Node 3: Middle-Left - Photography */}
                   <div className="absolute top-[135px] left-[6px] sm:top-[160px] sm:left-[12px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-5">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Photographic Society"
+                          title="Photography clubs"
                         >
                           <span className="material-symbols-outlined text-[18px] text-[#EA4335]">
                             photo_camera
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Photo Club
+                          Photography
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 4: Middle-Right - Cultural Cell */}
+                  {/* Orbit Node 4: Middle-Right - Culture */}
                   <div className="absolute top-[140px] right-[8px] sm:top-[165px] sm:right-[15px] z-20 pointer-events-auto">
                     <div className="animate-orbit-float-4">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Cultural Council"
+                          title="Cultural clubs"
                         >
                           <span className="material-symbols-outlined text-[18px] text-[#9333ea]">
                             theater_comedy
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Cultural Cell
+                          Culture
                         </span>
                       </div>
                     </div>
                   </div>
 
-                  {/* Orbit Node 5: Bottom-Center - Athletics Wing */}
+                  {/* Orbit Node 5: Bottom-Center - Sports */}
                   <div className="absolute bottom-[20px] left-1/2 -translate-x-1/2 z-20 pointer-events-auto">
                     <div className="animate-orbit-float-7">
                       <div className="flex flex-col items-center">
                         <div
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
-                          title="JnU Sports & Athletics Wing"
+                          title="Sports clubs"
                         >
                           <span className="material-symbols-outlined text-[20px] text-[#d97706]">
                             sports_soccer
                           </span>
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
-                          Athletics Wing
+                          Sports
                         </span>
                       </div>
                     </div>
@@ -367,8 +371,8 @@ export default function RegisterClub() {
                     Register Club Operator<span className="text-primary">.</span>
                   </h1>
                   <p className="text-sm text-text-muted mt-1.5 leading-relaxed">
-                    Create an official administrative account to manage your university
-                    society or club on JnUVerse.
+                    Create the operator account that manages your club&apos;s profile,
+                    members, events and notices on JnUVerse.
                   </p>
                 </div>
 
@@ -391,10 +395,10 @@ export default function RegisterClub() {
                       disabled={isSubmitting}
                       value={formData.club_name}
                       onChange={handleChange}
-                      placeholder="e.g. JnU IT & Coding Club"
+                      placeholder="e.g. Programming Club"
                       required
                       error={fieldErrors.club_name}
-                      helperText="Official chartered name recognized by JnU"
+                      helperText="The name students will see on JnUVerse"
                       icon={
                         <span className="material-symbols-outlined text-[20px]">
                           groups
@@ -410,10 +414,10 @@ export default function RegisterClub() {
                       disabled={isSubmitting}
                       value={formData.email}
                       onChange={handleChange}
-                      placeholder="e.g. president@jnuit.org"
+                      placeholder="e.g. yourclub@gmail.com"
                       required
                       error={fieldErrors.email}
-                      helperText="Primary administrative login"
+                      helperText="You will sign in with this email"
                       icon={
                         <span className="material-symbols-outlined text-[20px]">
                           badge
@@ -434,7 +438,6 @@ export default function RegisterClub() {
                           (optional)
                         </span>
                       </label>
-                      <span className="text-[11px] text-text-muted">Max 300 words</span>
                     </div>
                     <textarea
                       id="description"
@@ -467,7 +470,7 @@ export default function RegisterClub() {
                     disabled={isSubmitting}
                     value={formData.contact_email}
                     onChange={handleChange}
-                    placeholder="e.g. contact@jnuit.org or public inquiries email"
+                    placeholder="The email students can write to"
                     error={fieldErrors.contact_email}
                     helperText="Publicly displayed on club profile for prospective members"
                     icon={
@@ -559,16 +562,7 @@ export default function RegisterClub() {
                         className="w-4 h-4 mt-0.5 rounded border-border-subtle text-primary focus:ring-primary/20 transition cursor-pointer accent-primary"
                       />
                       <span className="text-xs text-text-muted leading-relaxed group-hover:text-on-surface transition">
-                        I certify that I am an authorized club executive and agree to comply
-                        with the{" "}
-                        <span className="text-primary font-medium hover:underline">
-                          Campus Society Guidelines
-                        </span>{" "}
-                        and{" "}
-                        <span className="text-primary font-medium hover:underline">
-                          Governance Standards
-                        </span>
-                        .
+                        I confirm that I am authorized to manage this club on JnUVerse.
                       </span>
                     </label>
                   </div>
@@ -620,10 +614,9 @@ export default function RegisterClub() {
       {/* Footer */}
       <footer className="w-full bg-surface-white/60 border-t border-border-subtle py-4">
         <div className="max-w-[1360px] mx-auto px-6 lg:px-12 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-text-muted">
-          <span>&copy; 2026 Jagannath University (JnU). All rights reserved.</span>
+          <span>&copy; 2026 JnUVerse · A student project for Jagannath University</span>
           <div className="flex items-center gap-6">
             <span>Centralized Student &amp; Club Portal</span>
-            <span>Club Gateway Live</span>
           </div>
         </div>
       </footer>

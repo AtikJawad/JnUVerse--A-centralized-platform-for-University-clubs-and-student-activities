@@ -228,7 +228,7 @@ function SuggestedClubCard({ club }) {
           </ClubLogo>
           <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${theme.pill} text-[11px] font-bold`}>
             <span className="material-symbols-outlined text-[14px]">verified</span>
-            <span>Chartered</span>
+            <span>Verified</span>
           </span>
         </div>
         <Link to={`/clubs/${club.slug}`}>
@@ -236,7 +236,7 @@ function SuggestedClubCard({ club }) {
         </Link>
         <span className="text-[11px] font-bold tracking-wide text-text-muted block mb-2">@{club.slug}</span>
         <p className="text-[13px] leading-5 text-on-surface-variant line-clamp-3 mb-3">
-          {club.description || "Official university student society."}
+          {club.description || "No description yet."}
         </p>
         <InterestTags interests={club.interests} max={3} className="mb-4" />
         <div className="flex items-center gap-3 py-2 px-3 rounded-xl bg-canvas-base mb-6 text-text-muted text-[11px] font-bold">
@@ -440,7 +440,7 @@ export function YourCommunities() {
                       </span>
                     </div>
                     <p className="text-[13px] leading-5 text-text-muted max-w-2xl line-clamp-1">
-                      {club.description || "Official university student society."}
+                      {club.description || "No description yet."}
                     </p>
                   </div>
                 </div>

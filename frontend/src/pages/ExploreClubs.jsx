@@ -17,120 +17,81 @@ const CATEGORIES = [
 ];
 
 /**
- * Returns a Stitch-style icon, badge, and color palette based on club name / description
+ * Stitch-style category themes. A club's category comes from its interests (set by the operator);
+ * clubs without interests fall back to whole words in the name and description. The category pills
+ * use the same result, so the label on a card and the filter always agree (showcase Phase 1, P13).
  */
-function getClubTheme(club) {
-  const text = `${club.name || ""} ${club.description || ""} ${club.department || ""}`.toLowerCase();
+const CLUB_THEMES = [
+  {
+    filter: "technology", interests: ["technology", "programming", "robotics"],
+    words: ["tech", "technology", "computer", "computing", "software", "programming", "coding", "code", "robotics", "robot", "cyber", "ai"],
+    nameWords: ["it"],
+    icon: "terminal", iconBg: "bg-tertiary-fixed text-primary", category: "Technology & Innovation", categoryColor: "text-primary",
+  },
+  {
+    filter: "academic", interests: ["debate", "literature"],
+    words: ["debate", "debating", "speech", "speaking", "literature", "literary", "book", "books", "writing"],
+    icon: "forum", iconBg: "bg-secondary-fixed text-secondary", category: "Academic & Debate", categoryColor: "text-secondary",
+  },
+  {
+    filter: "cultural", interests: ["photography"],
+    words: ["photo", "photography", "photographic", "camera"],
+    icon: "photo_camera", iconBg: "bg-orange-100 text-amber-800", category: "Cultural & Visual Arts", categoryColor: "text-amber-700",
+  },
+  {
+    filter: "cultural", interests: ["cultural", "music"],
+    words: ["drama", "culture", "cultural", "theater", "theatre", "music", "musical", "performing", "dance", "art", "arts"],
+    icon: "theater_comedy", iconBg: "bg-pink-100 text-pink-700", category: "Cultural & Performing Arts", categoryColor: "text-pink-700",
+  },
+  {
+    filter: "social", interests: ["social service", "environment"],
+    words: ["social", "scout", "scouts", "rover", "volunteer", "volunteering", "welfare", "blood", "relief", "environment", "environmental", "green", "climate"],
+    icon: "volunteer_activism", iconBg: "bg-emerald-100 text-emerald-800", category: "Social & Volunteering", categoryColor: "text-emerald-700",
+  },
+  {
+    filter: "academic", interests: ["entrepreneurship"],
+    words: ["career", "careers", "business", "entrepreneur", "entrepreneurship", "startup", "startups"],
+    icon: "business_center", iconBg: "bg-secondary-fixed text-primary", category: "Career & Entrepreneurship", categoryColor: "text-primary",
+  },
+  {
+    filter: "academic", interests: ["research"],
+    words: ["science", "research", "biology", "chemistry", "physics", "mathematics", "olympiad", "academic"],
+    icon: "biotech", iconBg: "bg-sky-100 text-sky-800", category: "Academic & Research", categoryColor: "text-sky-700",
+  },
+  {
+    filter: "sports", interests: ["sports"],
+    words: ["sport", "sports", "cricket", "football", "athletic", "athletics", "fitness", "chess", "badminton"],
+    icon: "sports_cricket", iconBg: "bg-orange-100 text-orange-800", category: "Athletics & Fitness", categoryColor: "text-orange-700",
+  },
+  {
+    filter: "cultural", interests: [],
+    words: ["film", "films", "movie", "movies", "cinema", "screenwriting"],
+    icon: "movie", iconBg: "bg-rose-100 text-rose-800", category: "Film & Media", categoryColor: "text-rose-700",
+  },
+];
 
-  if (text.includes("it") || text.includes("computer") || text.includes("tech") || text.includes("code") || text.includes("software")) {
-    return {
-      icon: "terminal",
-      iconBg: "bg-tertiary-fixed text-primary",
-      category: "Technology & Innovation",
-      categoryColor: "text-primary",
-      deptBadge: "bg-canvas-base text-primary",
-      deptDefault: "Faculty of Science",
-      badgeType: "Chartered",
-    };
-  }
-  if (text.includes("debate") || text.includes("speech") || text.includes("forum")) {
-    return {
-      icon: "forum",
-      iconBg: "bg-secondary-fixed text-secondary",
-      category: "Academic & Debate",
-      categoryColor: "text-secondary",
-      deptBadge: "bg-canvas-base text-secondary",
-      deptDefault: "Arts & Law",
-      badgeType: "Chartered",
-    };
-  }
-  if (text.includes("photo") || text.includes("camera")) {
-    return {
-      icon: "photo_camera",
-      iconBg: "bg-orange-100 text-amber-800",
-      category: "Cultural & Visual Arts",
-      categoryColor: "text-amber-700",
-      deptBadge: "bg-canvas-base text-amber-900",
-      deptDefault: "Fine Arts",
-      badgeType: "Chartered",
-    };
-  }
-  if (text.includes("drama") || text.includes("culture") || text.includes("theater") || text.includes("music") || text.includes("performing")) {
-    return {
-      icon: "theater_comedy",
-      iconBg: "bg-pink-100 text-pink-700",
-      category: "Cultural & Performing Arts",
-      categoryColor: "text-pink-700",
-      deptBadge: "bg-canvas-base text-pink-700",
-      deptDefault: "Campus Wide",
-      badgeType: "Official Wing",
-    };
-  }
-  if (text.includes("scout") || text.includes("rover") || text.includes("volunteer") || text.includes("welfare") || text.includes("blood") || text.includes("relief")) {
-    return {
-      icon: "volunteer_activism",
-      iconBg: "bg-emerald-100 text-emerald-800",
-      category: "Social & Volunteering",
-      categoryColor: "text-emerald-700",
-      deptBadge: "bg-canvas-base text-emerald-800",
-      deptDefault: "Student Affairs",
-      badgeType: "Chartered",
-    };
-  }
-  if (text.includes("career") || text.includes("business") || text.includes("case")) {
-    return {
-      icon: "business_center",
-      iconBg: "bg-secondary-fixed text-primary",
-      category: "Career & Academic",
-      categoryColor: "text-primary",
-      deptBadge: "bg-canvas-base text-primary",
-      deptDefault: "Business Studies",
-      badgeType: "Verified",
-    };
-  }
-  if (text.includes("science") || text.includes("research") || text.includes("biology") || text.includes("chemistry")) {
-    return {
-      icon: "biotech",
-      iconBg: "bg-sky-100 text-sky-800",
-      category: "Academic & Research",
-      categoryColor: "text-sky-700",
-      deptBadge: "bg-canvas-base text-sky-800",
-      deptDefault: "Life & Earth Sciences",
-      badgeType: "Chartered",
-    };
-  }
-  if (text.includes("sport") || text.includes("cricket") || text.includes("football") || text.includes("athletic") || text.includes("fitness")) {
-    return {
-      icon: "sports_cricket",
-      iconBg: "bg-orange-100 text-orange-800",
-      category: "Athletics & Fitness",
-      categoryColor: "text-orange-700",
-      deptBadge: "bg-canvas-base text-orange-800",
-      deptDefault: "Physical Education",
-      badgeType: "Official Society",
-    };
-  }
-  if (text.includes("film") || text.includes("movie") || text.includes("cinema") || text.includes("screenwriting")) {
-    return {
-      icon: "movie",
-      iconBg: "bg-rose-100 text-rose-800",
-      category: "Cultural & Screenwriting",
-      categoryColor: "text-rose-700",
-      deptBadge: "bg-canvas-base text-rose-800",
-      deptDefault: "Arts & Media",
-      badgeType: "Verified",
-    };
-  }
-  return {
-    icon: "groups",
-    iconBg: "bg-surface-lavender text-primary",
-    category: "Campus Community",
-    categoryColor: "text-primary",
-    deptBadge: "bg-canvas-base text-primary",
-    deptDefault: "Student Affairs",
-    badgeType: "Chartered",
-  };
+const DEFAULT_THEME = {
+  filter: null,
+  icon: "groups", iconBg: "bg-surface-lavender text-primary", category: "Campus Community", categoryColor: "text-primary",
+};
+
+const wordsOf = (text) => new Set((text || "").toLowerCase().match(/[a-z]+/g) || []);
+const interestNames = (club) => (club.interests || []).map((i) => String(i?.name ?? i));
+
+function getClubTheme(club) {
+  const interests = interestNames(club).map((n) => n.toLowerCase());
+  const byInterest = CLUB_THEMES.find((t) => t.interests.some((i) => interests.includes(i)));
+  if (byInterest) return byInterest;
+  const nameWords = wordsOf(club.name);
+  const allWords = wordsOf(`${club.name || ""} ${club.description || ""}`);
+  return (
+    CLUB_THEMES.find((t) => t.words.some((w) => allWords.has(w)) || (t.nameWords || []).some((w) => nameWords.has(w))) ||
+    DEFAULT_THEME
+  );
 }
+
+/** Up to two of the club's interests for the small tag on a card, e.g. "Robotics · Technology". */
+const clubTagLabel = (club) => interestNames(club).slice(0, 2).join(" · ");
 
 export default function ExploreClubs() {
   const { user, isAuthenticated } = useAuth();
@@ -270,32 +231,14 @@ export default function ExploreClubs() {
     const query = (searchQuery || searchInput).toLowerCase().trim();
     if (query) {
       result = result.filter((c) => {
-        const text = `${c.name || ""} ${c.description || ""} ${c.slug || ""} ${c.department || ""}`.toLowerCase();
+        const text = `${c.name || ""} ${c.description || ""} ${c.slug || ""} ${interestNames(c).join(" ")}`.toLowerCase();
         return text.includes(query);
       });
     }
 
-    // Category filter according to Stitch category pills
+    // Category filter: the same theme as the card label (interests first, then whole words)
     if (activeCategory !== "all") {
-      result = result.filter((c) => {
-        const text = `${c.name || ""} ${c.description || ""} ${c.department || ""}`.toLowerCase();
-        if (activeCategory === "technology") {
-          return text.includes("it") || text.includes("tech") || text.includes("computer") || text.includes("software") || text.includes("code") || text.includes("cyber");
-        }
-        if (activeCategory === "academic") {
-          return text.includes("academic") || text.includes("debate") || text.includes("speech") || text.includes("voice") || text.includes("science") || text.includes("research") || text.includes("study") || text.includes("olympiad") || text.includes("career");
-        }
-        if (activeCategory === "cultural") {
-          return text.includes("culture") || text.includes("cultural") || text.includes("art") || text.includes("photo") || text.includes("drama") || text.includes("music") || text.includes("theater") || text.includes("film");
-        }
-        if (activeCategory === "sports") {
-          return text.includes("sport") || text.includes("athletic") || text.includes("cricket") || text.includes("football") || text.includes("fitness");
-        }
-        if (activeCategory === "social") {
-          return text.includes("social") || text.includes("volunteer") || text.includes("scout") || text.includes("rover") || text.includes("welfare") || text.includes("blood") || text.includes("relief");
-        }
-        return true;
-      });
+      result = result.filter((c) => getClubTheme(c).filter === activeCategory);
     }
 
     // Sorting according to Stitch sort options
@@ -304,7 +247,7 @@ export default function ExploreClubs() {
     } else if (sortBy === "name") {
       result.sort((a, b) => a.name.localeCompare(b.name));
     } else if (sortBy === "recent") {
-      result.sort((a, b) => (b.id || 0) - (a.id || 0));
+      result.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
     }
 
     return result;
@@ -390,10 +333,10 @@ export default function ExploreClubs() {
                   className="relative w-full max-w-[440px] sm:max-w-[480px] lg:max-w-[500px] 2xl:max-w-[560px] h-[260px] sm:h-[280px] lg:h-[300px] 2xl:h-[320px] pointer-events-none select-none mx-auto"
                   aria-hidden="true"
                 >
-                  {/* Darker Ambient Center Glow Aura behind Science Club */}
+                  {/* Darker Ambient Center Glow Aura behind the center tile */}
                   <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 sm:w-80 2xl:w-96 h-44 sm:h-56 2xl:h-60 rounded-full bg-gradient-to-tr from-[#3B45D6]/30 via-[#5E67EE]/35 to-[#8A90F5]/25 blur-3xl -z-10 pointer-events-none" />
 
-                  {/* 1. IT Society (Top Left) */}
+                  {/* 1. Technology (Top Left) */}
                   <div className="absolute top-[4%] left-[10%] sm:left-[12%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-1 z-20">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EEF2FF] text-[#2529C8] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
@@ -402,15 +345,15 @@ export default function ExploreClubs() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        IT Society
+                        Technology
                       </span>
                       <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Tech & AI
+                        Programming & Robotics
                       </span>
                     </div>
                   </div>
 
-                  {/* 2. Debating (Top Right) */}
+                  {/* 2. Debate (Top Right) */}
                   <div className="absolute top-[2%] right-[4%] sm:right-[6%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-2 z-20">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F0FF] text-[#6366F1] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
@@ -419,10 +362,10 @@ export default function ExploreClubs() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Debating
+                        Debate
                       </span>
                       <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Public Policy
+                        Debate & Literature
                       </span>
                     </div>
                   </div>
@@ -434,7 +377,7 @@ export default function ExploreClubs() {
                     </span>
                   </div>
 
-                  {/* 4. Science Club (Center — Transparent / Translucent Surface revealing the darker glowing aura) */}
+                  {/* 4. Research (Center — Transparent / Translucent Surface revealing the darker glowing aura) */}
                   <div className="absolute top-[28%] left-[34%] sm:left-[36%] bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08)] border border-white/80 flex items-center gap-2.5 animate-orbit-float-3 z-20">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F0F9FF]/80 text-[#0284C7] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
@@ -443,10 +386,10 @@ export default function ExploreClubs() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Science Club
+                        Research
                       </span>
                       <span className="text-[10px] sm:text-[11px] font-semibold text-[#2529C8] leading-tight mt-0.5">
-                        Research
+                        Science & Research
                       </span>
                     </div>
                   </div>
@@ -458,7 +401,7 @@ export default function ExploreClubs() {
                     </span>
                   </div>
 
-                  {/* 6. Rover Scout (Lower Left) */}
+                  {/* 6. Volunteering (Lower Left) */}
                   <div className="absolute bottom-[23%] left-[10%] sm:left-[12%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-4 z-20">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
@@ -467,15 +410,15 @@ export default function ExploreClubs() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Rover Scout
+                        Volunteering
                       </span>
                       <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Leadership
+                        Social Service
                       </span>
                     </div>
                   </div>
 
-                  {/* 7. Cultural Wing (Lower Right) */}
+                  {/* 7. Culture (Lower Right) */}
                   <div className="absolute bottom-[21%] right-[6%] sm:right-[8%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-2 z-20">
                     <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
@@ -484,15 +427,15 @@ export default function ExploreClubs() {
                     </div>
                     <div className="flex flex-col">
                       <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Cultural Wing
+                        Culture
                       </span>
                       <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Drama & Arts
+                        Music & Drama
                       </span>
                     </div>
                   </div>
 
-                  {/* 8. Film & Drama (Bottom Center Compact Pill — Clean without trailing dot) */}
+                  {/* 8. Film & Media (Bottom Center Compact Pill — Clean without trailing dot) */}
                   <div className="absolute bottom-[3%] left-[38%] sm:left-[40%] bg-white rounded-full px-3 py-1.5 shadow-[0_6px_20px_-2px_rgba(43,52,185,0.06),0_2px_4px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2 animate-orbit-float-3 z-20">
                     <div className="w-6 h-6 rounded-lg bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
                       <span className="material-symbols-outlined text-[14px]">
@@ -500,7 +443,7 @@ export default function ExploreClubs() {
                       </span>
                     </div>
                     <span className="text-xs font-bold text-on-surface leading-none pr-0.5">
-                      Film & Drama
+                      Film & Media
                     </span>
                   </div>
 
@@ -525,7 +468,7 @@ export default function ExploreClubs() {
                     setSearchInput(e.target.value);
                     setPage(1);
                   }}
-                  placeholder="Search clubs by name, niche, or department..."
+                  placeholder="Search clubs by name..."
                   aria-label="Search clubs"
                   className="w-full h-12 sm:h-14 2xl:h-[74px] pl-12 2xl:pl-16 pr-28 sm:pr-32 2xl:pr-40 rounded-xl 2xl:rounded-2xl bg-canvas-base text-on-surface placeholder:text-text-muted text-sm 2xl:text-lg focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-medium"
                 />
@@ -579,15 +522,17 @@ export default function ExploreClubs() {
                       <span className="px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-wider uppercase">
                         FEATURED COMMUNITY
                       </span>
-                      <span className="inline-flex items-center gap-1.5 px-3 py-1 2xl:px-3.5 2xl:py-1.5 rounded-full bg-white text-on-surface text-xs 2xl:text-sm font-semibold shadow-xs border border-border-subtle/30">
-                        <span
-                          className="material-symbols-outlined text-primary text-[16px] 2xl:text-[18px]"
-                          style={{ fontVariationSettings: "'FILL' 1" }}
-                        >
-                          verified
+                      {featuredClub.is_verified && (
+                        <span className="inline-flex items-center gap-1.5 px-3 py-1 2xl:px-3.5 2xl:py-1.5 rounded-full bg-white text-on-surface text-xs 2xl:text-sm font-semibold shadow-xs border border-border-subtle/30">
+                          <span
+                            className="material-symbols-outlined text-primary text-[16px] 2xl:text-[18px]"
+                            style={{ fontVariationSettings: "'FILL' 1" }}
+                          >
+                            verified
+                          </span>
+                          Verified Club
                         </span>
-                        Chartered Guild
-                      </span>
+                      )}
                     </div>
 
                     {/* Club Identity & Metadata Row */}
@@ -620,10 +565,14 @@ export default function ExploreClubs() {
                             <span className="material-symbols-outlined text-[16px] 2xl:text-[18px] text-secondary">verified_user</span>
                             {featuredClub.member_count || 0} Approved Members
                           </span>
-                          <span className="text-text-muted/40">•</span>
-                          <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs">
-                            {featuredClub.department || featuredTheme?.deptDefault || "Faculty of Science"}
-                          </span>
+                          {clubTagLabel(featuredClub) && (
+                            <>
+                              <span className="text-text-muted/40">•</span>
+                              <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs">
+                                {clubTagLabel(featuredClub)}
+                              </span>
+                            </>
+                          )}
                         </div>
                       </div>
                     </div>
@@ -682,10 +631,7 @@ export default function ExploreClubs() {
                     <div className="p-5 sm:p-6 2xl:p-7 rounded-2xl 2xl:rounded-[26px] bg-white shadow-[0_8px_30px_rgba(43,52,185,0.06)] border border-[#E8EAFF]/60 flex flex-col gap-3.5 2xl:gap-4 relative z-10">
                       <div className="flex items-center justify-between">
                         <span className="text-[11px] 2xl:text-xs font-bold text-text-muted uppercase tracking-wider">
-                          ACTIVE COHORTS
-                        </span>
-                        <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] 2xl:text-xs font-bold">
-                          Fall 2025
+                          CLUB AT A GLANCE
                         </span>
                       </div>
                       <div className="grid grid-cols-2 gap-3 2xl:gap-4">
@@ -702,24 +648,9 @@ export default function ExploreClubs() {
                           <span className="text-xs 2xl:text-sm text-text-muted mt-0.5">Club Followers</span>
                         </div>
                       </div>
-                      <div className="flex items-center justify-between pt-1">
-                        <div className="flex -space-x-2 overflow-hidden">
-                          <div className="h-7 w-7 2xl:h-8 2xl:w-8 rounded-full ring-2 ring-white bg-primary text-white text-[10px] 2xl:text-xs flex items-center justify-center font-bold">
-                            RA
-                          </div>
-                          <div className="h-7 w-7 2xl:h-8 2xl:w-8 rounded-full ring-2 ring-white bg-secondary text-white text-[10px] 2xl:text-xs flex items-center justify-center font-bold">
-                            SN
-                          </div>
-                          <div className="h-7 w-7 2xl:h-8 2xl:w-8 rounded-full ring-2 ring-white bg-[#2B34B9] text-white text-[10px] 2xl:text-xs flex items-center justify-center font-bold">
-                            TK
-                          </div>
-                          <div className="h-7 w-7 2xl:h-8 2xl:w-8 rounded-full ring-2 ring-white bg-surface-lavender text-primary text-[10px] 2xl:text-xs flex items-center justify-center font-bold">
-                            +{Math.max(1, (featuredClub.member_count || 112) - 3)}
-                          </div>
-                        </div>
-                        <span className="text-[11px] 2xl:text-xs text-text-muted font-medium">
-                          Registered JnU Students
-                        </span>
+                      <div className="flex items-center gap-2 pt-1 text-[11px] 2xl:text-xs text-text-muted font-medium">
+                        <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
+                        Every member is a verified JnU student
                       </div>
                     </div>
                   </div>
@@ -734,9 +665,11 @@ export default function ExploreClubs() {
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2.5">
                     <h2 className="text-2xl font-bold text-on-surface tracking-tight">Explore all clubs</h2>
-                    <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-xs font-bold" id="active-club-counter">
-                      {totalCount || filteredClubs.length} Registered Societies
-                    </span>
+                    {!loading && (
+                      <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-xs font-bold" id="active-club-counter">
+                        {totalCount || filteredClubs.length} {(totalCount || filteredClubs.length) === 1 ? "Club" : "Clubs"}
+                      </span>
+                    )}
                   </div>
                   <p className="text-xs text-text-muted">
                     Find a community that matches your academic, leadership, and creative interests.
@@ -754,7 +687,7 @@ export default function ExploreClubs() {
                   >
                     <option value="popularity">Most Popular</option>
                     <option value="name">Alphabetical (A-Z)</option>
-                    <option value="recent">Recently Chartered</option>
+                    <option value="recent">Newest</option>
                   </select>
                 </div>
               </div>
@@ -829,8 +762,7 @@ export default function ExploreClubs() {
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 w-full">
                   {filteredClubs.map((club) => {
                     const theme = getClubTheme(club);
-                    const deptLabel = club.department || theme.deptDefault;
-                    const followerCount = club.follower_count ? club.follower_count.toLocaleString() : 0;
+                                        const followerCount = club.follower_count ? club.follower_count.toLocaleString() : 0;
 
                     return (
                       <article
@@ -852,15 +784,7 @@ export default function ExploreClubs() {
 
                             <div className="flex flex-col items-end gap-1">
                               {/* Primary verification / status badge */}
-                              {theme.badgeType === "Official Wing" ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-pink-50 text-pink-700 text-[11px] font-semibold">
-                                  Official Wing
-                                </span>
-                              ) : theme.badgeType === "Official Society" ? (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold">
-                                  Official Society
-                                </span>
-                              ) : theme.badgeType === "Verified" ? (
+                              {club.is_verified && (
                                 <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold">
                                   <span
                                     className="material-symbols-outlined text-[14px]"
@@ -869,16 +793,6 @@ export default function ExploreClubs() {
                                     verified
                                   </span>
                                   Verified
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold">
-                                  <span
-                                    className="material-symbols-outlined text-[14px]"
-                                    style={{ fontVariationSettings: "'FILL' 1" }}
-                                  >
-                                    verified
-                                  </span>
-                                  Chartered
                                 </span>
                               )}
 
@@ -921,7 +835,7 @@ export default function ExploreClubs() {
                               {theme.category}
                             </span>
                             <p className="text-xs text-text-muted mt-2 line-clamp-2 leading-relaxed">
-                              {club.description || "Official university student society promoting talent, research, and campus community engagement."}
+                              {club.description || "No description yet."}
                             </p>
                             <InterestTags interests={club.interests} max={3} className="mt-3" />
                           </div>
@@ -934,10 +848,7 @@ export default function ExploreClubs() {
                               <span className="material-symbols-outlined text-[16px] text-text-muted">
                                 group
                               </span>
-                              {followerCount} followers
-                            </span>
-                            <span className={`px-2 py-0.5 rounded-full ${theme.deptBadge} font-medium text-[11px]`}>
-                              {deptLabel}
+                              {followerCount} {club.follower_count === 1 ? "follower" : "followers"}
                             </span>
                           </div>
 
@@ -1011,31 +922,31 @@ export default function ExploreClubs() {
               )}
             </section>
 
-            {/* Campus Guilds FAQ / Advisory Strip (Exact Match to Stitch Reference Image) */}
+            {/* Club operator call-to-action strip (Stitch layout) */}
             <section className="mt-8 p-6 md:p-8 rounded-3xl bg-surface-lavender/50 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
                   <span className="material-symbols-outlined text-[24px]">school</span>
                 </div>
                 <div className="flex flex-col">
-                  <h4 className="text-base font-bold text-on-surface">Want to charter a new club?</h4>
+                  <h4 className="text-base font-bold text-on-surface">Running a club at JnU?</h4>
                   <p className="text-xs text-text-muted mt-0.5">
-                    Applications for Fall 2025 new student guilds are open until November 30.
+                    Register your club to publish events and notices and manage members on JnUVerse.
                   </p>
                 </div>
               </div>
               <div className="flex items-center gap-3 shrink-0">
                 <Link
-                  to="/register/club"
+                  to="/operator/login"
                   className="px-5 py-2 rounded-full bg-surface-white hover:bg-surface-white/80 text-on-surface text-xs font-semibold shadow-sm transition-all"
                 >
-                  Charter Guidelines
+                  Operator Sign In
                 </Link>
                 <Link
                   to="/register/club"
                   className="px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-all"
                 >
-                  Start an Application
+                  Register Your Club
                 </Link>
               </div>
             </section>

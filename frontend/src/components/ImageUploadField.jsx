@@ -104,7 +104,7 @@ export default function ImageUploadField({
           {description && <p className="text-[13px] leading-5 text-text-muted mt-0.5">{description}</p>}
         </div>
         <span className="shrink-0 px-2.5 py-1 rounded-full bg-surface-lavender text-primary-container text-[11px] font-medium">
-          Public Asset
+          Public
         </span>
       </div>
 

@@ -1037,7 +1037,7 @@ export default function OperatorEvents() {
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
-            <p>© 2026 Jagannath University (JnUVerse). All rights reserved.</p>
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
             <p>Club Operator Event Management</p>
           </div>
         </div>

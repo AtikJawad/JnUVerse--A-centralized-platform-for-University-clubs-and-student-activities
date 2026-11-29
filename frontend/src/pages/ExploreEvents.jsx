@@ -761,7 +761,7 @@ export default function ExploreEvents() {
                                   {event.club?.name}
                                 </span>
                                 <span>•</span>
-                                <span>Chartered</span>
+                                <span>Verified Club</span>
                               </div>
                               {Number.isInteger(event.rating_count) &&
                                 event.rating_count > 0 &&
@@ -869,7 +869,7 @@ export default function ExploreEvents() {
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
-            <p>© 2026 Jagannath University (JnUVerse). All rights reserved.</p>
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
             <p>Campus Calendar &amp; Student Events</p>
           </div>
         </div>

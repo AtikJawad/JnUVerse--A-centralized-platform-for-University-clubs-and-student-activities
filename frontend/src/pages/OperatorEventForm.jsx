@@ -391,7 +391,7 @@ export default function OperatorEventForm() {
   };
 
   // Club name resolution
-  const clubName = existingEvent?.club?.name || user?.name || "Your Student Guild";
+  const clubName = existingEvent?.club?.name || user?.name || "Your Club";
 
   if (loadingEvent) {
     return (
@@ -616,7 +616,7 @@ export default function OperatorEventForm() {
                         className="w-full p-4 rounded-xl bg-surface-white text-on-surface placeholder:text-text-muted/50 border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all outline-none text-xs sm:text-sm leading-relaxed resize-y min-h-[110px]"
                       />
                       <p className="text-[11px] text-text-muted">
-                        Markdown or plain text describing the agenda and guidelines for students.
+                        Plain text describing the agenda and guidelines for students.
                       </p>
                     </div>
                   </div>
@@ -1024,7 +1024,7 @@ export default function OperatorEventForm() {
                   </div>
                   <ul className="space-y-1.5 text-text-muted list-disc list-inside leading-relaxed">
                     <li>Newly created events start as <strong>Drafts</strong> and are visible only to you.</li>
-                    <li>Publishing and event cancellation actions are available in Stage 6.</li>
+                    <li>Publish or cancel an event from your <strong>Events</strong> list.</li>
                     <li>Dates and schedules are strictly preserved in <strong>Asia/Dhaka (+06:00 BST)</strong>.</li>
                     <li>Once published, events can be edited until their scheduled end time.</li>
                   </ul>
@@ -1039,7 +1039,7 @@ export default function OperatorEventForm() {
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
-            <p>© 2026 Jagannath University (JnUVerse). All rights reserved.</p>
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
             <p>Club Operator Event Portal</p>
           </div>
         </div>

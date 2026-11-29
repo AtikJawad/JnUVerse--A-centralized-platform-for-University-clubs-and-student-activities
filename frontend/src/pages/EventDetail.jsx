@@ -723,8 +723,8 @@ export default function EventDetail() {
                       info
                     </span>
                     <p className="leading-normal">
-                      Students are encouraged to arrive 15 minutes prior to start time. Admission
-                      requires registration verification and a valid Jagannath University student ID.
+                      Register on JnUVerse to reserve a seat. If you can no longer attend, cancel your
+                      registration so another student can take the seat.
                     </p>
                   </div>
                 </section>
@@ -764,10 +764,10 @@ export default function EventDetail() {
                     </div>
                     <div className="flex flex-col">
                       <h3 className="font-title-md text-sm sm:text-base text-on-surface font-bold">
-                        Strict Single-Dimension Governance
+                        How ratings work
                       </h3>
                       <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                        JnUVerse utilizes a 1 to 5 star rating metric. Qualitative comments and text submissions are disabled. Individual ratings and student identities are kept strictly confidential from club operators, who only see aggregate statistics and distributions.
+                        Ratings are 1 to 5 stars, with no written comments. Club operators see only the totals and how the ratings are spread, never who gave which rating.
                       </p>
                     </div>
                   </section>
@@ -1458,7 +1458,7 @@ export default function EventDetail() {
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
-            <p>© 2026 Jagannath University (JnUVerse). All rights reserved.</p>
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
             <p>Campus Calendar &amp; Student Events</p>
           </div>
         </div>

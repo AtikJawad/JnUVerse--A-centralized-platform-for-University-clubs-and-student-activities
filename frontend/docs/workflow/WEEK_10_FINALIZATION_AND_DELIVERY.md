@@ -1,7 +1,7 @@
 # Week 10 — Finalization, Production Verification & Course Delivery
 
 **Focus:** Final UI fixes, regression testing on the deployed stack, frontend security review, demo preparation and final documentation  
-**Status:** **Planned — Stage 1 Next**  
+**Status:** **In Progress — Showcase Phase 1 done (2026-11-29); Stage 1 next**  
 **Assigned:** Anik Khondokar (Frontend MVP Coder), Atik Jawad (Backend MVP Coder) & Sheak Noor Muhammad Nabil (Tester); final documents with the full team  
 **Plan Reference:** 10-Week Development Plan, Week 10: *Frontend: final UI fixes, regression testing and demo preparation. Backend: final tests, security checks, API documentation and deployment preparation. Deliverables: final ERD, UML diagrams, SRS, README, test report and demonstration build.*  
 **Backend Reference:** `backend/docs/frontend-handoff/WEEK_10_FINALIZATION_AND_DELIVERY.md` (deployment requirements); open backend requests 7–9 in `backend/FRONTEND_REQUIREMENTS.md`.  
@@ -57,6 +57,7 @@
    - A page title for every route (`JnUVerse · Events`, …; WCAG 2.4.2) and a meta description.
    - Empty, error and loading states reviewed on every page; consistent wording.
    - Re-check focus visibility and colour contrast on the final screens.
+   - *Started 2026-11-29:* placeholder text removed from every screen (showcase Phase 1, §8).
 
 4. [ ] **Stage 4: Full Regression Testing**
    - All automated suites on the local stack and the deployed stack after Stages 2–3.
@@ -122,3 +123,29 @@
 - **Content-Security-Policy:** a strict CSP can break fonts or images if a source is missed. **Recommendation:** start with the sources the app really uses, verify on a Vercel preview, then promote.
 - **Release tag:** whether to tag the final commit (for example `v1.0.0`) and create a GitHub release. This is visible to everyone, so it needs the team's approval.
 - **SRS, ERD and UML owners:** the frontend provides its sections and the validation results; the team decides who edits the final documents.
+
+---
+
+## 8. Showcase Preparation (alongside Stages 3–5)
+
+Anik asked to try every screen himself, remove all placeholder text, and fill the platform with realistic data (team members as students, clubs with logos, events with banners, every action already done once). The detailed plan is private in `docs/showcase/` (git-ignored: it holds team names and student IDs). It has 7 phases: placeholder text → dataset design → images → `seed_showcase` command → live load → screen walkthrough → reset and demo. Anik does both the frontend and backend parts of this work.
+
+### 8.1 Phase 1: Placeholder Text Removed (2026-11-29)
+
+**What changed (21 files, frontend only, no API change):**
+- **Invented figures removed:** "4,200+ Enrolled Students", "40+ Campus Guilds", "40+ Registered Societies", "100% Council Synchronized", "30+ Active Clubs". Club counts are now live from `GET /api/clubs/` (`hooks/useClubCount.js`, one request per page load; hidden while loading).
+- **Invented claims removed:** "synced with departmental councils", "verified against registrar records", "Registrar Sync Live", "Chartered by Jagannath University Proctorial & Student Guild Board", "Applications for Fall 2025 … open until November 30", "arrive 15 minutes … valid student ID", links to "Campus Guidelines", "Privacy Standards" and "Governance Standards" that do not exist (now plain confirmations).
+- **Made-up names removed:** decorative tiles named real JnU organisations ("JnU Debating Society", "JnU Photographic Society") or invented ones ("IT Society", "Rover Scout", "Cultural Wing"). They now show categories; the dashboard hero tiles show the live number of clubs per interest.
+- **Fake data on cards removed:** member initials "RA / SN / TK" with "+109" (fallback 112), department badges ("Faculty of Science", "Arts & Law"; clubs have no department), "Chartered" / "Official Wing" badges (now "Verified" from `is_verified`).
+- **Footers:** "© 2026 Jagannath University (JnU). All rights reserved." → "© 2026 JnUVerse · A student project for Jagannath University" on 9 pages; developer labels "Week 2 Auth Live", "Club Gateway Live" removed.
+- **Bugs found and fixed:** Explore Clubs put most clubs under Technology (`includes("it")` matched "committee", "competition"). Category now comes from the club's interests, then whole words, and the filter pills use the same result. "Recently Chartered" sort compared UUIDs (did nothing); now "Newest" by `created_at`. "1 followers" plural.
+- **Wording:** "Chartered", "Guild", "Registrar", "official dispatch", "Single-Club Registry", "Student Viewport", "Strict Single-Dimension Governance" → plain words.
+
+**Verification:** visible text of all 32 screens (visitor, student, operator) captured in headless Chrome and searched: no invented figures or claims left. `npm run lint` 0 problems; `npm run build` passes (main chunk 255 kB); `npm run audit:api` 64/64; `npm run test:journeys` 26/26; `npm run test:resilience` 9/9. Read-only on the shared database (GET requests and logins only).
+
+**Backend check (2026-11-29):** request 7 verified — demo1 `attendance_rate` is 100.0 % on the local and the deployed API (was 116.7 %).
+
+**Finding for the team:** club verification by the university admin is **not implemented**. A club registered through `/register/club` is active and listed at once (`is_verified` is always `true`). The proposal (§5.5) requires apply → admin approves or rejects → only approved clubs operate. Recorded as backend request 10. **Decision (Anik, 2026-11-29): deferred**; the demo uses only verified clubs.
+
+**Remaining "[DEMO]" text** is in the shared database, not the code; it goes when the showcase data replaces it (Phase 5).
+

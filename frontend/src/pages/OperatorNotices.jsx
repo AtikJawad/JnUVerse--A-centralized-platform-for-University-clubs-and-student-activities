@@ -61,7 +61,7 @@ function getAudienceBadge(audience, department) {
         label: department ? `Department: ${department}` : "Department",
         icon: "school",
         containerClass: "bg-amber-50 text-amber-800 border-amber-200",
-        scopeInfo: department ? `Target Major: ${department}` : "Targeted Academic Cohort",
+        scopeInfo: department ? `Department: ${department}` : "One department",
       };
     default:
       return {
@@ -657,7 +657,7 @@ export default function OperatorNotices() {
               {/* Stitch Uppercase Mono Eyebrow */}
               <div className="flex items-center gap-2">
                 <span className="text-[11px] font-bold uppercase tracking-widest text-primary font-mono">
-                  YOUR CLUB COMMUNITY · OFFICIAL BROADCASTS
+                  YOUR CLUB · NOTICES
                 </span>
                 <span className="w-6 h-[1px] bg-primary/30" />
               </div>
@@ -668,7 +668,7 @@ export default function OperatorNotices() {
               </h1>
 
               <p className="text-xs sm:text-sm text-text-muted leading-relaxed mt-0.5">
-                Create, publish, and target official campus announcements to student cohorts and club members.
+                Publish notices to everyone, your followers, your members or one department.
               </p>
             </div>
 
@@ -680,7 +680,7 @@ export default function OperatorNotices() {
                 <span className="text-xs font-bold text-on-surface truncate max-w-[200px] sm:max-w-none">
                   {clubName}
                 </span>
-                <span className="text-[11px] text-text-muted">· Official Dispatch</span>
+                <span className="text-[11px] text-text-muted">· Notices</span>
               </div>
 
               {/* Refresh & Create Notice CTAs */}
@@ -1243,7 +1243,7 @@ export default function OperatorNotices() {
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-on-surface">Publish New Notice</h2>
-                  <p className="text-[11px] text-text-muted">Broadcast official announcements to your club audience.</p>
+                  <p className="text-[11px] text-text-muted">Publish a notice to your club audience.</p>
                 </div>
               </div>
               <button
@@ -1326,7 +1326,7 @@ export default function OperatorNotices() {
                 <span className="text-[11px] text-text-muted">
                   {createForm.audience === "public" && "Visible to all students, visitors, and guest users."}
                   {createForm.audience === "followers" && "Visible only to verified students following or enrolled in your club."}
-                  {createForm.audience === "members" && "Strictly restricted to approved members on your official roster."}
+                  {createForm.audience === "members" && "Only your approved members can see this notice."}
                   {createForm.audience === "department" && "Visible to students currently enrolled in the designated academic major."}
                 </span>
               </div>

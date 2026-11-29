@@ -4,7 +4,7 @@
 **Target Audience:** Backend MVP Coder (Atik Jawad) & Development Team  
 **Author:** Frontend MVP Coder (Anik Khondokar)  
 **Stage:** Week 9 — Integration & Testing (originally Step 1 Foundation & Architecture Audit)  
-**Date:** October 2026 · **Last updated:** 2026-11-28  
+**Date:** October 2026 · **Last updated:** 2026-11-29  
 
 ---
 
@@ -24,7 +24,8 @@ This document formally specifies the API contracts, response payloads, role perm
 
 - **Backend:** Weeks 1–9 delivered (Week 9: local test stack, login returns `club` for operators, demo data re-seeded with attendance and three departments, three new test files — see `frontend/docs/backend-handoff/WEEK_09_BACKEND_HANDOFF.md`). **Frontend:** Weeks 1–8 integrated; Week 9 Stages 1–7 done — integration test report `frontend/docs/testing/INTEGRATION_TEST_REPORT.md`, role matrix `npm run audit:roles` 120/120 (Stage 6: UML diagrams checked against the implementation, `frontend/docs/testing/UML_DIAGRAM_VALIDATION.md`; no backend change needed, please confirm the API points in Week 9 handoff §5.6).
 - **Contract:** still clean after the Week 9 backend changes — `npm run audit:api` 64/64 operations, 0 mismatches; `npm run test:resilience` 9/9.
-- **What the frontend needs from the backend now:** open requests 7–9 below.
+- **Week 10 (2026-11-29):** backend delivered `b0d68f0` (rate limits, production hardening, security review, demo runbook); requests 7–9 fixed, 7 verified on the deployed API. Frontend: showcase Phase 1 done (placeholder text removed; no API change, `audit:api` 64/64).
+- **What the frontend needs from the backend now:** the answers in Week 10 handoff §5.2. Request 10 (club verification) is deferred until after the demo.
 
 ## Open Requests for the Backend (consolidated)
 
@@ -36,9 +37,10 @@ This document formally specifies the API contracts, response payloads, role perm
 | 4 | Spread demo students across departments | One-bar chart. | Medium | **Resolved & verified** — Bangla, English, History. |
 | 5 | *(Cosmetic)* Regenerate `docs/api/openapi.yml` | Per-app Swagger tags. | Low | Answered (command documented); not regenerated yet. Either developer can run it. |
 | 6 | *(Optional)* `club` in the operator login response | Saves a `/me` call. | Low | **Resolved & verified; adopted by the frontend** — same fields as `/api/auth/me/`; students unchanged. The frontend no longer calls `/me` after operator login (Week 9 Stage 4). |
-| 7 | **Fix `attendance_rate` in `GET /api/analytics/student-activity/`** | It can exceed 100 % (demo1 shows **116.7 %**): the numerator counts every attended registration, including events that started but have not ended, while the denominator counts only ended events (`apps/analytics/views.py`, `StudentActivityView`). Suggested fix: count attended registrations of ended published events in the numerator (keep `events_attended` as the total if wanted). | **High** | **New** |
-| 8 | **Fix the logins in `LOCAL_TEST_STACK.md`** | It says all logins use `Str0ng-Pass-123`, but only `club1@example.com` does: `bootstrap_local_demo` calls `seed_demo_events` without `--password`, so `demo1…demo5` (and the `democlub1…5` operators, not listed) get the default `Demo-Pass-12345`. Either pass `--password Str0ng-Pass-123` in `bootstrap_local_demo` or document both passwords and the operator accounts. | Medium | **New** |
-| 9 | macOS steps in `LOCAL_TEST_STACK.md` | The guide is Windows PowerShell only (`E:\…`, `venv\Scripts\activate`, `$env:`); the frontend developer uses macOS. A short macOS/zsh variant (Homebrew PostgreSQL, `source venv/bin/activate`, `export VAR=…`) would let both run the local stack. | Low | **New** |
+| 7 | **Fix `attendance_rate` in `GET /api/analytics/student-activity/`** | It can exceed 100 % (demo1 shows **116.7 %**): the numerator counts every attended registration, including events that started but have not ended, while the denominator counts only ended events (`apps/analytics/views.py`, `StudentActivityView`). Suggested fix: count attended registrations of ended published events in the numerator (keep `events_attended` as the total if wanted). | **High** | **Resolved & verified** (`9398023`) — demo1 shows 100.0 % on the local and the deployed API (2026-11-29). |
+| 8 | **Fix the logins in `LOCAL_TEST_STACK.md`** | It says all logins use `Str0ng-Pass-123`, but only `club1@example.com` does: `bootstrap_local_demo` calls `seed_demo_events` without `--password`, so `demo1…demo5` (and the `democlub1…5` operators, not listed) get the default `Demo-Pass-12345`. Either pass `--password Str0ng-Pass-123` in `bootstrap_local_demo` or document both passwords and the operator accounts. | Medium | **Resolved** (`9398023`) — every local demo account now uses `Str0ng-Pass-123`; not yet tried on the Mac. |
+| 9 | macOS steps in `LOCAL_TEST_STACK.md` | The guide is Windows PowerShell only (`E:\…`, `venv\Scripts\activate`, `$env:`); the frontend developer uses macOS. A short macOS/zsh variant (Homebrew PostgreSQL, `source venv/bin/activate`, `export VAR=…`) would let both run the local stack. | Low | **Resolved** (`9398023`) — macOS steps added; not yet tried. |
+| 10 | **Club verification by the University Admin** | Not implemented: a club registered through `POST /api/auth/register/club/` is active and listed at once, `is_verified` is always `true`, and Django admin has no approve/reject. Proposal §5.5: a club applies, the admin approves or rejects, a pending club cannot operate. Needs a pending state (for example the operator created inactive, or a `Club.status`), admin approve/reject, pending clubs hidden from public lists and unable to log in or act, and a clear message on the registration and login pages (frontend). | Medium | **Deferred** (2026-11-29, Anik): not needed for the demo; all demo clubs are created verified. Kept open for after the demo. |
 
 ## Checking Frontend Compatibility After an API Change
 
@@ -381,3 +383,4 @@ Current settings as used by the frontend (updated 2026-11-28):
 - **2026-11-28 (Week 9 Stage 6):** UML diagrams validated against the implementation (`frontend/docs/testing/UML_DIAGRAM_VALIDATION.md`). No backend request; the diagrams show 4 wrong status codes, the collaboration related-event step in the wrong place, and miss `ContentReport` / `attended` (handoff §5.6). Read-only on the shared database.
 - **2026-11-28 (Week 9 Stage 7):** Integration test report published; new read-only role matrix `npm run audit:roles` (120/120). Open: request 7 (backend defect), requests 8–9 (local stack docs).
 - **2026-11-28 (Week 10 plan):** Frontend Week 10 plan published; Week 10 handoff §4 lists what the frontend needs (deployed backend, media host for the CSP, requests 7–9, pre-demo re-seed, final API docs link).
+- **2026-11-29 (Week 10 backend review + showcase Phase 1):** Backend Week 10 (`b0d68f0`) reviewed; requests 7–9 resolved (7 verified on the deployed API). Frontend removed all placeholder text (no API change). New request 10: club verification is not implemented. Showcase plan announced (handoff §5.2): new `seed_showcase` command and replacement of the live demo data, with Anik's go-ahead. Read-only on the shared database.

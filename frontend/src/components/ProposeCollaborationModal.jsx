@@ -471,7 +471,7 @@ export default function ProposeCollaborationModal({
                 Propose Inter-Club Collaboration
               </h2>
               <p className="text-xs text-text-muted mt-0.5">
-                Dispatch an official partnership proposal to another chartered university society.
+                Propose a partnership to another club on JnUVerse.
               </p>
             </div>
           </div>
@@ -495,8 +495,8 @@ export default function ProposeCollaborationModal({
                 verified_user
               </span>
               <div>
-                <span className="font-bold text-on-surface">Institutional Charter:</span>{" "}
-                Submitting this proposal sends an official dispatch to the target club operator. Only one active pending request is permitted between any two clubs.
+                <span className="font-bold text-on-surface">How it works:</span>{" "}
+                The other club's operator is notified and can accept or reject it. Only one pending request is allowed between two clubs at a time.
               </div>
             </div>
 
@@ -568,7 +568,7 @@ export default function ProposeCollaborationModal({
                         : "border-border-subtle focus:border-primary"
                     }`}
                   >
-                    <option value="">-- Select a Chartered Club --</option>
+                    <option value="">-- Select a club --</option>
                     {filteredClubs.map((club) => (
                       <option key={club.id || club.slug} value={club.slug}>
                         {club.name} (@{club.slug})
@@ -600,7 +600,7 @@ export default function ProposeCollaborationModal({
                     info
                   </span>
                   <span>
-                    Loading limit reached (1,000 clubs). The selection list may be incomplete; use search to find specific chartered clubs.
+                    Loading limit reached (1,000 clubs). The selection list may be incomplete; use search to find a specific club.
                   </span>
                 </p>
               )}
@@ -758,7 +758,7 @@ export default function ProposeCollaborationModal({
                 </div>
               )}
               <span className="text-[11px] text-text-muted">
-                Only published, upcoming events belonging to your own club can be formally linked per university charter.
+                Only published, upcoming events belonging to your own club can be linked.
               </span>
 
               {eventsIncomplete && (
