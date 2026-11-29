@@ -69,7 +69,7 @@ Phase-by-phase requirements, acceptance criteria, and specific endpoint contract
 - [Week 7: Content Reports & Dashboards](docs/frontend-handoff/WEEK_07_REPORTS_AND_DASHBOARDS.md) (Status: **Delivered & Integrated**)
 - [Week 8: Five Analytical Reports](docs/frontend-handoff/WEEK_08_ANALYTICAL_REPORTS.md) (Status: **Delivered & Integrated**)
 - [Week 9: Cross-Module Integration & Comprehensive Testing](docs/frontend-handoff/WEEK_09_INTEGRATION_AND_TESTING.md) (Status: **Backend delivered (`d0cc389`); frontend Stages 1–7 done — see §4–5.7; manual write-flow QA pending**)
-- [Week 10: Finalization & Delivery](docs/frontend-handoff/WEEK_10_FINALIZATION_AND_DELIVERY.md) (Status: **Pending**)
+- [Week 10: Finalization & Delivery](docs/frontend-handoff/WEEK_10_FINALIZATION_AND_DELIVERY.md) (Status: **Frontend plan ready; backend pending — see §4 for what the frontend needs**)
 
 ---
 
@@ -380,3 +380,4 @@ Current settings as used by the frontend (updated 2026-11-28):
 - **2026-11-28 (Week 9 Stage 5):** Frontend journeys 26/26 (UI matches API); manual test script for the tester (`frontend/docs/testing/MANUAL_TEST_SCRIPT.md`) targets the local test stack and depends on request 8.
 - **2026-11-28 (Week 9 Stage 6):** UML diagrams validated against the implementation (`frontend/docs/testing/UML_DIAGRAM_VALIDATION.md`). No backend request; the diagrams show 4 wrong status codes, the collaboration related-event step in the wrong place, and miss `ContentReport` / `attended` (handoff §5.6). Read-only on the shared database.
 - **2026-11-28 (Week 9 Stage 7):** Integration test report published; new read-only role matrix `npm run audit:roles` (120/120). Open: request 7 (backend defect), requests 8–9 (local stack docs).
+- **2026-11-28 (Week 10 plan):** Frontend Week 10 plan published; Week 10 handoff §4 lists what the frontend needs (deployed backend, media host for the CSP, requests 7–9, pre-demo re-seed, final API docs link).

@@ -48,3 +48,5 @@ logs/
 
 # --- data ---
 backend/data/student_records.csv
+# --- Private showcase / demo planning (team names and IDs; never commit) ---
+docs/showcase/

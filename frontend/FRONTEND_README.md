@@ -577,7 +577,7 @@ Integration with the Week 9 backend (`d0cc389`), tested read-only against the sh
 | **Reports & Dashboards** | Week 7 | **Completed** (Stages 1–7; lint, build and API checks passed; browser QA pending demo re-seed) | **Completed & Verified** (181 backend tests passing) | [Week 7 Workflow](docs/workflow/WEEK_07_REPORTS_AND_DASHBOARDS.md) |
 | **Five Analytical Reports** | Week 8 | **Completed** (Stages 1–7; lint, build and 31-check API matrix passed; browser QA pending) | **Completed** (see `WEEK_08_BACKEND_HANDOFF.md`) | [Week 8 Workflow](docs/workflow/WEEK_08_ANALYTICAL_REPORTS.md) |
 | **Integration & End-to-End Testing** | Week 9 | **Completed** (Stages 1–7: contract 64/64, roles 120/120, resilience 9/9, journeys 26/26, responsive audit, UML validation — [test report](docs/testing/INTEGRATION_TEST_REPORT.md); manual write-flow QA pending) | **Delivered** (`d0cc389`; requests 7–9 open) | [Week 9 Workflow](docs/workflow/WEEK_09_INTEGRATION_AND_TESTING.md) |
-| **Finalization & Production Delivery** | Week 10 | Not Started | Not Started | [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md) |
+| **Finalization & Production Delivery** | Week 10 | **Planned** (7 stages: deployed-stack verification, security review, final UI pass, regression, demo, documentation, sign-off) | Pending (final tests, security checks, deployment) | [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md) |
 
 ---
 
