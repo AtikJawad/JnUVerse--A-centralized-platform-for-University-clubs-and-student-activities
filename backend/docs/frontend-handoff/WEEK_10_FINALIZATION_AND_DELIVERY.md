@@ -58,7 +58,8 @@ The frontend plan is in `frontend/docs/workflow/WEEK_10_FINALIZATION_AND_DELIVER
 Anik is preparing realistic demo data: team members as students, clubs with logos, events with banners, every action done at least once. Plan (private, git-ignored): `docs/showcase/`. What this means for you:
 - **New backend files only, no changes to yours:** a `seed_showcase` management command, data files under `backend/data/showcase/`, and one test. You will be told before they are merged.
 - **The live demo data will be replaced.** The old "[DEMO]" clubs, events and `demo…@demo.jnuverse.test` accounts will be removed from the shared database (only with Anik's go-ahead). Your `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md` refer to them; they will be updated with you.
-- **Question:** are "JnU IT Club" and "JnU Research Society" (`club1@example.com`) test data that can be deleted?
+- **Decided (Anik, 2026-11-29):** "JnU IT Club" and "JnU Research Society" (`club1@example.com`) will be deleted with the old demo data.
+- **From now on the showcase work has its own folders:** `backend/docs/frontend-handoff/showcase/` (what you need to know) and `frontend/docs/backend-handoff/showcase/` (each backend change Anik makes).
 
 ### 5.3 Phase 1 done: placeholder text removed (frontend only)
 No API change; `npm run audit:api` still 64/64. Details in the frontend Week 10 workflow §8.1.

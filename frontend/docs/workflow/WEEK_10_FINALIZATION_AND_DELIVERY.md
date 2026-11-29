@@ -128,7 +128,7 @@
 
 ## 8. Showcase Preparation (alongside Stages 3–5)
 
-Anik asked to try every screen himself, remove all placeholder text, and fill the platform with realistic data (team members as students, clubs with logos, events with banners, every action already done once). The detailed plan is private in `docs/showcase/` (git-ignored: it holds team names and student IDs). It has 7 phases: placeholder text → dataset design → images → `seed_showcase` command → live load → screen walkthrough → reset and demo. Anik does both the frontend and backend parts of this work.
+Anik asked to try every screen himself, remove all placeholder text, and fill the platform with realistic data (team members as students, clubs with logos, events with banners, every action already done once). The detailed plan is private in `docs/showcase/` (git-ignored: it holds team names and student IDs). It has 7 phases: placeholder text → dataset design → images → `seed_showcase` command → live load → screen walkthrough → reset and demo. Anik does both the frontend and backend parts of this work. Handoff folders: `frontend/docs/backend-handoff/showcase/` (each backend change Anik makes) and `backend/docs/frontend-handoff/showcase/` (what Atik needs to know).
 
 ### 8.1 Phase 1: Placeholder Text Removed (2026-11-29)
 

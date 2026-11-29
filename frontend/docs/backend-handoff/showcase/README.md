@@ -1,0 +1,49 @@
+# Showcase Work — Backend Handoff (Anik)
+
+**For:** the frontend side and the team, written like a backend handoff  
+**Author:** Anik Khondokar, who does both the frontend and the backend parts of the showcase work  
+**Started:** 2026-11-29  
+**Status:** No backend change yet. Phase 1 (frontend only) done; Phase 2 (dataset design) next.
+
+---
+
+## 1. Why this folder exists
+
+The other files in `frontend/docs/backend-handoff/` are Atik's backend handoffs. For the demo showcase, Anik changes the backend himself: a new management command that loads realistic demo data, the data files, and the images. This folder records each of those backend changes the same way: what changed, how to run it, what it does to the database, and how it was tested.
+
+What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The full plan, including team names and student IDs, is private in `docs/showcase/` (git-ignored).
+
+## 2. Ground rules for the backend changes
+
+- **New files only** where possible (`seed_showcase` command, `backend/data/showcase/`, one test). Atik's files are not edited without telling him.
+- **No API change.** Endpoints, fields and response shapes stay as in `docs/api/openapi.yml`; `npm run audit:api` must stay 64/64.
+- **Tested on a local database first.** The live (shared Supabase) database is only written to with Anik's explicit go-ahead.
+- **Every write to the shared database is recorded** here and in `backend/FRONTEND_REQUIREMENTS.md` ("Changes Made on the Shared Database").
+
+## 3. Decisions that shape the data (2026-11-29)
+
+| Topic | Decision |
+|---|---|
+| Size | As simple as possible while showing every feature: about 6 clubs, 6 team members plus about 15 invented students, about 20 events |
+| Students | Team members (batch 18, real IDs from the proposal) and invented students (batches 19–21, real ID format with rolls 901–999) |
+| Emails | `firstname.lastname.b<batch>@student.jnu.ac.bd`; club operators `<club>.club@student.jnu.ac.bd`. Login names only; JnUVerse sends no email |
+| Password | One shared password for every showcase account (kept in the private accounts sheet, not in git) |
+| Clubs | Invented; all created verified (admin approval is deferred, request 10) |
+| Pictures | A logo per club and a designed graphic banner per event (no photos) |
+| Old data | The "[DEMO]" data, "JnU IT Club" and "JnU Research Society" are removed from the live database |
+
+## 4. Phases and their backend handoff files
+
+| Phase | Backend part | File here | Status |
+|:---:|---|---|:---:|
+| 1 | None (frontend text only) | — | Done |
+| 2 | Data files `backend/data/showcase/` | `PHASE_2_DATASET.md` | Next |
+| 3 | Images `backend/data/showcase/images/` | `PHASE_3_IMAGES.md` | Planned |
+| 4 | `seed_showcase` command and test | `PHASE_4_SEED_COMMAND.md` | Planned |
+| 5 | Load onto the shared database | `PHASE_5_LIVE_LOAD.md` | Planned |
+| 6 | Fixes found in the walkthrough (if any backend) | `PHASE_6_FIXES.md` | Planned |
+| 7 | Reset before the demo; runbook update | `PHASE_7_RESET.md` | Planned |
+
+## 5. Change log
+
+- **2026-11-29:** Folder created. No backend change yet.
