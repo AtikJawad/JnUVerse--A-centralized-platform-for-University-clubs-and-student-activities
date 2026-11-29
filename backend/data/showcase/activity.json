@@ -1,0 +1,86 @@
+{
+  "_about": "Everything that has already happened on the showcase platform. Students and clubs are referenced by their keys in students.csv and clubs.json. days_ago is relative to the day seed_showcase runs. Ratings come only from registered students; attendance only on events that have started.",
+
+  "follows": {
+    "robotics":    ["anik", "atik", "farhan", "tanvir", "imran", "mehedi", "sumaiya", "nusrat", "shakil"],
+    "debate":      ["nabil", "sadia", "nusrat", "sumaiya", "riya", "anik"],
+    "photography": ["anik", "mim", "arif", "mehedi", "riya", "farhan"],
+    "cultural":    ["anik", "riya", "jannatul", "sadia", "arif", "nabil", "mim"],
+    "sports":      ["sohag", "rakib", "shakil", "imran", "atik"],
+    "greenearth":  ["tasnim", "jannatul", "sohag", "nusrat"]
+  },
+
+  "memberships": {
+    "robotics":    {"approved": ["anik", "atik", "farhan", "tanvir", "imran", "mehedi"], "pending": ["sumaiya", "nusrat"], "rejected": ["shakil"], "left": ["mim"]},
+    "debate":      {"approved": ["nabil", "sadia", "nusrat", "sumaiya", "riya"], "pending": ["anik"]},
+    "photography": {"approved": ["anik", "mim", "arif", "mehedi"], "pending": ["riya"]},
+    "cultural":    {"approved": ["riya", "jannatul", "sadia", "nabil", "arif"], "pending": ["rakib"]},
+    "sports":      {"approved": ["sohag", "rakib", "shakil", "imran", "atik"], "removed": ["nafis"]},
+    "greenearth":  {"approved": ["tasnim", "jannatul", "sohag", "nusrat"], "pending": ["mehedi"]}
+  },
+
+  "registrations": {
+    "r1": {"registered": ["anik", "atik", "farhan", "tanvir", "imran", "mehedi", "shakil", "sumaiya", "nusrat", "mim"], "attended": ["anik", "atik", "farhan", "tanvir", "imran", "mehedi", "shakil", "nusrat"]},
+    "r2": {"registered": ["anik", "farhan", "imran", "mehedi", "tanvir", "nusrat"], "attended": ["anik", "farhan", "imran", "mehedi", "tanvir"]},
+    "r3": {"registered": ["anik", "atik", "farhan", "tanvir", "sumaiya", "mehedi"], "attended": []},
+    "r4": {"registered": ["atik", "sohag", "nabil", "farhan", "nusrat", "tanvir", "sadia", "rakib", "mim", "arif", "tasnim", "imran", "jannatul", "shakil", "riya", "nafis", "sumaiya", "mehedi"]},
+    "d1": {"registered": ["nabil", "sadia", "nusrat", "sumaiya", "riya", "rakib", "jannatul", "arif"], "attended": ["nabil", "sadia", "nusrat", "sumaiya", "riya", "rakib", "jannatul"]},
+    "d2": {"registered": ["sadia", "riya", "nusrat", "jannatul"]},
+    "d3": {"registered": ["sadia", "sumaiya"]},
+    "p1": {"registered": ["anik", "mim", "arif", "mehedi", "riya", "farhan"], "attended": ["anik", "mim", "arif", "mehedi", "riya"]},
+    "p2": {"registered": ["mim", "arif", "mehedi", "riya", "sadia", "tasnim", "jannatul", "rakib", "nusrat", "imran", "shakil", "nafis"]},
+    "p3": {"registered": ["mim", "arif", "mehedi", "anik"], "attended": ["mim", "arif", "mehedi", "anik"]},
+    "c1": {"registered": ["riya", "jannatul", "sadia", "mim", "arif", "nabil", "rakib", "tasnim", "sohag", "nusrat"], "attended": ["riya", "jannatul", "sadia", "mim", "arif", "nabil", "tasnim", "nusrat"]},
+    "c2": {"registered": ["riya", "sadia"]},
+    "c3": {"registered": ["anik", "riya", "jannatul", "mim", "sadia", "arif", "nabil"]},
+    "s1": {"registered": ["sohag", "rakib", "shakil", "imran", "atik", "farhan", "nafis", "tanvir"], "attended": ["sohag", "rakib", "shakil", "imran", "atik", "farhan", "nafis"]},
+    "s2": {"registered": ["sohag", "imran", "shakil", "rakib"], "cancelled": ["anik"]},
+    "s3": {"registered": ["sohag", "shakil", "rakib", "imran", "atik", "nafis"], "attended": ["sohag", "shakil", "rakib", "imran", "atik"]},
+    "g1": {"registered": ["tasnim", "jannatul", "sohag", "nusrat", "mehedi", "sumaiya"], "attended": ["tasnim", "jannatul", "sohag", "nusrat", "mehedi"]},
+    "g2": {"registered": ["tasnim", "jannatul", "sohag"]},
+    "g3": {"registered": ["tasnim", "jannatul", "nusrat", "sumaiya", "rakib"], "attended": ["tasnim", "jannatul", "nusrat", "sumaiya"]}
+  },
+
+  "ratings": {
+    "r1": {"anik": 5, "atik": 5, "farhan": 4, "tanvir": 5, "imran": 4, "mehedi": 5, "shakil": 4},
+    "r2": {"farhan": 4, "imran": 5},
+    "d1": {"nabil": 4, "sadia": 5, "nusrat": 4, "sumaiya": 3, "riya": 4, "rakib": 4},
+    "p1": {"anik": 4, "mim": 5, "arif": 4, "mehedi": 5, "riya": 3},
+    "p3": {"mim": 4, "arif": 5, "mehedi": 4},
+    "c1": {"riya": 5, "jannatul": 4, "sadia": 4, "mim": 5, "arif": 3, "nabil": 4},
+    "s1": {"sohag": 5, "rakib": 4, "shakil": 4, "imran": 5, "atik": 4},
+    "s3": {"sohag": 4, "shakil": 3, "rakib": 4, "atik": 4},
+    "g1": {"tasnim": 5, "jannatul": 5, "sohag": 4, "nusrat": 4},
+    "g3": {"tasnim": 4, "jannatul": 5}
+  },
+
+  "notices": [
+    {"club": "robotics", "title": "Welcome to the Robotics & Automation Club", "body": "New this semester? Weekly lab sessions run every Sunday afternoon in Computer Lab 3. Follow the club to hear about workshops first.", "audience": "public", "days_ago": 40},
+    {"club": "robotics", "title": "Robo Soccer Challenge: registration is open", "body": "Seats are limited to 19 players. Register from the event page before it fills up.", "audience": "followers", "days_ago": 5},
+    {"club": "robotics", "title": "Lab access for members this week", "body": "Members can use Computer Lab 3 from 3 pm to 6 pm on weekdays to finish their projects. Please sign the lab register.", "audience": "members", "days_ago": 2},
+    {"club": "robotics", "title": "CSE students: ROS seminar starts soon", "body": "The Introduction to ROS seminar is in Seminar Room 1. It counts toward the robotics lab practice hours.", "audience": "department", "department": "Computer Science and Engineering (CSE)", "days_ago": 0.1},
+    {"club": "debate", "title": "Practice debates move to Thursday", "body": "From this week, members' practice debates run on Thursdays at 3 pm in Room 305.", "audience": "members", "days_ago": 6},
+    {"club": "photography", "title": "Photo walk pictures are online", "body": "The best shots from the Campus Photo Walk are now on our page. Thank you to everyone who joined.", "audience": "followers", "days_ago": 28},
+    {"club": "cultural", "title": "Volunteers needed for Annual Cultural Night", "body": "We need stage, sound and welcome volunteers. Message the club if you can help.", "audience": "public", "days_ago": 4},
+    {"club": "sports", "title": "Cricket tournament results", "body": "Batch 19 won the Inter-Batch Cricket Tournament final by 12 runs. Congratulations to every team.", "audience": "public", "days_ago": 13},
+    {"club": "greenearth", "title": "Clean-Up Day: bring gloves", "body": "Gloves and bags are provided, but bring your own gloves if you have them. Meet at the central field at 8 am.", "audience": "followers", "days_ago": 2}
+  ],
+
+  "collaborations": [
+    {"from": "robotics", "to": "sports", "title": "Robo Soccer Challenge", "description": "A joint robot soccer event: we run the robots, you run the tournament.", "event": "r4", "status": "accepted", "days_ago": 10},
+    {"from": "greenearth", "to": "robotics", "title": "Solar-powered robot exhibition", "description": "Show robots running on solar panels during our next awareness event.", "status": "pending", "days_ago": 2},
+    {"from": "debate", "to": "cultural", "title": "Debate and drama evening", "description": "An evening where debate teams argue the motion of a short play.", "status": "rejected", "days_ago": 20},
+    {"from": "photography", "to": "cultural", "title": "Cultural Night photo coverage", "description": "Our members photograph the Annual Cultural Night.", "status": "cancelled", "days_ago": 15}
+  ],
+
+  "reports": [
+    {"reporter": "anik", "club": "sports", "reason": "misleading", "details": "The club page says practice is every day, but sessions happen only on Fridays.", "status": "under_review", "days_ago": 6},
+    {"reporter": "rakib", "event": "d3", "reason": "misleading", "details": "The event was cancelled one day before without any explanation.", "status": "resolved", "days_ago": 9},
+    {"reporter": "sadia", "club": "cultural", "reason": "spam", "details": "Too many repeated notices about the same event.", "status": "dismissed", "days_ago": 18},
+    {"reporter": "shakil", "event": "c3", "reason": "other", "details": "The listed capacity looks too high for the auditorium.", "status": "open", "days_ago": 1}
+  ],
+
+  "notifications": {
+    "_rule": "Created by the same notification services the API uses (notices, event published / cancelled, membership requests and decisions, collaboration requests and responses). Notifications older than 3 days are marked read; newer ones stay unread."
+  }
+}

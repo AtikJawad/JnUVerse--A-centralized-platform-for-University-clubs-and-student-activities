@@ -3,7 +3,7 @@
 **For:** the frontend side and the team, written like a backend handoff  
 **Author:** Anik Khondokar, who does both the frontend and the backend parts of the showcase work  
 **Started:** 2026-11-29  
-**Status:** No backend change yet. Phase 1 (frontend only) done; Phase 2 (dataset design) next.
+**Status:** Phase 2 done (2026-11-29): showcase data files added under `backend/data/showcase/`. Nothing loaded yet. Phase 3 (logos and banners) next.
 
 ---
 
@@ -27,7 +27,8 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 | Size | As simple as possible while showing every feature: about 6 clubs, 6 team members plus about 15 invented students, about 20 events |
 | Students | Team members (batch 18, real IDs from the proposal) and invented students (batches 19–21, real ID format with rolls 901–999) |
 | Emails | `firstname.lastname.b<batch>@student.jnu.ac.bd`; club operators `<club>.club@student.jnu.ac.bd`. Login names only; JnUVerse sends no email |
-| Password | One shared password for every showcase account (kept in the private accounts sheet, not in git) |
+| Password | One shared password for every showcase account (kept in the private accounts sheet, not in git; `seed_showcase --password`) |
+| Data in git | The data files are committed (decided 2026-11-29); the password never is |
 | Clubs | Invented; all created verified (admin approval is deferred, request 10) |
 | Pictures | A logo per club and a designed graphic banner per event (no photos) |
 | Old data | The "[DEMO]" data, "JnU IT Club" and "JnU Research Society" are removed from the live database |
@@ -37,8 +38,8 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 | Phase | Backend part | File here | Status |
 |:---:|---|---|:---:|
 | 1 | None (frontend text only) | — | Done |
-| 2 | Data files `backend/data/showcase/` | `PHASE_2_DATASET.md` | Next |
-| 3 | Images `backend/data/showcase/images/` | `PHASE_3_IMAGES.md` | Planned |
+| 2 | Data files `backend/data/showcase/` | [PHASE_2_DATASET.md](PHASE_2_DATASET.md) | Done |
+| 3 | Images `backend/data/showcase/images/` | `PHASE_3_IMAGES.md` | Next |
 | 4 | `seed_showcase` command and test | `PHASE_4_SEED_COMMAND.md` | Planned |
 | 5 | Load onto the shared database | `PHASE_5_LIVE_LOAD.md` | Planned |
 | 6 | Fixes found in the walkthrough (if any backend) | `PHASE_6_FIXES.md` | Planned |
@@ -47,3 +48,4 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 ## 5. Change log
 
 - **2026-11-29:** Folder created. No backend change yet.
+- **2026-11-29 (Phase 2):** Added `backend/data/showcase/` (`students.csv`, `clubs.json`, `activity.json`); registration page batch = ID year − 4. See `PHASE_2_DATASET.md`.

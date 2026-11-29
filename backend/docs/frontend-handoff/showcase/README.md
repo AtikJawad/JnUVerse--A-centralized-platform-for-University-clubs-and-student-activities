@@ -3,7 +3,7 @@
 **To:** Atik Jawad (backend)  
 **From:** Anik Khondokar  
 **Started:** 2026-11-29  
-**Status:** Phase 1 done (frontend only, no API change). No backend file changed yet.
+**Status:** Phase 2 done (2026-11-29): new data files in `backend/data/showcase/` only. None of your files changed; nothing loaded into any database.
 
 ---
 
@@ -36,3 +36,4 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 ## 5. Change log
 
 - **2026-11-29:** Folder created. Phase 1 (placeholder text removed) is frontend only; see `WEEK_10_FINALIZATION_AND_DELIVERY.md` §5.3.
+- **2026-11-29 (Phase 2):** New folder `backend/data/showcase/` with the demo dataset (6 clubs, 21 student records, 20 events and their activity); format in `frontend/docs/backend-handoff/showcase/PHASE_2_DATASET.md`. Showcase emails use `@student.jnu.ac.bd` and one shared password (ask Anik). The registration page now suggests batch = ID year − 4 (`B22…` → 18).

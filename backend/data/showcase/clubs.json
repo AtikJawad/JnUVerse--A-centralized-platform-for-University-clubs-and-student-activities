@@ -1,0 +1,91 @@
+{
+  "_about": "JnUVerse showcase clubs and their events (invented). Dates are relative to the day seed_showcase runs: start.day = days from today at start.time (Asia/Dhaka), or start.hours_from_now. capacity null = unlimited. Images live in images/logos and images/banners (Phase 3).",
+  "clubs": [
+    {
+      "key": "robotics",
+      "name": "Robotics & Automation Club",
+      "operator_email": "robotics.club@student.jnu.ac.bd",
+      "contact_email": "robotics.club@student.jnu.ac.bd",
+      "description": "We design, build and program robots, from line followers to soccer bots. Weekly lab sessions are open to every department, and no experience is needed to start.",
+      "interests": ["Robotics", "Technology", "Programming"],
+      "logo": "logos/robotics.png",
+      "events": [
+        {"key": "r1", "title": "Line-Following Robot Workshop", "description": "Build a line-following robot in teams of three: sensors, motor drivers and a simple control loop. All parts are provided.", "venue": "Computer Lab 3, Academic Building", "start": {"day": -21, "time": "15:00"}, "duration_hours": 3, "capacity": 30, "status": "published", "banner": "banners/r1.png"},
+        {"key": "r2", "title": "Arduino Basics Bootcamp", "description": "A hands-on introduction to Arduino: blinking LEDs, reading sensors and driving a servo. Bring a laptop.", "venue": "Computer Lab 2, Academic Building", "start": {"day": -1, "time": "14:00"}, "duration_hours": 3, "capacity": 25, "status": "published", "banner": "banners/r2.png"},
+        {"key": "r3", "title": "Introduction to ROS Seminar", "description": "How the Robot Operating System connects sensors, motors and software, with a live demo on a small rover.", "venue": "Seminar Room 1, Academic Building", "start": {"hours_from_now": -1}, "duration_hours": 3, "capacity": 40, "status": "published", "banner": "banners/r3.png"},
+        {"key": "r4", "title": "Robo Soccer Challenge", "description": "Teams program small robots to play two-a-side soccer. Organised together with the Sports Club; spectators welcome.", "venue": "Indoor Games Room", "start": {"day": 6, "time": "16:00"}, "duration_hours": 3, "capacity": 19, "status": "published", "banner": "banners/r4.png"},
+        {"key": "r5", "title": "Drone Building Session", "description": "Assemble and calibrate a quadcopter frame. Details and safety rules will follow before publishing.", "venue": "Computer Lab 3, Academic Building", "start": {"day": 15, "time": "15:00"}, "duration_hours": 3, "capacity": 20, "status": "draft", "banner": "banners/r5.png"}
+      ]
+    },
+    {
+      "key": "debate",
+      "name": "Debate Circle",
+      "operator_email": "debate.club@student.jnu.ac.bd",
+      "contact_email": "debate.club@student.jnu.ac.bd",
+      "description": "A debating club for students who like to argue well. We run weekly practice debates, public speaking workshops and inter-department tournaments.",
+      "interests": ["Debate", "Literature"],
+      "logo": "logos/debate.png",
+      "events": [
+        {"key": "d1", "title": "Inter-Department Debate: Round One", "description": "Eight departments, four motions, one winner. Teams of three debate in parliamentary format.", "venue": "Seminar Room 2, Arts Building", "start": {"day": -45, "time": "15:00"}, "duration_hours": 3, "capacity": 40, "status": "published", "banner": "banners/d1.png"},
+        {"key": "d2", "title": "Public Speaking Workshop", "description": "Practical techniques for speaking with confidence: structure, voice and handling questions. Everyone gets two minutes on stage.", "venue": "Seminar Room 2, Arts Building", "start": {"day": 4, "time": "11:00"}, "duration_hours": 2, "capacity": null, "status": "published", "banner": "banners/d2.png"},
+        {"key": "d3", "title": "Parliamentary Debate Practice", "description": "Practice rounds for new members with feedback from senior debaters.", "venue": "Room 305, Arts Building", "start": {"day": 8, "time": "15:00"}, "duration_hours": 2, "capacity": 30, "status": "cancelled", "banner": "banners/d3.png"}
+      ]
+    },
+    {
+      "key": "photography",
+      "name": "Photography Society",
+      "operator_email": "photography.club@student.jnu.ac.bd",
+      "contact_email": "photography.club@student.jnu.ac.bd",
+      "description": "Photo walks, editing sessions and an exhibition every semester. Phone or camera, every photographer is welcome.",
+      "interests": ["Photography", "Cultural"],
+      "logo": "logos/photography.png",
+      "events": [
+        {"key": "p1", "title": "Campus Photo Walk", "description": "An early-morning walk around campus to practise composition and natural light. Meet at the main gate.", "venue": "Main Gate", "start": {"day": -30, "time": "07:00"}, "duration_hours": 3, "capacity": 20, "status": "published", "banner": "banners/p1.png"},
+        {"key": "p2", "title": "Mobile Photography Basics", "description": "Take better photos with your phone: framing, exposure and quick edits. Small group, hands-on.", "venue": "Room 210, Arts Building", "start": {"day": 10, "time": "15:00"}, "duration_hours": 2, "capacity": 12, "status": "published", "banner": "banners/p2.png"},
+        {"key": "p3", "title": "Night Photography Session", "description": "Long exposures and city lights. Tripods are available to borrow.", "venue": "Central Field", "start": {"day": -70, "time": "18:30"}, "duration_hours": 3, "capacity": 15, "status": "published", "banner": "banners/p3.png"}
+      ]
+    },
+    {
+      "key": "cultural",
+      "name": "Cultural Forum",
+      "operator_email": "cultural.club@student.jnu.ac.bd",
+      "contact_email": "cultural.club@student.jnu.ac.bd",
+      "description": "Music, drama and dance on campus. We stage performances through the year and welcome performers and backstage volunteers alike.",
+      "interests": ["Cultural", "Music"],
+      "logo": "logos/cultural.png",
+      "events": [
+        {"key": "c1", "title": "Spring Music Evening", "description": "An open-air evening of songs performed by students, from folk to modern.", "venue": "Open Stage", "start": {"day": -60, "time": "17:00"}, "duration_hours": 3, "capacity": 150, "status": "published", "banner": "banners/c1.png"},
+        {"key": "c2", "title": "Drama Open Rehearsal", "description": "Watch the drama team rehearse and try a short scene yourself. A good first step if you want to act.", "venue": "Auditorium", "start": {"day": 12, "time": "15:00"}, "duration_hours": 2, "capacity": null, "status": "published", "banner": "banners/c2.png"},
+        {"key": "c3", "title": "Annual Cultural Night", "description": "Our biggest show of the year: music, dance and drama by students from every department.", "venue": "Auditorium", "start": {"day": 20, "time": "18:00"}, "duration_hours": 4, "capacity": 200, "status": "published", "banner": "banners/c3.png"}
+      ]
+    },
+    {
+      "key": "sports",
+      "name": "Sports Club",
+      "operator_email": "sports.club@student.jnu.ac.bd",
+      "contact_email": "sports.club@student.jnu.ac.bd",
+      "description": "Cricket, football and badminton for every skill level. We organise inter-batch tournaments and friendly matches every month.",
+      "interests": ["Sports"],
+      "logo": "logos/sports.png",
+      "events": [
+        {"key": "s1", "title": "Inter-Batch Cricket Tournament", "description": "Six-over matches between batches, finals on the same day. Teams register through their captains.", "venue": "Central Field", "start": {"day": -14, "time": "09:00"}, "duration_hours": 6, "capacity": 60, "status": "published", "banner": "banners/s1.png"},
+        {"key": "s2", "title": "Badminton Singles", "description": "A knockout singles tournament. Rackets are available; bring your own shuttle if you can.", "venue": "Indoor Games Room", "start": {"day": 5, "time": "15:00"}, "duration_hours": 3, "capacity": 32, "status": "published", "banner": "banners/s2.png"},
+        {"key": "s3", "title": "Friendly Football Match", "description": "Students against alumni, ninety minutes on the central field.", "venue": "Central Field", "start": {"day": -80, "time": "16:00"}, "duration_hours": 2, "capacity": 30, "status": "published", "banner": "banners/s3.png"}
+      ]
+    },
+    {
+      "key": "greenearth",
+      "name": "Green Earth Club",
+      "operator_email": "greenearth.club@student.jnu.ac.bd",
+      "contact_email": "greenearth.club@student.jnu.ac.bd",
+      "description": "Environment and volunteering: tree planting, campus clean-ups and climate awareness. Small actions, done together.",
+      "interests": ["Environment", "Social Service"],
+      "logo": "logos/greenearth.png",
+      "events": [
+        {"key": "g1", "title": "Tree Plantation Drive", "description": "Planting saplings along the campus walkways with the gardening staff. Gloves and tools provided.", "venue": "Main Gate", "start": {"day": -35, "time": "08:00"}, "duration_hours": 3, "capacity": null, "status": "published", "banner": "banners/g1.png"},
+        {"key": "g2", "title": "Campus Clean-Up Day", "description": "Two hours, four zones, lots of bags. Volunteers get a certificate of participation.", "venue": "Central Field", "start": {"day": 7, "time": "08:00"}, "duration_hours": 3, "capacity": null, "status": "published", "banner": "banners/g2.png"},
+        {"key": "g3", "title": "Climate Awareness Talk", "description": "What climate change means for Dhaka, and what students can do about it, followed by questions.", "venue": "Seminar Room 1, Academic Building", "start": {"day": -3, "time": "14:00"}, "duration_hours": 2, "capacity": 50, "status": "published", "banner": "banners/g3.png"}
+      ]
+    }
+  ]
+}

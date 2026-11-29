@@ -61,7 +61,7 @@ export default function Register() {
     student_id: "",
     email: "",
     department: DEFAULT_DEPARTMENTS[0],
-    batch: 22,
+    batch: "",
     password: "",
     password_confirm: "",
   });
@@ -112,13 +112,14 @@ export default function Register() {
     setFormData((prev) => {
       const next = { ...prev, [name]: value };
 
-      // Auto-infer batch from student ID (e.g. B220305047 -> Batch 22)
+      // Suggest the batch from the student ID: the two digits after "B" are the admission year,
+      // and JnU batch = year − 4 (B22… → batch 18, B25… → batch 21). The student can still change it.
       if (name === "student_id") {
         const match = value.match(/^[A-Za-z]?(\d{2})/);
         if (match && match[1]) {
-          const parsed = parseInt(match[1], 10);
-          if (parsed > 0 && parsed < 100) {
-            next.batch = parsed;
+          const batch = parseInt(match[1], 10) - 4;
+          if (batch > 0) {
+            next.batch = batch;
           }
         }
       }
@@ -144,6 +145,11 @@ export default function Register() {
       setGeneralError(
         "Please confirm that this student ID and email are yours to continue."
       );
+      return;
+    }
+
+    if (!(Number(formData.batch) >= 1)) {
+      setFieldErrors({ batch: "Enter your batch number (for example 18)." });
       return;
     }
 
@@ -492,7 +498,7 @@ export default function Register() {
                         onChange={handleChange}
                         required
                         error={fieldErrors.batch}
-                        helperText="e.g. 22"
+                        helperText="Filled from your student ID; change it if needed"
                         icon={
                           <span className="material-symbols-outlined text-[20px]">
                             school

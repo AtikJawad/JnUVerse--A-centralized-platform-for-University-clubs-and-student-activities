@@ -567,6 +567,7 @@ Integration with the Week 9 backend (`d0cc389`), tested read-only against the sh
 Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). Demo showcase work runs alongside it (private plan in `docs/showcase/`, git-ignored because it holds team names and IDs).
 
 - **Showcase Phase 1, placeholder text removed (2026-11-29):** no invented figures or claims are left on any screen. Removed "4,200+ students", "40+ guilds", "30+ clubs", "100% Council Synchronized", "Fall 2025" applications, fake member initials and the "Chartered", "Guild" and "Registrar" wording; footers no longer claim to be Jagannath University's own product. Club counts are now live (`hooks/useClubCount.js`). Explore Clubs takes each club's category from its interests (the old keyword match put most clubs under Technology), sorts "Newest" by creation date, and no longer shows invented department badges.
+- **Showcase Phase 2, demo dataset (2026-11-29):** realistic data files in `backend/data/showcase/` (6 clubs, 21 students, 20 events and every kind of activity) for the `seed_showcase` command; registration page now suggests batch = ID year − 4 (`B22…` → 18).
 
 ---
 

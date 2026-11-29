@@ -149,3 +149,11 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
 
 **Remaining "[DEMO]" text** is in the shared database, not the code; it goes when the showcase data replaces it (Phase 5).
 
+### 8.2 Phase 2: Showcase Dataset (2026-11-29)
+
+- **Decisions (Anik):** team members are batch 18 with their proposal IDs; invented students batches 19–21 (real ID format, rolls 901–999); emails `firstname.lastname.b<batch>@student.jnu.ac.bd`; one shared password (not in git); invented clubs; designed graphic banners; data files committed; as simple as possible with every feature.
+- **Data files:** `backend/data/showcase/` — 6 clubs, 21 student records (19 accounts, 2 left for live registration), 20 events (ended, rating window open, happening now, almost full, full, unlimited, cancelled, draft), 37 follows, 38 memberships, 128 registrations, 44 ratings, 9 notices (every audience), 4 collaborations (every status), 4 reports (every status). Handoff: `frontend/docs/backend-handoff/showcase/PHASE_2_DATASET.md`.
+- **Checked by script:** 0 errors (references, departments, interests, ID/batch, email format, capacity, attendance after start, ratings by registered attendees after the end, no duplicates).
+- **Frontend fix:** the registration page suggested batch 22 for `B22…` IDs; JnU batch is the ID year − 4, so it now fills 18 (and 21 for `B25…`), starts empty and asks for a batch if left empty. Tested in headless Chrome; `eslint` 0, build passes.
+- **Waiting for:** Anik's review of the names, clubs, events and texts.
+
