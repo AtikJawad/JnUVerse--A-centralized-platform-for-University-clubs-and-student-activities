@@ -3,7 +3,7 @@
 **To:** Atik Jawad (backend)  
 **From:** Anik Khondokar  
 **Started:** 2026-11-29  
-**Status:** Phase 2 done (2026-11-29): new data files in `backend/data/showcase/` only. None of your files changed; nothing loaded into any database.
+**Status:** Phase 3 done (2026-11-29): data files and images in `backend/data/showcase/` only. None of your files changed; nothing loaded into any database or uploaded to storage.
 
 ---
 
@@ -37,3 +37,5 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 
 - **2026-11-29:** Folder created. Phase 1 (placeholder text removed) is frontend only; see `WEEK_10_FINALIZATION_AND_DELIVERY.md` §5.3.
 - **2026-11-29 (Phase 2):** New folder `backend/data/showcase/` with the demo dataset (6 clubs, 21 student records, 20 events and their activity); format in `frontend/docs/backend-handoff/showcase/PHASE_2_DATASET.md`. Showcase emails use `@student.jnu.ac.bd` and one shared password (ask Anik). The registration page now suggests batch = ID year − 4 (`B22…` → 18).
+- **2026-11-29 (Phase 3):** Club logos (512×512 PNG) and event banners (1600×900 JPEG) in `backend/data/showcase/images/` (credits in `CREDITS.md`). They are uploaded through Django storage only when the seed runs (Phase 4 locally, Phase 5 on the shared database).
+- **2026-12-01 (Phase 3, final version):** Banners are now free Unsplash photos (Unsplash License, photographers credited in `backend/data/showcase/images/CREDITS.md`) and the logos are clean flat designs. Folder is 4.5 MB. Still nothing uploaded.

@@ -155,5 +155,19 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
 - **Data files:** `backend/data/showcase/` — 6 clubs, 21 student records (19 accounts, 2 left for live registration), 20 events (ended, rating window open, happening now, almost full, full, unlimited, cancelled, draft), 37 follows, 38 memberships, 128 registrations, 44 ratings, 9 notices (every audience), 4 collaborations (every status), 4 reports (every status). Handoff: `frontend/docs/backend-handoff/showcase/PHASE_2_DATASET.md`.
 - **Checked by script:** 0 errors (references, departments, interests, ID/batch, email format, capacity, attendance after start, ratings by registered attendees after the end, no duplicates).
 - **Frontend fix:** the registration page suggested batch 22 for `B22…` IDs; JnU batch is the ID year − 4, so it now fills 18 (and 21 for `B25…`), starts empty and asks for a batch if left empty. Tested in headless Chrome; `eslint` 0, build passes.
-- **Waiting for:** Anik's review of the names, clubs, events and texts.
+- **Reviewed** by Anik and committed (`7135746`).
+
+### 8.3 Phase 3: Club Logos and Event Banners (2026-11-29 to 2026-12-01)
+
+- **What:** 6 club logos (512×512 PNG) and 20 event banners (1600×900 JPEG, 16:9).
+- **How we got here:** version 1 (icons on gradients) and version 2 (cartoon illustrations) were not liked. **Version 3 (Anik, 2026-12-01): real photos from the internet** for the banners and clean simple logos.
+- **Banners:** one free photo per event from Unsplash, under the Unsplash License (free use, no attribution required; photographers credited anyway). Only free `images.unsplash.com` photos, no paid Unsplash+.
+  - Examples: an Arduino Uno, a robot on a competition mat, a speaker before a crowd, performers silhouetted against a red curtain, warm fairy lights for the Cultural Night, a badminton smash, volunteers with rubbish bags.
+  - The people shown are not JnU students; `CREDITS.md` says so.
+- **Banners carry no text of ours**, because the app draws the title, club and venue over them (dark tint on the event page, white tint on cards).
+- **Logos:** a flat club colour, a white ring, one white icon (Material Symbols, Apache 2.0) and the short name (Plus Jakarta Sans, OFL).
+- **Credits:** `backend/data/showcase/images/CREDITS.md` gives each banner's file, event, photographer and Unsplash link.
+- **Made by** `frontend/scripts/showcase-images.mjs`: it downloads each photo already cropped by Unsplash's image service, and draws the logos in headless Chrome. The folder is 4.5 MB and is committed.
+- **Checked:** 26 files, all within limits (logos under 30 KB of 2 MB, banners under 470 KB of 5 MB, all exactly 1600×900). Every photo was looked at: at Anik's request the Cultural Night close-up portrait became warm fairy lights at night and the ROS Seminar photo became a robot arm alone, and a professional national-team cricket photo replaced with a neutral pitch. `eslint` is clean.
+- **Waiting for:** Anik's approval. Handoff: `frontend/docs/backend-handoff/showcase/PHASE_3_IMAGES.md`.
 

@@ -3,7 +3,7 @@
 **For:** the frontend side and the team, written like a backend handoff  
 **Author:** Anik Khondokar, who does both the frontend and the backend parts of the showcase work  
 **Started:** 2026-11-29  
-**Status:** Phase 2 done (2026-11-29): showcase data files added under `backend/data/showcase/`. Nothing loaded yet. Phase 3 (logos and banners) next.
+**Status:** Phase 3 done (2026-11-29): club logos and event banners added under `backend/data/showcase/images/`. Nothing loaded or uploaded yet. Phase 4 (`seed_showcase` command) next.
 
 ---
 
@@ -39,8 +39,8 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 |:---:|---|---|:---:|
 | 1 | None (frontend text only) | — | Done |
 | 2 | Data files `backend/data/showcase/` | [PHASE_2_DATASET.md](PHASE_2_DATASET.md) | Done |
-| 3 | Images `backend/data/showcase/images/` | `PHASE_3_IMAGES.md` | Next |
-| 4 | `seed_showcase` command and test | `PHASE_4_SEED_COMMAND.md` | Planned |
+| 3 | Images `backend/data/showcase/images/` | [PHASE_3_IMAGES.md](PHASE_3_IMAGES.md) | Done |
+| 4 | `seed_showcase` command and test | `PHASE_4_SEED_COMMAND.md` | Next |
 | 5 | Load onto the shared database | `PHASE_5_LIVE_LOAD.md` | Planned |
 | 6 | Fixes found in the walkthrough (if any backend) | `PHASE_6_FIXES.md` | Planned |
 | 7 | Reset before the demo; runbook update | `PHASE_7_RESET.md` | Planned |
@@ -49,3 +49,6 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 
 - **2026-11-29:** Folder created. No backend change yet.
 - **2026-11-29 (Phase 2):** Added `backend/data/showcase/` (`students.csv`, `clubs.json`, `activity.json`); registration page batch = ID year − 4. See `PHASE_2_DATASET.md`.
+- **2026-11-29 (Phase 3):** Added `backend/data/showcase/images/` (6 logos, 20 banners, `CREDITS.md`) and the generator `frontend/scripts/showcase-images.mjs`; banner paths in `clubs.json` changed to `.jpg`. See `PHASE_3_IMAGES.md`.
+- **2026-11-30 (Phase 3, version 2):** Logos and banners redrawn in a cartoon style at Anik's request (still images; sizes 50–115 KB). Same file names and paths.
+- **2026-12-01 (Phase 3, final version):** Banners replaced with free Unsplash photos (credits per photo in `CREDITS.md`); logos redrawn as clean flat designs. Same file names and paths; folder now 4.5 MB.
