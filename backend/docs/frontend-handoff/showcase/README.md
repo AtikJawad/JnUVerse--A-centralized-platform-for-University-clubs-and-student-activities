@@ -3,7 +3,7 @@
 **To:** Atik Jawad (backend)  
 **From:** Anik Khondokar  
 **Started:** 2026-11-29  
-**Status:** Phase 3 done (2026-11-29): data files and images in `backend/data/showcase/` only. None of your files changed; nothing loaded into any database or uploaded to storage.
+**Status:** Phase 4 done (2026-12-01): new command `seed_showcase` and one new test file. None of your files changed; nothing written to the shared database or uploaded to storage.
 
 ---
 
@@ -17,7 +17,7 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 
 | What | When | Effect on your work |
 |---|---|---|
-| New command `seed_showcase` (new file), data in `backend/data/showcase/`, one new test in `backend/tests/` | Phase 4 | None of your files edited. The test runs in your `pytest` suite |
+| New command `seed_showcase` (`apps/accounts/management/commands/seed_showcase.py`), data in `backend/data/showcase/`, new test file `tests/test_seed_showcase.py` (6 tests) | Phase 4, **done** | None of your files edited. Your suite now has 418 tests, all passing |
 | Old demo data removed from the shared database: every "[DEMO]" club, event and notice, the `demo…@demo.jnuverse.test` accounts, `DEMO0001–0005` student records, **"JnU IT Club" and "JnU Research Society"** (`club1@example.com`) | Phase 5, only with Anik's go-ahead | `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md` refer to these accounts; they will be updated together with you. `seed_demo_events` and `bootstrap_local_demo` keep working on local databases |
 | New showcase accounts on the shared database (students with `@student.jnu.ac.bd` emails, one operator per club, one shared password) | Phase 5 | Use them for any manual check after the switch; the password is in the private accounts sheet (ask Anik) |
 | Club logos and event banners uploaded through Django storage | Phase 5 | Lands in the Supabase bucket like normal uploads |
@@ -32,6 +32,7 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 
 - Should `seed_demo_events` stay (used by your local stack) or be retired after the switch?
 - Anything else on the shared database that must not be touched?
+- `data/student_records_sample.csv` (imported by `bootstrap_local_demo`) has the real student IDs of Atik, Tahmida and Anik with other emails. If these were imported into the shared database, or test accounts were registered with them, they clash with the showcase records. Can they be removed in Phase 5, and are any real accounts using them?
 
 ## 5. Change log
 
@@ -39,3 +40,4 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 - **2026-11-29 (Phase 2):** New folder `backend/data/showcase/` with the demo dataset (6 clubs, 21 student records, 20 events and their activity); format in `frontend/docs/backend-handoff/showcase/PHASE_2_DATASET.md`. Showcase emails use `@student.jnu.ac.bd` and one shared password (ask Anik). The registration page now suggests batch = ID year − 4 (`B22…` → 18).
 - **2026-11-29 (Phase 3):** Club logos (512×512 PNG) and event banners (1600×900 JPEG) in `backend/data/showcase/images/` (credits in `CREDITS.md`). They are uploaded through Django storage only when the seed runs (Phase 4 locally, Phase 5 on the shared database).
 - **2026-12-01 (Phase 3, final version):** Banners are now free Unsplash photos (Unsplash License, photographers credited in `backend/data/showcase/images/CREDITS.md`) and the logos are clean flat designs. Folder is 4.5 MB. Still nothing uploaded.
+- **2026-12-01 (Phase 4):** `seed_showcase` added with 6 tests (suite 418 passed). Usage and behaviour: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`. Tested on a local PostgreSQL only. New open question in §4 about `student_records_sample.csv`.

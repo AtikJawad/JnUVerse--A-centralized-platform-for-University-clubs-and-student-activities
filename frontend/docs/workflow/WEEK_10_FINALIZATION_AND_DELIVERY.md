@@ -169,5 +169,28 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
 - **Credits:** `backend/data/showcase/images/CREDITS.md` gives each banner's file, event, photographer and Unsplash link.
 - **Made by** `frontend/scripts/showcase-images.mjs`: it downloads each photo already cropped by Unsplash's image service, and draws the logos in headless Chrome. The folder is 4.5 MB and is committed.
 - **Checked:** 26 files, all within limits (logos under 30 KB of 2 MB, banners under 470 KB of 5 MB, all exactly 1600×900). Every photo was looked at: at Anik's request the Cultural Night close-up portrait became warm fairy lights at night and the ROS Seminar photo became a robot arm alone, and a professional national-team cricket photo replaced with a neutral pitch. `eslint` is clean.
-- **Waiting for:** Anik's approval. Handoff: `frontend/docs/backend-handoff/showcase/PHASE_3_IMAGES.md`.
+- **Approved** by Anik and committed (`dbe72e4`). Handoff: `frontend/docs/backend-handoff/showcase/PHASE_3_IMAGES.md`.
+
+### 8.4 Phase 4: `seed_showcase` Command, Tested Locally (2026-12-01)
+
+- **New backend files only:** `apps/accounts/management/commands/seed_showcase.py` and `tests/test_seed_showcase.py`. No model, endpoint or existing file changed.
+- **What it does:** loads the whole showcase dataset in one transaction, with dates relative to the run and history back-dated over about three months. Notifications are made by the API's own notification services.
+  - `--fresh` resets and reloads in one step (for rehearsals and demo day).
+  - `--reset` removes only the listed showcase accounts and what points at them.
+  - `--remove-legacy` also removes the `[DEMO]` data and the two test clubs.
+  - `--dry-run` saves nothing.
+  - A remote database needs `--allow-remote`.
+  - A preflight check stops before any change if the data clashes with non-showcase records.
+  - The password comes from `SHOWCASE_PASSWORD` and is never printed.
+- **Local test setup:** PostgreSQL 16 (Homebrew, started only when needed), `backend/venv`, databases `jnuverse` and `jnuverse_local`.
+- **Results:**
+  - Backend suite 412 → **418 passed**.
+  - The local load matches the Phase 2 design exactly; a re-run and `--fresh` add nothing.
+  - All five reports return figures, with attendance 80–90 % per club.
+  - `test:journeys` **26/26** and `audit:roles` **120/120** with showcase accounts (through environment variables).
+  - Logos, photos and the Full, 1-seat-left, Cancelled and Ongoing states show in the app.
+- **Found:**
+  - A backend left running on port 8000 used the **shared** database (plain `runserver`); it was not touched, and the trial used ports 8001/5174. When the backend runs on another port, `PUBLIC_BASE_URL` must match, or images do not load.
+  - Atik's `student_records_sample.csv` holds three team members' real student IDs with other emails, which may clash on the shared database. This is checked read-only at the start of Phase 5.
+- **Waiting for:** Anik's check of the local site. Handoff: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`.
 
