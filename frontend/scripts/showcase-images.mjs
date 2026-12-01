@@ -5,6 +5,7 @@
  * - Event banners (1600×900 JPEG): free photos from Unsplash (Unsplash License), downloaded already
  *   cropped to 16:9 by Unsplash's image service. The photographer of each one is listed in
  *   BANNER_PHOTOS and in images/CREDITS.md.
+ * - Club covers (1600×600 JPEG): free Unsplash photos, listed in COVER_PHOTOS and images/CREDITS.md.
  * - Club logos (512×512 PNG): clean flat logos drawn here (one white Material Symbols icon and the
  *   club's short name on the club colour), rendered in headless Chrome.
  *
@@ -51,6 +52,16 @@ export const BANNER_PHOTOS = {
   g3: ["photo-1569163139394-de4e5f43e5ca", "Markus Spiske", "RN14PbITnnM"],
 };
 
+/** One free Unsplash photo per club cover (1600×600): [image id, photographer, photo page id]. */
+export const COVER_PHOTOS = {
+  robotics: ["photo-1518314916381-77a37c2a49ae", "Jelleke Vanooteghem", "6NUlOHM40w8"],
+  debate: ["photo-1475721027785-f74eccf877e2", "Kane Reinholdtsen", "LETdkk7wHQk"],
+  photography: ["photo-1640522635248-f1f0d92a50a2", "Michael Myers", "Aae6qrBzcLk"],
+  cultural: ["photo-1558970439-add78fc68990", "stefano stacchini", "jhPSJDhiRyQ"],
+  sports: ["photo-1522778119026-d647f0596c20", "Vienna Reyes", "qCrKTET_09o"],
+  greenearth: ["photo-1462143338528-eca9936a4d09", "Arnaud Mesureur", "7EqQ1s3wIAI"],
+};
+
 /** Clean flat logos: club colour, one white icon, short name. Colours follow the Explore Clubs categories. */
 const LOGOS = {
   robotics: { color: "#3730a3", icon: "precision_manufacturing", label: "ROBOTICS" },
@@ -82,6 +93,15 @@ const BASE = `<!doctype html><html><head><meta charset="utf-8">
   .label{font-family:'Plus Jakarta Sans',sans-serif;font-weight:800;letter-spacing:.08em;line-height:1}
 </style></head><body><div id="stage"></div></body></html>`;
 
+async function downloadCover(club) {
+  const [id] = COVER_PHOTOS[club.key];
+  const url = `https://images.unsplash.com/${id}?w=1600&h=600&fit=crop&crop=entropy&q=80&fm=jpg`;
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${club.key}: cover download failed (${res.status}) ${url}`);
+  writeFileSync(join(OUT, club.cover), Buffer.from(await res.arrayBuffer()));
+  console.log("saved", club.cover);
+}
+
 async function downloadBanner(event) {
   const [id, , , crop = "entropy"] = BANNER_PHOTOS[event.key];
   // Unsplash's image service crops to exactly 1600×900 around the most interesting part of the photo
@@ -97,11 +117,13 @@ async function main() {
   const want = (key) => !only.size || only.has(key);
   mkdirSync(join(OUT, "logos"), { recursive: true });
   mkdirSync(join(OUT, "banners"), { recursive: true });
+  mkdirSync(join(OUT, "covers"), { recursive: true });
 
   const events = clubs.flatMap((c) => c.events);
   const missing = events.map((e) => e.key).filter((k) => !BANNER_PHOTOS[k]);
   if (missing.length) throw new Error(`No photo chosen for: ${missing.join(", ")}`);
   for (const event of events) if (want(event.key)) await downloadBanner(event);
+  for (const club of clubs) if (club.cover && want(club.key)) await downloadCover(club);
 
   const logoClubs = clubs.filter((c) => want(c.key));
   if (!logoClubs.length) return;

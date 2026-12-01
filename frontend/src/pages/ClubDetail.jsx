@@ -13,6 +13,7 @@ import ReportModal from "../components/ReportModal";
 import { getClubTheme } from "../utils/clubCategory";
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
+const COVER_MAX_BYTES = 5 * 1024 * 1024;
 
 // Editable profile fields; the logo has its own upload endpoint
 function toEditForm(clubData) {
@@ -498,6 +499,19 @@ export default function ClubDetail() {
     refreshUser().catch(() => {});
   };
 
+  // Cover photo: also saved immediately (PUT/DELETE /api/clubs/:slug/cover/)
+  const handleCoverUpload = async (file) => {
+    const res = await clubsAPI.uploadCover(slug, file);
+    setClub(res.data);
+    setFeedback({ type: "success", text: "Cover photo updated." });
+  };
+
+  const handleCoverRemove = async () => {
+    await clubsAPI.deleteCover(slug);
+    setClub((prev) => (prev ? { ...prev, cover: null } : prev));
+    setFeedback({ type: "info", text: "Cover photo removed." });
+  };
+
   const handleCancelEdit = () => {
     setEditFormData(toEditForm(club));
     setEditError("");
@@ -683,6 +697,19 @@ export default function ClubDetail() {
                           shape="square"
                           onUpload={handleLogoUpload}
                           onRemove={handleLogoRemove}
+                        />
+
+                        {/* Cover photo (showcase Phase 6) — saved immediately via PUT/DELETE /api/clubs/:slug/cover/ */}
+                        <ImageUploadField
+                          label="Cover Photo"
+                          description="Wide photo shown at the top of your club's card and on the home page. Saved immediately."
+                          itemName="Cover photo"
+                          currentUrl={club.cover}
+                          maxBytes={COVER_MAX_BYTES}
+                          shape="wide"
+                          sizeHint="3:1 recommended, e.g. 1600 × 600"
+                          onUpload={handleCoverUpload}
+                          onRemove={handleCoverRemove}
                         />
 
                         {/* Read-Only Club Name */}
@@ -1011,6 +1038,9 @@ export default function ClubDetail() {
                   <div className="bg-surface-white rounded-2xl border border-border-subtle shadow-md overflow-hidden relative">
                     {/* Cover Banner Area */}
                     <div className="h-32 w-full relative overflow-hidden flex items-end justify-end p-3 rounded-t-2xl bg-gradient-to-r from-primary to-primary-hover">
+                      {club.cover && (
+                        <img src={club.cover} alt="" className="absolute inset-0 w-full h-full object-cover" />
+                      )}
                       <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
                       <span className="relative z-10 px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white text-[10px] font-bold tracking-wide border border-white/20">
                         {getCategoryLabel(club)}

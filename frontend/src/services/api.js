@@ -293,6 +293,21 @@ export const clubsAPI = {
    * @param {string} slug - Club slug
    */
   deleteLogo: (slug) => api.delete(`/api/clubs/${slug}/logo/`),
+
+  /**
+   * Upload or replace the club cover photo (owning Club Operator only) — showcase Phase 6.
+   * Endpoint: PUT /api/clubs/:slug/cover/ (multipart field `cover`; JPEG/PNG/WebP, max 5 MB)
+   * @param {string} slug - Club slug
+   * @param {File} file - Image file
+   */
+  uploadCover: (slug, file) => putImage(`/api/clubs/${slug}/cover/`, "cover", file),
+
+  /**
+   * Remove the club cover photo (owning Club Operator only). Idempotent, 204 No Content.
+   * Endpoint: DELETE /api/clubs/:slug/cover/
+   * @param {string} slug - Club slug
+   */
+  deleteCover: (slug) => api.delete(`/api/clubs/${slug}/cover/`),
 };
 
 /**

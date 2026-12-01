@@ -404,6 +404,54 @@ paths:
               schema:
                 $ref: '#/components/schemas/ClubUpdate'
           description: ''
+  /api/clubs/{slug}/cover/:
+    put:
+      operationId: api_clubs_cover_update
+      description: Upload/replace (PUT, multipart field `cover`) or remove (DELETE)
+        the club cover photo. Owner operator only.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      requestBody:
+        content:
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/ClubCoverUpload'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/ClubCoverUpload'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ClubPublic'
+          description: ''
+    delete:
+      operationId: api_clubs_cover_destroy
+      description: Upload/replace (PUT, multipart field `cover`) or remove (DELETE)
+        the club cover photo. Owner operator only.
+      parameters:
+      - in: path
+        name: slug
+        schema:
+          type: string
+        required: true
+      tags:
+      - api
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/clubs/{slug}/follow/:
     post:
       operationId: api_clubs_follow_create
@@ -1764,6 +1812,14 @@ components:
       - pending_membership_requests
       - unread_notifications
       - upcoming_events
+    ClubCoverUpload:
+      type: object
+      properties:
+        cover:
+          type: string
+          format: binary
+      required:
+      - cover
     ClubDashboard:
       type: object
       properties:
@@ -1873,6 +1929,10 @@ components:
           type: string
           nullable: true
           readOnly: true
+        cover:
+          type: string
+          nullable: true
+          readOnly: true
         contact_email:
           type: string
           format: email
@@ -1904,6 +1964,7 @@ components:
           format: date-time
           readOnly: true
       required:
+      - cover
       - created_at
       - follower_count
       - id

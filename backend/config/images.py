@@ -43,6 +43,10 @@ def club_logo_path(instance, filename):
     return f"clubs/logos/{uuid.uuid4().hex}{PurePosixPath(filename).suffix.lower()}"
 
 
+def club_cover_path(instance, filename):
+    return f"clubs/covers/{uuid.uuid4().hex}{PurePosixPath(filename).suffix.lower()}"
+
+
 def event_banner_path(instance, filename):
     return f"events/banners/{uuid.uuid4().hex}{PurePosixPath(filename).suffix.lower()}"
 
@@ -60,3 +64,8 @@ def media_url(field_file):
 def club_logo_url(club):
     """Uploaded logo URL; falls back to the legacy URL value; None when neither exists."""
     return media_url(club.logo_image) or club.logo or None
+
+
+def club_cover_url(club):
+    """Uploaded cover photo URL, or None (showcase Phase 6)."""
+    return media_url(club.cover_image) or None

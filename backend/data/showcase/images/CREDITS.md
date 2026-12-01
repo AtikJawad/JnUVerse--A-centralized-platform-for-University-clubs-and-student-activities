@@ -29,6 +29,19 @@ Each photo was downloaded through Unsplash's image service, already cropped to 1
 | `banners/g2.jpg` | Campus Clean-Up Day | Vitaly Gariev | https://unsplash.com/photos/NGdaKKVt4w0 |
 | `banners/g3.jpg` | Climate Awareness Talk | Markus Spiske | https://unsplash.com/photos/RN14PbITnnM |
 
+## Club cover photos
+
+The 6 club covers (`covers/*.jpg`, 1600×600, added 2026-12-01) are also free Unsplash photos under the Unsplash License, with no people in close-up.
+
+| File | Club | Photographer | Photo on Unsplash |
+|---|---|---|---|
+| `covers/robotics.jpg` | Robotics & Automation Club | Jelleke Vanooteghem | https://unsplash.com/photos/6NUlOHM40w8 |
+| `covers/debate.jpg` | Debate Circle | Kane Reinholdtsen | https://unsplash.com/photos/LETdkk7wHQk |
+| `covers/photography.jpg` | Photography Society | Michael Myers | https://unsplash.com/photos/Aae6qrBzcLk |
+| `covers/cultural.jpg` | Cultural Forum | stefano stacchini | https://unsplash.com/photos/jhPSJDhiRyQ |
+| `covers/sports.jpg` | Sports Club | Vienna Reyes | https://unsplash.com/photos/qCrKTET_09o |
+| `covers/greenearth.jpg` | Green Earth Club | Arnaud Mesureur | https://unsplash.com/photos/7EqQ1s3wIAI |
+
 ## Club logos
 
 The 6 club logos (`logos/*.png`, 512×512 PNG) are simple original designs: one white icon and the club's short name on the club colour. They use:
@@ -42,4 +55,4 @@ The JnUVerse frontend already uses both fonts.
 
 ## Making them again
 
-Run `node scripts/showcase-images.mjs` from `frontend/`. It needs an internet connection, and Google Chrome for the logos. The list of photos is `BANNER_PHOTOS` in that script.
+Run `node scripts/showcase-images.mjs` from `frontend/`. It needs an internet connection, and Google Chrome for the logos. The lists of photos are `BANNER_PHOTOS` and `COVER_PHOTOS` in that script.

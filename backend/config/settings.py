@@ -185,6 +185,7 @@ MEDIA_ROOT = BASE_DIR / "media"
 PUBLIC_BASE_URL = env("PUBLIC_BASE_URL", "http://localhost:8000")
 CLUB_LOGO_MAX_BYTES = int(env("CLUB_LOGO_MAX_BYTES", 2 * 1024 * 1024))
 EVENT_BANNER_MAX_BYTES = int(env("EVENT_BANNER_MAX_BYTES", 5 * 1024 * 1024))
+CLUB_COVER_MAX_BYTES = int(env("CLUB_COVER_MAX_BYTES", 5 * 1024 * 1024))  # wide cover photo, like an event banner
 IMAGE_MAX_SIDE = int(env("IMAGE_MAX_SIDE", 4096))
 
 STORAGES = {

@@ -21,7 +21,9 @@ from config.images import ImageRejected, validate_image
 
 from .models import Club, ClubFollow, ClubMembership
 from .permissions import IsOwnerOrReadOnly
-from .serializers import ClubPublicSerializer, ClubUpdateSerializer, MembershipSerializer, ClubLogoUploadSerializer
+from .serializers import (
+    ClubCoverUploadSerializer, ClubLogoUploadSerializer, ClubPublicSerializer, ClubUpdateSerializer, MembershipSerializer,
+)
 
 
 def club_queryset(user=None):
@@ -132,6 +134,46 @@ class ClubLogoView(APIView):
             club.logo_image = ""
             club.save(update_fields=["logo_image", "updated_at"])
             club.logo_image.storage.delete(old)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
+
+class ClubCoverView(APIView):
+    """Upload/replace (PUT, multipart field `cover`) or remove (DELETE) the club cover photo. Owner operator only."""
+
+    permission_classes = [IsClubOperator]
+    parser_classes = [MultiPartParser, FormParser]
+
+    def get_club(self, request, slug):
+        club = get_object_or_404(Club, slug=slug)
+        if club.operator_id != request.user.id:
+            raise PermissionDenied("Only this club's operator can change its cover photo.")
+        return club
+
+    @extend_schema(request=ClubCoverUploadSerializer, responses=ClubPublicSerializer)
+    def put(self, request, slug):
+        club = self.get_club(request, slug)
+        upload = request.FILES.get("cover")
+        if upload is None:
+            return Response({"cover": ["This field is required."]}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            data, ext = validate_image(upload, settings.CLUB_COVER_MAX_BYTES)
+        except ImageRejected as e:
+            return Response({"cover": [str(e)]}, status=status.HTTP_400_BAD_REQUEST)
+        old = club.cover_image.name
+        club.cover_image.save(f"cover.{ext}", ContentFile(data), save=False)
+        club.save(update_fields=["cover_image", "updated_at"])
+        if old:
+            club.cover_image.storage.delete(old)
+        return Response(ClubPublicSerializer(club_queryset(request.user).get(pk=club.pk)).data)
+
+    @extend_schema(request=None, responses={204: None})
+    def delete(self, request, slug):
+        club = self.get_club(request, slug)
+        old = club.cover_image.name
+        if old:
+            club.cover_image = ""
+            club.save(update_fields=["cover_image", "updated_at"])
+            club.cover_image.storage.delete(old)
         return Response(status=status.HTTP_204_NO_CONTENT)
 
 

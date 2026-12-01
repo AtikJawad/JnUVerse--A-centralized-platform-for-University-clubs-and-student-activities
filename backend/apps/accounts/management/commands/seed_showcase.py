@@ -177,7 +177,8 @@ class Command(BaseCommand):
         clubs, users = list(clubs), list(users)
         profiles = StudentProfile.objects.filter(user__in=users)
         events = Event.objects.filter(club__in=clubs)
-        files = [e.banner for e in events if e.banner] + [c.logo_image for c in clubs if c.logo_image]
+        files = ([e.banner for e in events if e.banner] + [c.logo_image for c in clubs if c.logo_image]
+                 + [c.cover_image for c in clubs if c.cover_image])
 
         ContentReport.objects.filter(Q(reporter__in=users) | Q(club__in=clubs) | Q(event__in=events)).delete()
         CollaborationRequest.objects.filter(
@@ -365,6 +366,8 @@ class Command(BaseCommand):
             club = self.club_objs[c["key"]]
             if c.get("logo") and not club.logo_image:
                 self.save_image(club.logo_image, c["logo"])
+            if c.get("cover") and not club.cover_image:
+                self.save_image(club.cover_image, c["cover"])
             for e in c["events"]:
                 event = self.events[e["key"]]
                 if e.get("banner") and not event.banner:

@@ -6,7 +6,7 @@ from django.db.models.functions import Lower
 from django.utils.text import slugify
 from django.utils import timezone
 
-from config.images import club_logo_path
+from config.images import club_cover_path, club_logo_path
 
 class Club(models.Model):
     """Verified on creation: no admin approval workflow."""
@@ -20,6 +20,7 @@ class Club(models.Model):
     description = models.TextField(blank=True)
     logo = models.URLField(blank=True)  # legacy external URL; kept so existing data keeps working
     logo_image = models.ImageField(upload_to=club_logo_path, blank=True)  # uploaded logo (path only in DB)
+    cover_image = models.ImageField(upload_to=club_cover_path, blank=True)  # wide cover photo on the club page
     contact_email = models.EmailField(blank=True)
     interests = models.ManyToManyField("accounts.Interest", blank=True, related_name="clubs")
     created_at = models.DateTimeField(auto_now_add=True)

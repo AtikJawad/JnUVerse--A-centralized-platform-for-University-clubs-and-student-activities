@@ -1,6 +1,6 @@
 from rest_framework import serializers
 
-from config.images import club_logo_url
+from config.images import club_cover_url, club_logo_url
 from config.api_fields import UploadImageField
 
 from .models import Club, ClubMembership
@@ -16,10 +16,11 @@ class ClubPublicSerializer(serializers.ModelSerializer):
     my_membership = serializers.CharField(read_only=True, allow_null=True)
     interests = InterestSerializer(many=True, read_only=True)
     logo = serializers.SerializerMethodField()
+    cover = serializers.SerializerMethodField()
 
     class Meta:
         model = Club
-        fields = ["id", "name", "slug", "description", "logo", "contact_email",
+        fields = ["id", "name", "slug", "description", "logo", "cover", "contact_email",
                   "is_verified", "follower_count", "member_count", "is_following", "my_membership", "interests", "created_at"]
 
     def get_is_verified(self, obj) -> bool:
@@ -28,12 +29,15 @@ class ClubPublicSerializer(serializers.ModelSerializer):
     def get_logo(self, obj) -> str | None:
         return club_logo_url(obj)
 
+    def get_cover(self, obj) -> str | None:
+        return club_cover_url(obj)
+
 
 class ClubUpdateSerializer(serializers.ModelSerializer):
     interests = serializers.PrimaryKeyRelatedField(many=True, queryset=Interest.objects.all(), required=False)
     class Meta:
         model = Club
-        fields = ["description", "contact_email", "interests"]  # logo: PUT /api/clubs/{slug}/logo/
+        fields = ["description", "contact_email", "interests"]  # logo / cover: PUT /api/clubs/{slug}/logo/, /cover/
 
 class MembershipSerializer(serializers.ModelSerializer):
     student_id = serializers.CharField(source="student.jnu_student_id", read_only=True)
@@ -48,3 +52,7 @@ class MembershipSerializer(serializers.ModelSerializer):
 
 class ClubLogoUploadSerializer(serializers.Serializer):
     logo = UploadImageField()
+
+
+class ClubCoverUploadSerializer(serializers.Serializer):
+    cover = UploadImageField()

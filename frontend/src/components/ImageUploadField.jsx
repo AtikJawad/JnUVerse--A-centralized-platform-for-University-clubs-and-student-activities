@@ -23,6 +23,7 @@ const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
  * @param {() => Promise<void>} onRemove - Removes the current image
  * @param {boolean} [disabled] - Disables all actions
  * @param {string} [disabledReason] - Shown instead of the upload zone when disabled
+ * @param {string} [sizeHint] - Replaces the default "16:9 / square recommended" hint (e.g. "3:1 recommended" for covers)
  */
 export default function ImageUploadField({
   label,
@@ -35,6 +36,7 @@ export default function ImageUploadField({
   onRemove,
   disabled = false,
   disabledReason = "",
+  sizeHint = "",
 }) {
   const inputRef = useRef(null);
   const [busy, setBusy] = useState(false);
@@ -180,7 +182,7 @@ export default function ImageUploadField({
                       {busy ? "Saving…" : `Click to upload a new ${itemName.toLowerCase()} or drag & drop`}
                     </span>
                     <span className="text-[13px] text-text-muted">
-                      PNG, JPG or WebP (max {maxMb}MB{shape === "wide" ? ", 16:9 recommended" : ", square recommended"})
+                      PNG, JPG or WebP (max {maxMb}MB, {sizeHint || (shape === "wide" ? "16:9 recommended" : "square recommended")})
                     </span>
                   </div>
                 </div>

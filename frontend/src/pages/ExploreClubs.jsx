@@ -435,6 +435,14 @@ export default function ExploreClubs() {
             {/* Asymmetrical Featured Club Showcase Banner (Exact Reference Match) */}
             {featuredClub && !searchQuery && activeCategory === "all" && !loading && (
               <section className="relative w-full rounded-[28px] sm:rounded-[36px] 2xl:rounded-[40px] bg-gradient-to-br from-[#FAFAFE] via-[#F3F4FD] to-[#ECEEFC] p-6 sm:p-10 lg:p-12 2xl:p-14 shadow-[0_4px_32px_-8px_rgba(43,52,185,0.05)] border border-[#E8EAFF]/60 overflow-hidden">
+                {/* Club cover photo behind the panel, faded so the text stays readable (showcase Phase 6) */}
+                {featuredClub.cover && (
+                  <>
+                    <img src={featuredClub.cover} alt="" className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" aria-hidden="true" />
+                    <div className="absolute inset-0 bg-gradient-to-r from-[#FAFAFE] via-[#FAFAFE]/90 to-[#FAFAFE]/45 pointer-events-none" aria-hidden="true" />
+                  </>
+                )}
+
                 {/* Soft Translucent Lavender Circular Decorative Shape behind Right Panel */}
                 <div
                   className="absolute -right-12 -bottom-20 sm:-right-16 sm:-bottom-28 2xl:-right-20 2xl:-bottom-32 w-[340px] h-[340px] sm:w-[420px] sm:h-[420px] 2xl:w-[500px] 2xl:h-[500px] rounded-full bg-[#E2E5FD]/75 pointer-events-none select-none -z-0"

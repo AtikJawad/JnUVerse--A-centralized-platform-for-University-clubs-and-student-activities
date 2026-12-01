@@ -156,22 +156,26 @@ export default function Home() {
                 <Link
                   key={club.id}
                   to={`/clubs/${club.slug}`}
-                  className="group p-6 rounded-3xl bg-surface-white border border-border-subtle shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col gap-3"
+                  className="group rounded-3xl bg-surface-white border border-border-subtle overflow-hidden shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col"
                 >
-                  <div className="flex items-center gap-3">
-                    <ClubLogo src={club.logo} name={club.name} className={`w-12 h-12 rounded-2xl flex items-center justify-center ${theme.iconBg}`}>
+                  <div className="h-24 w-full bg-gradient-to-r from-primary to-primary-hover">
+                    {club.cover && <img src={club.cover} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                  </div>
+                  <div className="px-6 pb-6 flex flex-col gap-3 flex-1">
+                    {/* only the logo overlaps the cover; the name sits below it */}
+                    <ClubLogo src={club.logo} name={club.name} className={`-mt-7 w-14 h-14 shrink-0 rounded-2xl border-4 border-surface-white shadow-sm flex items-center justify-center ${theme.iconBg}`}>
                       <span className="material-symbols-outlined text-[24px]">{theme.icon}</span>
                     </ClubLogo>
                     <div className="min-w-0">
                       <h3 className="font-bold text-on-surface group-hover:text-primary truncate">{club.name}</h3>
                       <p className={`text-xs font-semibold ${theme.categoryColor || "text-primary"}`}>{theme.category}</p>
                     </div>
-                  </div>
                   <p className="text-sm text-text-muted line-clamp-2">{club.description}</p>
                   <p className="mt-auto text-xs text-text-muted flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-[16px]">group</span>
                     {club.follower_count || 0} {club.follower_count === 1 ? "follower" : "followers"}
                   </p>
+                  </div>
                 </Link>
               );
             })}

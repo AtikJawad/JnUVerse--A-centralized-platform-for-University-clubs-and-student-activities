@@ -244,6 +244,11 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - three "how it works" steps and the club-operator call to action.
 
   Logged-in users still get their dashboard there. The login and registration pages gained "Just looking? Browse clubs and events". The hero's category tiles became a shared component (`components/HeroTiles.jsx`), and `audit:responsive` now covers `/` for visitors (20 visitor screens, 0 findings).
+- **Club cover photo** (found by Anik; he chose the real feature):
+  - **Backend:** `Club.cover_image`, migration `clubs 0005`, `PUT`/`DELETE /api/clubs/{slug}/cover/`, `cover` in the club API, 8 tests (suite 431), spec +61 lines.
+  - **Frontend:** the cover shows on the club card, the Explore Clubs featured panel and the home page cards; upload, replace and remove in Edit Profile ("3:1 recommended").
+  - **Showcase:** 6 free Unsplash covers (credits in `CREDITS.md`).
+  - **Checks:** `audit:api` 66/66 operations, journeys 26/26, roles 120/120, resilience 9/9, responsive 62 screens with 0 findings.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

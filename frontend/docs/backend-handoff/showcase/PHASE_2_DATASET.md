@@ -25,7 +25,7 @@ No model, migration, endpoint or existing backend file changed.
 - IDs follow `B<yy><dept><roll>`; batch = `yy − 4`. Invented students use rolls 901–999.
 - Emails: `firstname.lastname.b<batch>@student.jnu.ac.bd` (login names only; JnUVerse sends no email).
 
-**`clubs.json`** — `clubs[]`: `key, name, operator_email, contact_email, description, interests[], logo, events[]`.
+**`clubs.json`** — `clubs[]`: `key, name, operator_email, contact_email, description, interests[], logo, cover (added in Phase 6), events[]`.
 - Event: `key, title, description, venue, start, duration_hours, capacity (null = unlimited), status (published | draft | cancelled), banner`.
 - `start` is relative to the moment the seed runs: `{"day": -21, "time": "15:00"}` (Asia/Dhaka) or `{"hours_from_now": -1}`.
 - `logo` / `banner` are paths under `backend/data/showcase/images/` (Phase 3).

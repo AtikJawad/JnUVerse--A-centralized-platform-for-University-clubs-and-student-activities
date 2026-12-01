@@ -8,7 +8,7 @@
       "contact_email": "robotics.club@student.jnu.ac.bd",
       "description": "We design, build and program robots, from line followers to soccer bots. Weekly lab sessions are open to every department, and no experience is needed to start.",
       "interests": ["Robotics", "Technology", "Programming"],
-      "logo": "logos/robotics.png",
+      "logo": "logos/robotics.png", "cover": "covers/robotics.jpg",
       "events": [
         {"key": "r1", "title": "Line-Following Robot Workshop", "description": "Build a line-following robot in teams of three: sensors, motor drivers and a simple control loop. All parts are provided.", "venue": "Computer Lab 3, Academic Building", "start": {"day": -21, "time": "15:00"}, "duration_hours": 3, "capacity": 30, "status": "published", "banner": "banners/r1.jpg"},
         {"key": "r2", "title": "Arduino Basics Bootcamp", "description": "A hands-on introduction to Arduino: blinking LEDs, reading sensors and driving a servo. Bring a laptop.", "venue": "Computer Lab 2, Academic Building", "start": {"day": -1, "time": "14:00"}, "duration_hours": 3, "capacity": 25, "status": "published", "banner": "banners/r2.jpg"},
@@ -24,7 +24,7 @@
       "contact_email": "debate.club@student.jnu.ac.bd",
       "description": "A debating club for students who like to argue well. We run weekly practice debates, public speaking workshops and inter-department tournaments.",
       "interests": ["Debate", "Literature"],
-      "logo": "logos/debate.png",
+      "logo": "logos/debate.png", "cover": "covers/debate.jpg",
       "events": [
         {"key": "d1", "title": "Inter-Department Debate: Round One", "description": "Eight departments, four motions, one winner. Teams of three debate in parliamentary format.", "venue": "Seminar Room 2, Arts Building", "start": {"day": -45, "time": "15:00"}, "duration_hours": 3, "capacity": 40, "status": "published", "banner": "banners/d1.jpg"},
         {"key": "d2", "title": "Public Speaking Workshop", "description": "Practical techniques for speaking with confidence: structure, voice and handling questions. Everyone gets two minutes on stage.", "venue": "Seminar Room 2, Arts Building", "start": {"day": 4, "time": "11:00"}, "duration_hours": 2, "capacity": null, "status": "published", "banner": "banners/d2.jpg"},
@@ -38,7 +38,7 @@
       "contact_email": "photography.club@student.jnu.ac.bd",
       "description": "Photo walks, editing sessions and an exhibition every semester. Phone or camera, every photographer is welcome.",
       "interests": ["Photography", "Cultural"],
-      "logo": "logos/photography.png",
+      "logo": "logos/photography.png", "cover": "covers/photography.jpg",
       "events": [
         {"key": "p1", "title": "Campus Photo Walk", "description": "An early-morning walk around campus to practise composition and natural light. Meet at the main gate.", "venue": "Main Gate", "start": {"day": -30, "time": "07:00"}, "duration_hours": 3, "capacity": 20, "status": "published", "banner": "banners/p1.jpg"},
         {"key": "p2", "title": "Mobile Photography Basics", "description": "Take better photos with your phone: framing, exposure and quick edits. Small group, hands-on.", "venue": "Room 210, Arts Building", "start": {"day": 10, "time": "15:00"}, "duration_hours": 2, "capacity": 12, "status": "published", "banner": "banners/p2.jpg"},
@@ -52,7 +52,7 @@
       "contact_email": "cultural.club@student.jnu.ac.bd",
       "description": "Music, drama and dance on campus. We stage performances through the year and welcome performers and backstage volunteers alike.",
       "interests": ["Cultural", "Music"],
-      "logo": "logos/cultural.png",
+      "logo": "logos/cultural.png", "cover": "covers/cultural.jpg",
       "events": [
         {"key": "c1", "title": "Spring Music Evening", "description": "An open-air evening of songs performed by students, from folk to modern.", "venue": "Open Stage", "start": {"day": -60, "time": "17:00"}, "duration_hours": 3, "capacity": 150, "status": "published", "banner": "banners/c1.jpg"},
         {"key": "c2", "title": "Drama Open Rehearsal", "description": "Watch the drama team rehearse and try a short scene yourself. A good first step if you want to act.", "venue": "Auditorium", "start": {"day": 12, "time": "15:00"}, "duration_hours": 2, "capacity": null, "status": "published", "banner": "banners/c2.jpg"},
@@ -66,7 +66,7 @@
       "contact_email": "sports.club@student.jnu.ac.bd",
       "description": "Cricket, football and badminton for every skill level. We organise inter-batch tournaments and friendly matches every month.",
       "interests": ["Sports"],
-      "logo": "logos/sports.png",
+      "logo": "logos/sports.png", "cover": "covers/sports.jpg",
       "events": [
         {"key": "s1", "title": "Inter-Batch Cricket Tournament", "description": "Six-over matches between batches, finals on the same day. Teams register through their captains.", "venue": "Central Field", "start": {"day": -14, "time": "09:00"}, "duration_hours": 6, "capacity": 60, "status": "published", "banner": "banners/s1.jpg"},
         {"key": "s2", "title": "Badminton Singles", "description": "A knockout singles tournament. Rackets are available; bring your own shuttle if you can.", "venue": "Indoor Games Room", "start": {"day": 5, "time": "15:00"}, "duration_hours": 3, "capacity": 32, "status": "published", "banner": "banners/s2.jpg"},
@@ -80,7 +80,7 @@
       "contact_email": "greenearth.club@student.jnu.ac.bd",
       "description": "Environment and volunteering: tree planting, campus clean-ups and climate awareness. Small actions, done together.",
       "interests": ["Environment", "Social Service"],
-      "logo": "logos/greenearth.png",
+      "logo": "logos/greenearth.png", "cover": "covers/greenearth.jpg",
       "events": [
         {"key": "g1", "title": "Tree Plantation Drive", "description": "Planting saplings along the campus walkways with the gardening staff. Gloves and tools provided.", "venue": "Main Gate", "start": {"day": -35, "time": "08:00"}, "duration_hours": 3, "capacity": null, "status": "published", "banner": "banners/g1.jpg"},
         {"key": "g2", "title": "Campus Clean-Up Day", "description": "Two hours, four zones, lots of bags. Volunteers get a certificate of participation.", "venue": "Central Field", "start": {"day": 7, "time": "08:00"}, "duration_hours": 3, "capacity": null, "status": "published", "banner": "banners/g2.jpg"},

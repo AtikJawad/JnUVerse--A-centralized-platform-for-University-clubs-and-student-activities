@@ -578,6 +578,7 @@ Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). De
   - Friendly rate-limit and offline messages; invented privacy claims removed.
   - Registration needs a department choice and starts unticked; one-line phone header; larger tap targets.
   - 21 findings fixed; all suites pass.
+  - Club cover photo: shown on the club page, the Explore Clubs featured panel and the home page; operators upload, replace or remove it in Edit Profile (`clubsAPI.uploadCover` / `deleteCover`).
   - New public home page for visitors at `/` (`pages/Home.jsx`: live figures, popular clubs, upcoming events, how it works, club call to action); the login and registration pages link to it ("Just looking? Browse clubs and events").
 
 ---

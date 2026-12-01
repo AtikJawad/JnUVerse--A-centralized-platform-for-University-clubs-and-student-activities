@@ -78,6 +78,7 @@ def test_load_matches_the_data_files(api):
 
     # every club has a logo and every event a banner, saved through storage
     assert not Club.objects.filter(logo_image="").exists()
+    assert not Club.objects.filter(cover_image="").exists()
     assert not Event.objects.filter(banner="").exists()
 
     now = timezone.now()

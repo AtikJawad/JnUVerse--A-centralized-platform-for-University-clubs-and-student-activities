@@ -135,6 +135,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 9.1 | Navbar club name → club page → Edit Profile | Stitch "Club Insignia & Logo" section first | |
 | 9.2 | Upload logo (drag & drop and click), replace, remove | Preview updates; logo on cards, profile, navbar avatar | |
 | 9.3 | Logo > 2 MB / not an image | Error message; nothing saved | |
+| 9.3b | Edit Profile → Cover Photo: upload, replace, remove (and a file > 5 MB) | Cover shows on the club card, Explore Clubs featured panel and home page; error for the large file | |
 | 9.4 | Change interests and contact email → Save; Cancel discards edits | Tags update on profile and Explore Clubs | |
 
 ## 10. Collaborations (operator)
