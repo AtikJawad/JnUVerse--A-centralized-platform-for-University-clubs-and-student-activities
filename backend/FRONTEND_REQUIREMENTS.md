@@ -61,6 +61,11 @@ The frontend keeps automated checks read-only. Known writes so far (all on `[DEM
   - **Images:** 26 images uploaded to the Supabase bucket. An earlier attempt the same day stalled on a dropped connection and was rolled back; its 26 unused uploads were deleted.
   - **Kept:** the second Atik Gmail account, `tes…@student.jnu.ac.bd` and the one older logo file from 10 Nov.
   - **Checks since then** (`audit:api`, `test:resilience`, `test:journeys`, `audit:roles` against the live site) were read-only; the demo states were checked unchanged afterwards.
+- **2026-12-01, showcase Phase 6, club cover photo (Anik's go-ahead):**
+  - **Migration:** `migrate clubs 0005` was run on the shared database **before** the code was pushed. It adds the empty column `clubs_club.cover_image`; the old code ignored it.
+  - **Covers:** after Render deployed `71273ff`, `seed_showcase --allow-remote` (no reset) attached the 6 club cover photos (uploaded to the Supabase bucket). All other counts were unchanged.
+  - **Interests:** the same run gave Anik's account the Sports and Environment interests from `students.csv`.
+  - **Checked:** 6/6 covers open; live `test:journeys` 26/26, `test:resilience` 9/9, `audit:roles` 120/120.
 
 ---
 

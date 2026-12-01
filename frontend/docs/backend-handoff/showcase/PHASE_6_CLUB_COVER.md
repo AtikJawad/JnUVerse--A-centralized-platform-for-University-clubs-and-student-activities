@@ -40,3 +40,9 @@
   - `audit:api` 66/66 operations (the 2 new ones included);
   - `test:journeys` 26/26, `audit:roles` 120/120, `test:resilience` 9/9;
   - `audit:responsive` 62 screens with 0 findings.
+
+## 5. Done on the live site (2026-12-01, Anik's go-ahead)
+
+1. `migrate clubs 0005` on the shared database (only this migration was pending); the live site kept answering 200.
+2. Pushed `71273ff`; Render and Vercel deployed.
+3. `seed_showcase --allow-remote` (no reset) attached the 6 covers in about 1 minute; every count was unchanged. 6/6 covers open from Supabase; live journeys 26/26, resilience 9/9, roles 120/120.
