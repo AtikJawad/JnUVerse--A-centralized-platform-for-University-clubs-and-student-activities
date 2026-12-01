@@ -147,10 +147,10 @@ export default function Login() {
                 disabled={isSubmitting}
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. B220305043 or student@gmail.com"
+                placeholder="e.g. B220305043 or your email"
                 required
                 icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
-                helperText="Use your Student ID (e.g. B220305043) or verified Email"
+                helperText="Use your student ID or the email you registered with"
               />
 
               <Input
@@ -220,6 +220,12 @@ export default function Login() {
                   className="font-bold text-primary hover:underline underline-offset-4 ml-1"
                 >
                   Register as a Club Operator
+                </Link>
+              </p>
+              <p className="text-xs sm:text-sm text-text-muted">
+                Just looking?{" "}
+                <Link to="/" className="font-bold text-primary hover:underline underline-offset-4 ml-1">
+                  Browse clubs and events
                 </Link>
               </p>
             </div>

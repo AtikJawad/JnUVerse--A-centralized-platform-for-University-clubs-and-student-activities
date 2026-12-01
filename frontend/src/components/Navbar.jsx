@@ -361,15 +361,16 @@ export default function Navbar() {
             <div className="flex items-center gap-2">
               <Link
                 to="/login"
-                className="px-4 py-2 rounded-full border border-border-subtle bg-surface-white text-on-surface hover:bg-surface-lavender text-xs font-semibold transition-colors"
+                className="px-3 sm:px-4 py-2 rounded-full border border-border-subtle bg-surface-white text-on-surface hover:bg-surface-lavender text-xs font-semibold transition-colors whitespace-nowrap"
               >
                 Sign In
               </Link>
               <Link
                 to="/register"
-                className="px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-all"
+                className="px-3 sm:px-4 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-all whitespace-nowrap"
               >
-                Join JnUVerse
+                <span className="sm:hidden">Join</span>
+                <span className="hidden sm:inline">Join JnUVerse</span>
               </Link>
             </div>
           )}

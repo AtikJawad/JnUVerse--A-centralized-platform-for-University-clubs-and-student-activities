@@ -285,6 +285,12 @@ export default function OperatorLogin() {
                   Register your club
                 </Link>
               </p>
+              <p className="text-xs sm:text-sm text-text-muted">
+                Just looking?{" "}
+                <Link to="/" className="font-bold text-primary hover:underline underline-offset-4 ml-1">
+                  Browse clubs and events
+                </Link>
+              </p>
             </div>
           </div>
 

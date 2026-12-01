@@ -1,7 +1,7 @@
 key,student_id,full_name,email,department,batch,interests,registered
 atik,B220305043,Atik Jawad,atik.jawad.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Programming;Technology;Sports,yes
 tahmida,B220305044,Tahmida Aziza,tahmida.aziza.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no
-anik,B220305047,Anik Khondokar,anik.khondokar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Robotics;Technology;Photography;Programming,yes
+anik,B220305047,Anik Khondokar,anik.khondokar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Robotics;Technology;Photography;Programming;Sports;Environment,yes
 sohag,B220305049,Md. Sohag,md.sohag.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Sports;Environment,yes
 lutfun,B220305050,Lutfun Nahar,lutfun.nahar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no
 nabil,B220305053,Sheak Noor Mohammad Nabil,sheak.nabil.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Debate;Literature;Music,yes

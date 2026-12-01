@@ -954,7 +954,7 @@ export default function OperatorCollaborations() {
                           <div className="flex flex-wrap items-center gap-2">
                             <Link
                               to={`/clubs/${partnerSlug}`}
-                              className="text-sm sm:text-base font-bold text-on-surface hover:text-primary transition-colors flex items-center gap-1.5 truncate"
+                              className="min-h-[24px] text-sm sm:text-base font-bold text-on-surface hover:text-primary transition-colors flex items-center gap-1.5 truncate"
                             >
                               <span>{partnerName}</span>
                               <span className="material-symbols-outlined text-[15px] text-text-muted">
@@ -1105,7 +1105,7 @@ export default function OperatorCollaborations() {
                         <button
                           type="button"
                           onClick={() => setDetailSheetRequest(collab)}
-                          className="inline-flex items-center justify-center lg:justify-end gap-1 text-primary hover:text-primary-hover font-semibold text-xs transition-colors mt-0.5"
+                          className="inline-flex items-center justify-center lg:justify-end gap-1 min-h-[24px] text-primary hover:text-primary-hover font-semibold text-xs transition-colors mt-0.5"
                         >
                           <span>View Full Brief</span>
                           <span className="material-symbols-outlined text-[15px]">

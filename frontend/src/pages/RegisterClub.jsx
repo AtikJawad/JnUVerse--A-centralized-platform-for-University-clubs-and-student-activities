@@ -604,6 +604,12 @@ export default function RegisterClub() {
                       Student Registration
                     </Link>
                   </p>
+                  <p className="text-xs text-text-muted">
+                    Just looking?{" "}
+                    <Link to="/" className="font-bold text-primary hover:underline ml-1">
+                      Browse clubs and events
+                    </Link>
+                  </p>
                 </div>
               </>
             )}

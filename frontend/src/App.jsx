@@ -7,6 +7,7 @@ import ServerStatusNotice from "./components/ServerStatusNotice";
 import LoadingState from "./components/LoadingState";
 // Week 9 Stage 3: route-level code splitting — each page loads on first visit
 const NotFound = lazy(() => import("./pages/NotFound"));
+const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
 const OperatorLogin = lazy(() => import("./pages/OperatorLogin"));
 const Register = lazy(() => import("./pages/Register"));
@@ -35,6 +36,13 @@ const MyActivity = lazy(() => import("./pages/MyActivity"));
 function RoleDashboard() {
   const { user } = useAuth();
   return user?.role === "club_operator" ? <OperatorDashboard /> : <Dashboard />;
+}
+
+// "/": visitors get the public home page (showcase Phase 6); logged-in users get their dashboard
+function HomeRoute() {
+  const { user, loading, isAuthenticated } = useAuth();
+  if (loading) return <LoadingState message="Loading JnUVerse..." fullScreen />;
+  return isAuthenticated && user ? <RoleDashboard /> : <Home />;
 }
 
 // Week 9: a page crash shows a recoverable fallback; navigating elsewhere clears it
@@ -213,11 +221,7 @@ function App() {
           {/* Protected General Dashboard Routes */}
           <Route
             path="/"
-            element={
-              <ProtectedRoute>
-                <RoleDashboard />
-              </ProtectedRoute>
-            }
+            element={<HomeRoute />}
           />
           <Route
             path="/dashboard"

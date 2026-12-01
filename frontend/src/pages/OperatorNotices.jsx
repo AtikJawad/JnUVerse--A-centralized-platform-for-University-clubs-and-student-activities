@@ -1105,8 +1105,9 @@ export default function OperatorNotices() {
                           <Link
                             to={`/clubs/${clubSlug}`}
                             state={{ noticeId: notice.id }}
-                            className="inline-flex items-center gap-1 text-primary hover:underline font-semibold ml-1"
+                            className="inline-flex items-center justify-center gap-1 min-w-[24px] min-h-[24px] text-primary hover:underline font-semibold ml-1"
                             title="Preview on Public Notice Board"
+                            aria-label="Preview on the public notice board"
                           >
                             <span className="material-symbols-outlined text-[14px]">open_in_new</span>
                             <span className="hidden sm:inline">Preview</span>

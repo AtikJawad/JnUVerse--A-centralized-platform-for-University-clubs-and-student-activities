@@ -12,6 +12,7 @@ import {
 } from "../components/dashboard/StudentDashboardSections";
 import { dashboardAPI, extractErrorMessage } from "../services/api";
 import { useClubInterestCounts } from "../hooks/useClubCount";
+import { HERO_TILE_GROUPS, HeroTileFlank } from "../components/HeroTiles";
 
 /**
  * Dashboard — Week 7 Stage 4
@@ -21,42 +22,6 @@ import { useClubInterestCounts } from "../hooks/useClubCount";
  * "Find your community." → "Your communities." → upcoming events, plus the Stage 3 interests prompt.
  * Club operators are routed to OperatorDashboard (Stage 5) by RoleDashboard in App.jsx.
  */
-// Decorative hero "constellation" tiles (Stitch layout and colors, anim-float-1/2/3 in index.css).
-// Subtitles are live: the number of clubs that list one of the tile's interests (showcase Phase 1).
-const HERO_TILES_LEFT = [
-  { title: "Tech & Code", interests: ["Technology", "Programming", "Robotics"], icon: "terminal", iconClass: "bg-sky-100 text-primary-container", anim: "anim-float-1" },
-  { title: "Debate & Research", interests: ["Debate", "Research", "Literature"], icon: "record_voice_over", iconClass: "bg-purple-100 text-secondary", anim: "anim-float-2 ml-6" },
-  { title: "Sports & Athletics", interests: ["Sports"], icon: "sports_cricket", iconClass: "bg-emerald-100 text-emerald-800", anim: "anim-float-3" },
-];
-
-const HERO_TILES_RIGHT = [
-  { title: "Photography", interests: ["Photography"], icon: "photo_camera", iconClass: "bg-orange-100 text-orange-800", anim: "anim-float-2 mr-6" },
-  { title: "Music & Culture", interests: ["Cultural", "Music"], icon: "theater_comedy", iconClass: "bg-pink-100 text-pink-800", anim: "anim-float-1" },
-  { title: "Service & Environment", interests: ["Social Service", "Environment"], icon: "volunteer_activism", iconClass: "bg-amber-100 text-amber-800", anim: "anim-float-3 mr-4" },
-];
-
-const HERO_TILE_GROUPS = Object.fromEntries(
-  [...HERO_TILES_LEFT, ...HERO_TILES_RIGHT].map((tile) => [tile.title, tile.interests])
-);
-
-const heroTileSubtitle = (n) => (!n ? "Explore clubs" : `${n} ${n === 1 ? "club" : "clubs"}`);
-
-function HeroTile({ tile, count }) {
-  return (
-    <div
-      className={`pointer-events-auto ${tile.anim} flex items-center gap-3 bg-surface-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(43,52,185,0.08)]`}
-    >
-      <div className={`w-9 h-9 rounded-xl ${tile.iconClass} flex items-center justify-center hover:scale-105 transition-transform duration-300`}>
-        <span className="material-symbols-outlined text-[20px]">{tile.icon}</span>
-      </div>
-      <div className="flex flex-col pr-2">
-        <span className="text-xs text-on-surface font-bold">{tile.title}</span>
-        <span className="text-[11px] font-bold tracking-wide text-text-muted">{heroTileSubtitle(count)}</span>
-      </div>
-    </div>
-  );
-}
-
 export default function Dashboard() {
   const { user } = useAuth();
   const heroCounts = useClubInterestCounts(HERO_TILE_GROUPS);
@@ -152,18 +117,10 @@ export default function Dashboard() {
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[280px] bg-gradient-to-r from-secondary-fixed/40 via-surface-lavender to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
 
             {/* Left Flank Constellation Tiles (never overlaps center content) */}
-            <div className="hidden xl:flex flex-col gap-5 absolute left-8 top-1/2 -translate-y-1/2 z-10 pointer-events-none" aria-hidden="true">
-              {HERO_TILES_LEFT.map((tile) => (
-                <HeroTile key={tile.title} tile={tile} count={heroCounts?.[tile.title]} />
-              ))}
-            </div>
+            <HeroTileFlank side="left" counts={heroCounts} />
 
             {/* Right Flank Constellation Tiles (never overlaps center content) */}
-            <div className="hidden xl:flex flex-col gap-5 absolute right-8 top-1/2 -translate-y-1/2 z-10 pointer-events-none" aria-hidden="true">
-              {HERO_TILES_RIGHT.map((tile) => (
-                <HeroTile key={tile.title} tile={tile} count={heroCounts?.[tile.title]} />
-              ))}
-            </div>
+            <HeroTileFlank side="right" counts={heroCounts} />
 
             {/* Hero Center Core Content */}
             <div className="relative z-20 max-w-2xl mx-auto flex flex-col items-center text-center">

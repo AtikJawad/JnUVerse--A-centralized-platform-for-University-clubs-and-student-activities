@@ -166,12 +166,21 @@ export function extractErrorMessage(error, defaultMessage = "An error occurred."
   if (!error) return defaultMessage;
   if (!error.response) {
     if (error.request) {
-      return `Unable to reach the server. Please verify the backend is reachable at ${API_BASE_URL}.`;
+      return "Can't reach JnUVerse right now. Check your internet connection and try again.";
     }
     return error.message || defaultMessage;
   }
 
   const { data, status } = error.response;
+  // Rate limit (login / registration): say how long to wait instead of the server's technical text
+  if (status === 429) {
+    // Retry-After is often hidden from the browser across origins; the message carries the same number
+    const detailWait = typeof data?.detail === "string" ? data.detail.match(/(\d+)\s*second/) : null;
+    const wait = Number(error.response.headers?.["retry-after"]) || (detailWait ? Number(detailWait[1]) : 0);
+    return wait > 0
+      ? `Too many attempts. Please wait ${Math.ceil(wait)} ${Math.ceil(wait) === 1 ? "second" : "seconds"} and try again.`
+      : "Too many attempts. Please wait a minute and try again.";
+  }
   if (!data) {
     return `Request failed with status code ${status}.`;
   }

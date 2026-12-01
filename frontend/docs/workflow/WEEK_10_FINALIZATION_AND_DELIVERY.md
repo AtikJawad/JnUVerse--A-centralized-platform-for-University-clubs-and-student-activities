@@ -209,5 +209,41 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - logins and all five reports work;
   - `audit:api` 64/64, `test:resilience` 9/9, `test:journeys` 26/26, `audit:roles` 120/120.
 - **Frontend:** the test scripts default to the showcase accounts (password only through `DEMO_PASSWORD`); the `[DEMO]` prefix code was removed (P12) and the "R&" monogram fixed.
-- **Still to update:** Nabil's `MANUAL_TEST_SCRIPT.md` (Phase 6), and Atik's `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md`, which still name the old live accounts.
+- **Still to update:** Atik's `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md`, which still name the old live accounts (Nabil's script was updated in Phase 6).
+
+### 8.6 Phase 6: Screen Walkthrough, Session 1 (2026-12-01)
+
+- **Automated pass on the live site,** with the showcase data (read-only):
+  - screenshots of all 30 screens at 375 and 1440 px for visitor, student and operator;
+  - the full text of 37 screens after they finished loading;
+  - the responsive audit.
+- **Fixed** (21 findings; checked on the local copy):
+  - **Club page:** visitors and students saw the operator's management layout ("Club Status… your club…", "Student View / Live preview"); it now shows only to the club's own operator. Its category badge said "Cultural & Arts" for Robotics ("art" inside "start"). Club categories, icons and colours now come from the club's interests through one shared helper, `utils/clubCategory.js`, used by four pages.
+  - **Event page:**
+    - "1 seats left" now reads "1 seat left";
+    - cancelled and ended events no longer offer "Log in to register" or show seats left;
+    - the registered-student message fits the event's state;
+    - the rating card is in plain words.
+  - **Explore Events:**
+    - the photos show clearly, with a dark fade and a white club name;
+    - "All" lists ongoing first, then the soonest upcoming, then cancelled, then past.
+  - **Invented claims removed:** "…protected under Jagannath University privacy standards", "…per university security policy". "Total Attendees" (which counted registrations) is now "Total Registrations".
+  - **Errors:** the rate limit says "Too many attempts. Please wait N seconds and try again." (Atik's Week 10 request). The offline message no longer shows the server address.
+  - **Forms:** the login hint is clearer; on registration the department must be chosen (no silent CSE) and the confirmation box starts unticked.
+  - **Phone:** the header buttons stay on one line; tap targets on four pages are at least 24 px.
+  - **Data:** Anik gets the Sports and Environment interests, so his dashboard suggests two clubs (live after the Phase 7 reload).
+- **Checks** (local copy with the showcase data):
+  - `npm run lint` 0 problems, build passes;
+  - `test:journeys` 26/26, `audit:roles` 120/120, `test:resilience` 9/9, `audit:api` 64/64;
+  - `audit:responsive` 60 screens with 0 findings after the tap-target fix.
+- **Visitor home page** (found by Anik): a visitor opening the site landed on the login page and could not reach the public pages. Visitors now get a **public home page at `/`**:
+  - built from the Stitch dashboard hero;
+  - live numbers of clubs and upcoming events;
+  - the 3 most-followed clubs;
+  - the next events with photos, happening-now first;
+  - three "how it works" steps and the club-operator call to action.
+
+  Logged-in users still get their dashboard there. The login and registration pages gained "Just looking? Browse clubs and events". The hero's category tiles became a shared component (`components/HeroTiles.jsx`), and `audit:responsive` now covers `/` for visitors (20 visitor screens, 0 findings).
+- **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
+- **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

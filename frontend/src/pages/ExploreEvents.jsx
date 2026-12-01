@@ -160,6 +160,20 @@ async function fetchAllActiveEvents(query = "") {
   return deduplicateEvents(allResults);
 }
 
+/** Every ended event (newest first, the backend's order for upcoming=false), all pages. */
+async function fetchAllPastEvents(query = "") {
+  const params = { upcoming: "false", page_size: 50 };
+  if (query.trim()) params.search = query.trim();
+  let all = [];
+  for (let page = 1; page < 20; page += 1) {
+    const { data } = await eventsAPI.getAll({ ...params, page });
+    const results = Array.isArray(data) ? data : data.results || [];
+    all = all.concat(results);
+    if (Array.isArray(data) || !data.next || results.length === 0) break;
+  }
+  return deduplicateEvents(all);
+}
+
 export default function ExploreEvents() {
   const { user } = useAuth();
   const [searchParams] = useSearchParams();
@@ -239,8 +253,20 @@ export default function ExploreEvents() {
 
           setEvents(paginatedSlice);
           setTotalCount(total);
+        } else if (currentFilter === "all") {
+          // "All": happening now first, then upcoming soonest first, then cancelled, then past newest first
+          const rank = (e) =>
+            e.status === "cancelled" ? 2 : new Date(e.starts_at) <= now ? 0 : 1;
+          const active = [...allActive].sort(
+            (a, b) => rank(a) - rank(b) || new Date(a.starts_at) - new Date(b.starts_at)
+          );
+          const past = await fetchAllPastEvents(query);
+          const ordered = [...active, ...past.filter((e) => !active.some((a) => a.id === e.id))];
+          const startIndex = (currentPage - 1) * pageSize;
+          setEvents(ordered.slice(startIndex, startIndex + pageSize));
+          setTotalCount(ordered.length);
         } else {
-          // "all" or "past": preserve native backend DRF server pagination
+          // "past" or "registered": preserve native backend DRF server pagination
           const params = {
             page: currentPage,
             page_size: pageSize,
@@ -487,7 +513,7 @@ export default function ExploreEvents() {
                               confirmation_number
                             </span>
                             {featuredEvent.capacity !== null
-                              ? `${featuredEvent.remaining_capacity ?? 0} seats left (${
+                              ? `${featuredEvent.remaining_capacity ?? 0} ${featuredEvent.remaining_capacity === 1 ? "seat" : "seats"} left (${
                                   featuredEvent.registered_count || 0
                                 } registered)`
                               : "Unlimited Capacity"}
@@ -747,7 +773,9 @@ export default function ExploreEvents() {
                             </div>
 
                             <div>
-                              <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider block truncate">
+                              <span className={`text-[11px] font-semibold uppercase tracking-wider block truncate ${
+                                event.banner ? "text-white drop-shadow" : "text-text-muted"
+                              }`}>
                                 {event.club?.name}
                               </span>
                             </div>
@@ -804,7 +832,7 @@ export default function ExploreEvents() {
                                 </span>
                                 <span className="truncate">
                                   {event.capacity !== null
-                                    ? `${event.remaining_capacity ?? 0} seats left (${
+                                    ? `${event.remaining_capacity ?? 0} ${event.remaining_capacity === 1 ? "seat" : "seats"} left (${
                                         event.registered_count || 0
                                       }/${event.capacity})`
                                     : "Unlimited Capacity"}

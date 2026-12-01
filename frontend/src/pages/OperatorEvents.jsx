@@ -451,11 +451,11 @@ export default function OperatorEvents() {
 
               <div className="bg-surface-white rounded-2xl p-5 border border-border-subtle shadow-xs space-y-1">
                 <div className="flex items-center justify-between text-text-muted">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Total Attendees</span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider">Total Registrations</span>
                   <span className="material-symbols-outlined text-primary text-[20px]">groups</span>
                 </div>
                 <p className="text-2xl sm:text-3xl font-extrabold text-primary">{metrics.totalAttendees}</p>
-                <p className="text-[11px] text-text-muted">Student RSVPs across all events</p>
+                <p className="text-[11px] text-text-muted">Student registrations across all events</p>
               </div>
             </div>
 

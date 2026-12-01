@@ -4,30 +4,10 @@ import api, { extractErrorMessage, fetchAllPages } from "../services/api";
 import Navbar from "../components/Navbar";
 import ClubLogo from "../components/ClubLogo";
 import LoadingState from "../components/LoadingState";
+import { getClubTheme } from "../utils/clubCategory";
 
-function getClubIcon(club) {
-  if (!club) return "groups";
-  const text = `${club.name} ${club.description || ""}`.toLowerCase();
-  if (text.includes("it") || text.includes("computer") || text.includes("tech") || text.includes("software")) {
-    return "terminal";
-  }
-  if (text.includes("debate") || text.includes("speech") || text.includes("voice")) {
-    return "record_voice_over";
-  }
-  if (text.includes("photo") || text.includes("camera")) {
-    return "photo_camera";
-  }
-  if (text.includes("drama") || text.includes("culture") || text.includes("music")) {
-    return "theater_comedy";
-  }
-  if (text.includes("sport") || text.includes("athletic")) {
-    return "sports_soccer";
-  }
-  if (text.includes("research") || text.includes("science")) {
-    return "science";
-  }
-  return "groups";
-}
+/** Icon for a club, from its category (same as Explore Clubs). */
+const getClubIcon = (club) => (club ? getClubTheme(club).icon : "groups");
 
 export default function MyClubs() {
   const [clubs, setClubs] = useState([]);

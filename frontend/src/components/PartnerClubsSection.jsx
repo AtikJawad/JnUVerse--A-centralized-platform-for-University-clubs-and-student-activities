@@ -344,7 +344,7 @@ export default function PartnerClubsSection({ clubSlug }) {
                     <div className="flex flex-col min-w-0">
                       <Link
                         to={`/clubs/${partner.slug}`}
-                        className="text-sm font-bold text-on-surface group-hover:text-primary transition-colors truncate"
+                        className="inline-block py-1 min-h-[24px] text-sm font-bold text-on-surface group-hover:text-primary transition-colors truncate"
                         title={partner.name}
                       >
                         {partner.name}

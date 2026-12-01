@@ -60,7 +60,7 @@ export default function Register() {
   const [formData, setFormData] = useState({
     student_id: "",
     email: "",
-    department: DEFAULT_DEPARTMENTS[0],
+    department: "",  // the student picks it; no silent default
     batch: "",
     password: "",
     password_confirm: "",
@@ -69,7 +69,7 @@ export default function Register() {
   const [departments, setDepartments] = useState(DEFAULT_DEPARTMENTS);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
-  const [agreedToTerms, setAgreedToTerms] = useState(true);
+  const [agreedToTerms, setAgreedToTerms] = useState(false); // the student ticks it (same as club registration)
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -87,10 +87,6 @@ export default function Register() {
       .then((res) => {
         if (isMounted && res.data?.departments?.length > 0) {
           setDepartments(res.data.departments);
-          setFormData((prev) => ({
-            ...prev,
-            department: prev.department || res.data.departments[0],
-          }));
         }
       })
       .catch(() => {});
@@ -145,6 +141,11 @@ export default function Register() {
       setGeneralError(
         "Please confirm that this student ID and email are yours to continue."
       );
+      return;
+    }
+
+    if (!formData.department) {
+      setFieldErrors({ department: "Choose your department." });
       return;
     }
 
@@ -528,6 +529,9 @@ export default function Register() {
                         onChange={handleChange}
                         className="w-full h-11 pl-11 pr-8 bg-surface-white text-on-surface border border-border-subtle rounded-xl font-normal text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed cursor-pointer"
                       >
+                        <option value="" disabled>
+                          Select your department
+                        </option>
                         {departments.map((dept) => (
                           <option key={dept} value={dept}>
                             {dept}
@@ -678,6 +682,12 @@ export default function Register() {
                       className="font-bold text-primary hover:underline ml-1"
                     >
                       Register as a Club Operator
+                    </Link>
+                  </p>
+                  <p className="text-xs text-text-muted">
+                    Just looking?{" "}
+                    <Link to="/" className="font-bold text-primary hover:underline ml-1">
+                      Browse clubs and events
                     </Link>
                   </p>
                 </div>

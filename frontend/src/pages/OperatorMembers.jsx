@@ -218,7 +218,7 @@ export default function OperatorMembers() {
                 Manage your <span className="font-normal italic text-primary">members</span>
               </h1>
               <p className="text-sm text-text-muted mt-1 leading-relaxed">
-                View verified enrolled members, coordinate student society directories, and review incoming requests.
+                See your approved members and review requests to join your club.
               </p>
             </div>
 
@@ -318,8 +318,7 @@ export default function OperatorMembers() {
               privacy_tip
             </span>
             <p className="text-xs text-text-muted">
-              <strong className="text-on-surface">Privacy Protected:</strong> Student emails are never disclosed to club operators per university security policy. Verified institutional records display academic ID, department, and admission batch only.
-            </p>
+              <strong className="text-on-surface">Privacy:</strong> Club operators do not see students' email addresses, only their name, student ID, department and batch.</p>
           </div>
 
           {/* 3. SEARCH & TAB FILTER BAR (Direct from Stitch Reference) */}

@@ -9,6 +9,7 @@ import LoadingState from "../components/LoadingState";
 import ErrorAlert from "../components/ErrorAlert";
 import StarRating, { RATING_LABELS } from "../components/StarRating";
 import ReportModal from "../components/ReportModal";
+import { getClubTheme } from "../utils/clubCategory";
 
 /**
  * Date and Time Formatting Helpers using strict Asia/Dhaka Timezone.
@@ -118,32 +119,11 @@ function getEventStatus(event) {
   };
 }
 
-/**
- * Helper to determine contextual club icon for visual branding.
- */
-function getClubIcon(club) {
-  if (!club) return "groups";
-  const text = `${club.name || ""}`.toLowerCase();
-  if (text.includes("it") || text.includes("computer") || text.includes("tech") || text.includes("code")) {
-    return "terminal";
-  }
-  if (text.includes("debate") || text.includes("speech") || text.includes("forum")) {
-    return "forum";
-  }
-  if (text.includes("photo") || text.includes("camera")) {
-    return "photo_camera";
-  }
-  if (text.includes("drama") || text.includes("culture") || text.includes("music")) {
-    return "theater_comedy";
-  }
-  if (text.includes("sport") || text.includes("athletic")) {
-    return "sports_soccer";
-  }
-  if (text.includes("research") || text.includes("science")) {
-    return "science";
-  }
-  return "groups";
-}
+/** "1 seat left", "5 seats left". */
+const seatsLeftText = (n) => `${n ?? 0} ${n === 1 ? "seat" : "seats"} left`;
+
+/** Icon for a club, from its category (same as Explore Clubs). */
+const getClubIcon = (club) => (club ? getClubTheme(club).icon : "groups");
 
 export default function EventDetail() {
   const { id } = useParams();
@@ -640,9 +620,11 @@ export default function EventDetail() {
                         confirmation_number
                       </span>
                       <span className="font-semibold text-on-surface">
-                        {hasCapacityLimit
-                          ? `${remainingSeats ?? 0} seats left (${registeredCount} registered)`
-                          : "Unlimited Capacity"}
+                        {isCancelled || isEnded
+                          ? `${registeredCount} registered`
+                          : hasCapacityLimit
+                            ? `${seatsLeftText(remainingSeats)} (${registeredCount} registered)`
+                            : "Unlimited Capacity"}
                       </span>
                     </div>
 
@@ -717,7 +699,8 @@ export default function EventDetail() {
                     )}
                   </div>
 
-                  {/* Campus Participation Guidance */}
+                  {/* Campus Participation Guidance (only while registration can still change) */}
+                  {!isCancelled && !isEnded && (
                   <div className="pt-4 border-t border-border-subtle/60 flex items-start gap-3 text-xs text-text-muted">
                     <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
                       info
@@ -727,6 +710,7 @@ export default function EventDetail() {
                       registration so another student can take the seat.
                     </p>
                   </div>
+                  )}
                 </section>
 
                 {/* Host Club Spotlight Card */}
@@ -849,9 +833,11 @@ export default function EventDetail() {
                           Registration Capacity
                         </span>
                         <span className="font-bold text-on-surface">
-                          {hasCapacityLimit
-                            ? `${remainingSeats ?? 0} seats left`
-                            : "Unlimited Capacity"}
+                          {isCancelled || isEnded
+                            ? `${registeredCount} registered`
+                            : hasCapacityLimit
+                              ? seatsLeftText(remainingSeats)
+                              : "Unlimited Capacity"}
                         </span>
                       </div>
 
@@ -878,8 +864,24 @@ export default function EventDetail() {
                   {/* RSVP ACTION BUTTON & STATE HANDLERS                          */}
                   {/* ============================================================ */}
                   <div className="pt-2 space-y-4">
+                    {/* State 1a: Anonymous Visitor, registration closed */}
+                    {!isAuthenticated && (isCancelled || isEnded) && (
+                      <div className={`p-3.5 rounded-2xl flex items-center gap-2.5 text-xs font-medium border ${
+                        isCancelled
+                          ? "bg-error-container/30 border-error/20 text-error"
+                          : "bg-surface-lavender/70 border-border-subtle text-on-surface-variant"
+                      }`}>
+                        <span className="material-symbols-outlined text-[18px]">{isCancelled ? "block" : "event_busy"}</span>
+                        <span>
+                          {isCancelled
+                            ? "This event has been cancelled by the host club."
+                            : "This event has ended. Registration is closed."}
+                        </span>
+                      </div>
+                    )}
+
                     {/* State 1: Anonymous Visitor */}
-                    {!isAuthenticated && (
+                    {!isAuthenticated && !isCancelled && !isEnded && (
                       <div className="space-y-3">
                         <div className="p-4 rounded-2xl bg-surface-lavender/70 border border-border-subtle flex items-start gap-3 text-xs text-on-surface-variant">
                           <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
@@ -957,10 +959,16 @@ export default function EventDetail() {
                               </span>
                               <div className="space-y-0.5">
                                 <span className="font-bold block text-sm">
-                                  Registration Confirmed
+                                  {isCancelled ? "You were registered" : isEnded ? "Registered" : "Registration Confirmed"}
                                 </span>
                                 <p className="text-emerald-800 leading-relaxed">
-                                  Your registration has been confirmed. We look forward to seeing you!
+                                  {isCancelled
+                                    ? "This event was cancelled by the host club."
+                                    : isEnded
+                                      ? "You were registered for this event, which has now ended."
+                                      : isStarted
+                                        ? "You are registered. The event is happening now."
+                                        : "Your registration has been confirmed. We look forward to seeing you!"}
                                 </p>
                               </div>
                             </div>
@@ -979,9 +987,11 @@ export default function EventDetail() {
                                 <span>Cancel Registration</span>
                               </button>
                             ) : (
-                              <p className="text-[11px] text-text-muted text-center pt-1">
-                                Registration cannot be cancelled after the event has started.
-                              </p>
+                              !isCancelled && !isEnded && (
+                                <p className="text-[11px] text-text-muted text-center pt-1">
+                                  Registration cannot be cancelled after the event has started.
+                                </p>
+                              )
                             )}
                           </div>
                         )}
@@ -1126,7 +1136,7 @@ export default function EventDetail() {
                           Rate your experience
                         </h3>
                         <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary-container text-[11px] font-extrabold uppercase tracking-wider">
-                          1–5 Metric
+                          1 to 5 stars
                         </span>
                       </div>
                       <p className="text-xs text-text-muted">
@@ -1163,20 +1173,20 @@ export default function EventDetail() {
                       </div>
 
                       <p className="text-[11px] text-text-muted">
-                        Feedback is limited to a verified 1 to 5 rating per registered student attendee.
+                        One rating per student who attended. Ratings are anonymous.
                       </p>
                     </div>
 
-                    {/* Auditorium Live Consensus / Aggregate Rating */}
+                    {/* Average rating so far */}
                     {hasValidRatingSummary && (
                       <div className="pt-3 border-t border-border-subtle/70 flex items-center justify-between text-xs">
                         <span className="text-[11px] uppercase tracking-wider text-text-muted font-bold">
-                          Auditorium Live Consensus
+                          Average rating
                         </span>
                         <div className="flex items-center gap-2">
                           <StarRating value={Number(event.average_rating)} readOnly size="sm" />
                           <span className="font-bold text-primary-container">
-                            {Number(event.average_rating).toFixed(1)} Avg ({event.rating_count})
+                            {Number(event.average_rating).toFixed(1)} ({event.rating_count} {event.rating_count === 1 ? "rating" : "ratings"})
                           </span>
                         </div>
                       </div>

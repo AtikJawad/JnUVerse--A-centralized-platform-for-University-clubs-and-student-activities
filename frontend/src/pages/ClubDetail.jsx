@@ -10,6 +10,7 @@ import InterestTags from "../components/InterestTags";
 import InterestPicker from "../components/InterestPicker";
 import ImageUploadField from "../components/ImageUploadField";
 import ReportModal from "../components/ReportModal";
+import { getClubTheme } from "../utils/clubCategory";
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 
@@ -22,40 +23,11 @@ function toEditForm(clubData) {
   };
 }
 
-function getClubIcon(club) {
-  if (!club) return "groups";
-  const text = `${club.name} ${club.description || ""}`.toLowerCase();
-  if (text.includes("it") || text.includes("computer") || text.includes("tech") || text.includes("code") || text.includes("software")) {
-    return "terminal";
-  }
-  if (text.includes("debate") || text.includes("speech") || text.includes("forum")) {
-    return "forum";
-  }
-  if (text.includes("photo") || text.includes("camera")) {
-    return "photo_camera";
-  }
-  if (text.includes("drama") || text.includes("culture") || text.includes("music")) {
-    return "theater_comedy";
-  }
-  if (text.includes("sport") || text.includes("athletic")) {
-    return "sports_soccer";
-  }
-  if (text.includes("research") || text.includes("science")) {
-    return "science";
-  }
-  return "groups";
-}
+/** Icon for a club, from its category (same as Explore Clubs). */
+const getClubIcon = (club) => (club ? getClubTheme(club).icon : "groups");
 
-function getCategoryLabel(club) {
-  if (!club) return "Campus Society";
-  const text = `${club.name} ${club.description || ""}`.toLowerCase();
-  if (text.includes("it") || text.includes("computer") || text.includes("tech")) return "STEM & Tech";
-  if (text.includes("debate") || text.includes("speech")) return "Academic & Debate";
-  if (text.includes("photo") || text.includes("art")) return "Cultural & Arts";
-  if (text.includes("sport")) return "Sports & Athletics";
-  if (text.includes("research")) return "Research & Science";
-  return "Student Society";
-}
+/** Category label for a club (same as Explore Clubs). */
+const getCategoryLabel = (club) => (club ? getClubTheme(club).category : "Campus Society");
 
 /**
  * Format ISO timestamps to Asia/Dhaka (+06:00 BST) date string.
@@ -642,7 +614,8 @@ export default function ClubDetail() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* LEFT COLUMN: Profile Context & Edit Area (~60% / 7 cols) */}
                 <section className="lg:col-span-7 flex flex-col gap-6">
-                  {/* Verification Status Banner (Direct from Stitch) */}
+                  {/* Verification Status Banner (Direct from Stitch): only for this club's own operator */}
+                  {isOperatorOfThisClub && (
                   <div className="p-4 rounded-2xl bg-surface-lavender/60 border border-border-subtle flex items-start gap-3.5">
                     <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
                       <span className="material-symbols-outlined text-[20px]">verified</span>
@@ -664,6 +637,7 @@ export default function ClubDetail() {
                       </p>
                     </div>
                   </div>
+                  )}
 
                   {/* Main Profile Info or Operator Editor Form */}
                   <div className="bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-6">
@@ -1019,6 +993,8 @@ export default function ClubDetail() {
 
                 {/* RIGHT COLUMN: Live Public Preview / Student Viewport (~40% / 5 cols) */}
                 <aside className="lg:col-span-5 flex flex-col gap-4 sticky top-24">
+                  {/* "Student View" label: only the operator needs to know this is how students see the club */}
+                  {isOperatorOfThisClub && (
                   <div className="flex items-center justify-between px-1">
                     <div className="flex items-center gap-2">
                       <span className="material-symbols-outlined text-primary text-[20px]">visibility</span>
@@ -1029,6 +1005,7 @@ export default function ClubDetail() {
                       Live preview
                     </span>
                   </div>
+                  )}
 
                   {/* Student Mirror Card (Direct from Stitch) */}
                   <div className="bg-surface-white rounded-2xl border border-border-subtle shadow-md overflow-hidden relative">

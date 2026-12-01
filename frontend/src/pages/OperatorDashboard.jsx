@@ -305,7 +305,7 @@ export default function OperatorDashboard() {
 
                 <div className="flex items-center gap-2 text-[12px] text-slate-400 bg-slate-50/70 px-3.5 py-2 rounded-lg border border-slate-100">
                   <span className="material-symbols-outlined text-[15px] text-slate-400">lock</span>
-                  <span>Student institutional emails are protected under Jagannath University privacy standards.</span>
+                  <span>Students' email addresses are not shown to club operators.</span>
                 </div>
 
                 {filteredRequests.length === 0 ? (

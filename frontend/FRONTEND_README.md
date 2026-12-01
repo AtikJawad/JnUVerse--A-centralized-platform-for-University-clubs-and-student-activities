@@ -571,6 +571,14 @@ Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). De
 - **Showcase Phase 3, logos and banners (2026-12-01):** 20 event banners are free Unsplash photos (Unsplash License; photographers credited in `backend/data/showcase/images/CREDITS.md`), 1600×900 JPEG; 6 clean flat club logos (icon and short name on the club colour). Both made by `scripts/showcase-images.mjs`.
 - **Showcase Phase 4, `seed_showcase` (2026-12-01):** backend command that loads, reloads (`--fresh`) or removes (`--reset`) the whole showcase dataset; tested on a local database only (backend 418 passed, `test:journeys` 26/26 and `audit:roles` 120/120 with showcase accounts). Nothing written to the shared database yet.
 - **Showcase Phase 5, live load (2026-12-01):** the live site now shows only the showcase data (6 clubs, 20 events, logos and banners in Supabase). Test scripts default to the showcase accounts (`DEMO_PASSWORD` required); `[DEMO]` prefix code removed. Live checks: `audit:api` 64/64, `test:resilience` 9/9, `test:journeys` 26/26, `audit:roles` 120/120.
+- **Showcase Phase 6, walkthrough session 1 (2026-12-01):**
+  - Club page shows the operator layout only to its own operator, and categories come from interests everywhere (`utils/clubCategory.js`).
+  - Event page: correct closed-event states, "1 seat left", plain rating wording.
+  - Explore Events: clear photos, ongoing → soonest → past order.
+  - Friendly rate-limit and offline messages; invented privacy claims removed.
+  - Registration needs a department choice and starts unticked; one-line phone header; larger tap targets.
+  - 21 findings fixed; all suites pass.
+  - New public home page for visitors at `/` (`pages/Home.jsx`: live figures, popular clubs, upcoming events, how it works, club call to action); the login and registration pages link to it ("Just looking? Browse clubs and events").
 
 ---
 
