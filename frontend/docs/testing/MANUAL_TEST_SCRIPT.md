@@ -62,7 +62,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 1.1 | Open `/clubs`, search "Robotics" | Robotics card shown; navbar shows only Overview, Explore Clubs, Events, plus Sign In and Join | |
 | 1.2 | Open a club, then an event | Pages load; event says log in to register; no Report button | |
 | 1.3 | Open `/does-not-exist` | 404 page with the path and "Explore clubs" / "Log in" | |
-| 1.4 | Open `/operator/analytics` | Redirected to the **operator** login | |
+| 1.4 | Open `/operator/analytics` | Redirected to the **login page** (one login for students and operators); after signing in as the Robotics operator you return to Analytics | |
+| 1.5 | Log in with a wrong password | "Sign-in failed — The student ID, email or password is not correct…" | |
+| 1.6 | Log in with "Remember me" unticked, close the browser completely, reopen the site | Signed out. With the box ticked you stay signed in | |
 
 ## 2. Student registration and onboarding
 | # | Step | Expected | Result |

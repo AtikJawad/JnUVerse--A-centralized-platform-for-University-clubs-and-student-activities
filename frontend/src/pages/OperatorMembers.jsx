@@ -334,7 +334,7 @@ export default function OperatorMembers() {
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Find a member by name, student ID, or department..."
                 aria-label="Find a member"
-                className="w-full h-10 pl-10 pr-4 rounded-xl bg-white border border-border-subtle text-on-surface placeholder:text-slate-400 text-xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-xs"
+                className="w-full h-10 pl-10 pr-4 rounded-xl bg-white border border-border-subtle text-on-surface placeholder:text-text-muted text-xs focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/10 transition-all shadow-xs"
               />
             </div>
 

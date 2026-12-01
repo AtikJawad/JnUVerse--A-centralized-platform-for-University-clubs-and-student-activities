@@ -265,10 +265,10 @@ export default function Home() {
           </div>
           <div className="flex items-center gap-3 shrink-0">
             <Link
-              to="/operator/login"
+              to="/login"
               className="px-5 py-2 rounded-full bg-surface-white hover:bg-surface-white/80 text-on-surface text-xs font-semibold shadow-sm transition-all"
             >
-              Operator Sign In
+              Sign In
             </Link>
             <Link
               to="/register/club"

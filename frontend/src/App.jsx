@@ -9,7 +9,6 @@ import LoadingState from "./components/LoadingState";
 const NotFound = lazy(() => import("./pages/NotFound"));
 const Home = lazy(() => import("./pages/Home"));
 const Login = lazy(() => import("./pages/Login"));
-const OperatorLogin = lazy(() => import("./pages/OperatorLogin"));
 const Register = lazy(() => import("./pages/Register"));
 const RegisterClub = lazy(() => import("./pages/RegisterClub"));
 const Dashboard = lazy(() => import("./pages/Dashboard"));
@@ -61,8 +60,9 @@ function App() {
         <Routes>
           {/* Public Authentication Routes */}
           <Route path="/login" element={<Login />} />
-          <Route path="/operator/login" element={<OperatorLogin />} />
-          <Route path="/operator-login" element={<Navigate to="/operator/login" replace />} />
+          {/* One login page for students and club operators (showcase Phase 6); old operator links forward */}
+          <Route path="/operator/login" element={<Navigate to="/login" replace />} />
+          <Route path="/operator-login" element={<Navigate to="/login" replace />} />
           <Route path="/register" element={<Register />} />
           <Route path="/register/club" element={<RegisterClub />} />
           <Route path="/register-club" element={<Navigate to="/register/club" replace />} />

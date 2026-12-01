@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, useCallback } from "react";
 import api from "../services/api";
+import tokenStore from "../services/tokenStore";
 
 const AuthContext = createContext(null);
 
@@ -9,9 +10,7 @@ export function AuthProvider({ children }) {
 
   // Logout helper
   const logout = useCallback(() => {
-    localStorage.removeItem("access_token");
-    localStorage.removeItem("refresh_token");
-    localStorage.removeItem("user");
+    tokenStore.clear();
     setUser(null);
   }, []);
 
@@ -27,8 +26,8 @@ export function AuthProvider({ children }) {
   // Initial user fetch if token exists
   useEffect(() => {
     const initializeAuth = async () => {
-      const token = localStorage.getItem("access_token");
-      const refresh = localStorage.getItem("refresh_token");
+      const token = tokenStore.get("access_token");
+      const refresh = tokenStore.get("refresh_token");
 
       if (!token && !refresh) {
         setLoading(false);
@@ -38,7 +37,7 @@ export function AuthProvider({ children }) {
       try {
         const response = await api.get("/api/auth/me/");
         setUser(response.data);
-        localStorage.setItem("user", JSON.stringify(response.data));
+        tokenStore.set("user", JSON.stringify(response.data));
       } catch (error) {
         // Token is invalid/expired and refresh failed in interceptor
         logout();
@@ -50,8 +49,9 @@ export function AuthProvider({ children }) {
     initializeAuth();
   }, [logout]);
 
-  // Login method: accepts identifier (email or student_id) and password
-  const login = async (identifier, password) => {
+  // Login method: accepts identifier (email or student_id) and password.
+  // remember = false keeps the session only until the browser closes ("Remember me", showcase Phase 6).
+  const login = async (identifier, password, remember = true) => {
     const response = await api.post("/api/auth/login/", {
       identifier: identifier.trim(),
       password,
@@ -59,20 +59,19 @@ export function AuthProvider({ children }) {
 
     const { access, refresh, user: userData } = response.data;
 
-    localStorage.setItem("access_token", access);
-    localStorage.setItem("refresh_token", refresh);
+    tokenStore.start({ access, refresh, remember });
 
     // Since the Week 9 backend, the login response includes `club` for club operators.
     // /api/auth/me/ is only a fallback (e.g. an older backend without that field).
     if (userData && (userData.role !== "club_operator" || userData.club)) {
       setUser(userData);
-      localStorage.setItem("user", JSON.stringify(userData));
+      tokenStore.set("user", JSON.stringify(userData));
       return userData;
     }
 
     const meResponse = await api.get("/api/auth/me/");
     setUser(meResponse.data);
-    localStorage.setItem("user", JSON.stringify(meResponse.data));
+    tokenStore.set("user", JSON.stringify(meResponse.data));
     return meResponse.data;
   };
 
@@ -86,7 +85,7 @@ export function AuthProvider({ children }) {
   const refreshUser = useCallback(async () => {
     const response = await api.get("/api/auth/me/");
     setUser(response.data);
-    localStorage.setItem("user", JSON.stringify(response.data));
+    tokenStore.set("user", JSON.stringify(response.data));
     return response.data;
   }, []);
 

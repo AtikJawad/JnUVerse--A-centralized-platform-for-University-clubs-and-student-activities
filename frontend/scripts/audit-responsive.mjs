@@ -64,7 +64,7 @@ const ended = events.find((e) => e.status === "published" && e.is_completed) || 
 const upcoming = events.find((e) => e.status === "published" && !e.is_completed) || events[0];
 
 const ROUTES = {
-  visitor: ["/", "/login", "/operator/login", "/register", "/register/club", "/clubs", `/clubs/${slug}`, "/events", `/events/${ended.id}`, "/no-such-page"],
+  visitor: ["/", "/login", "/register", "/register/club", "/clubs", `/clubs/${slug}`, "/events", `/events/${ended.id}`, "/no-such-page"],
   student: ["/", "/profile", "/my-clubs", "/my-activity", "/my-reports", "/notifications", "/events?tab=registered", `/clubs/${slug}`, `/events/${ended.id}`],
   operator: [
     "/",

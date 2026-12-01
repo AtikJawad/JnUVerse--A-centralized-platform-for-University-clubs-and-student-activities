@@ -100,7 +100,7 @@ frontend/
 │   │   ├── EventDetail.jsx          # Event profile, schedule, venue, capacity tracking & student RSVP actions
 │   │   ├── ExploreClubs.jsx         # Club directory explorer with search, category filtering & pagination
 │   │   ├── ExploreEvents.jsx        # Campus events discovery, filters, search, featured spotlight & pagination
-│   │   ├── Login.jsx                # Student & Club Operator login with animated orbital hub
+│   │   ├── Login.jsx                # One login for students and club operators (Remember me, role-based dashboard)
 │   │   ├── MyClubs.jsx              # Student portal: joined societies, pending requests, and followed clubs
 │   │   ├── MyActivity.jsx           # Week 8: report 4 — student activity score and figures
 │   │   ├── MyReports.jsx            # Week 7: Stitch reports interface — the user's own reports
@@ -252,7 +252,7 @@ The design system implements the official Google Stitch specifications in `docs/
 - **`text-muted` (`#686B7D`):** Helper text, timestamps, and secondary captions.
 - **`border-subtle` (`#E2E4F3`):** 1px hairline borders.
 
-### 2. Orbital Club Showcase, Student & Operator Login ([`Login.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/Login.jsx), [`OperatorLogin.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/OperatorLogin.jsx), [`index.css`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/index.css))
+### 2. Orbital Club Showcase, Login for Students and Club Operators ([`Login.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/Login.jsx), [`index.css`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/index.css))
 On the authentication screens, five official campus club nodes orbit the stable central JnU planet hub, matching the exact club identities and icon mapping used on Registration:
 - **Consistent Club Identities:**
   - `JnU IT Club` (`terminal`, `#2B34B9`, `animate-orbit-float-2`)
@@ -263,15 +263,9 @@ On the authentication screens, five official campus club nodes orbit the stable 
 - **Readability & Badges:** Each orbiting node displays an accessible pill badge beneath the icon without overlapping the central JnU hub or neighboring nodes.
 - **Continuous Organic Floating:** Gentle 2px–6px displacements on separate cycles (5.6s–7.2s) with negative animation delays. Child nodes scale smoothly on hover (`hover:scale-110`).
 - **Balanced Login Form Width:** The login form card width is refined to `max-w-[420px]` (centered within `lg:col-span-5`), ensuring compact, balanced inputs on desktop, laptop, and mobile without horizontal overflow.
-- **Dedicated Operator Login Gateway ([`OperatorLogin.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/OperatorLogin.jsx)):**
-  - *Route:* `/operator/login` (publicly accessible).
-  - *Headline & Content:* *"Welcome back, Operator."*, *"Sign in to manage your campus club and events."*, primary CTA *"Sign In as Club Operator"*, and supporting text *"Authorized club operators only."*. Excludes all student-specific fields.
-  - *Role Verification & Security:* Strictly checks `user.role === "club_operator"`. If an account with `student` role logs in through `/operator/login`, the session is immediately invalidated via `logout()`, access to the operator workspace is blocked, and an explicit advisory directs the user to Student Login.
-  - *Intended Destination:* Respects valid previous destinations (`location.state.from`) or defaults to the operator workspace (`/operator/events`).
-- **Cross-Linking Navigation:**
-  - On [`Login.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/Login.jsx): *"Are you a Club Operator? Sign in here."* (`/operator/login`).
-  - On [`OperatorLogin.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/OperatorLogin.jsx): *"Are you a student? Student Login"* (`/login`) and *"Need an account for your organization? Register your club"* (`/register/club`).
-  - On [`RegisterClub.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/RegisterClub.jsx): *"Already registered? Operator Log in"* (`/operator/login`).
+- **One login page for students and club operators (showcase Phase 6, 2026-12-01):** the backend has a single login endpoint and the dashboard at `/` follows the account's role, so the separate `OperatorLogin.jsx` page was removed. `/operator/login` and `/operator-login` forward to `/login`, and operator-only pages send signed-out visitors to `/login` (they return to the page after signing in).
+- **Login details (Phase 6):** wrong ID or password shows "Sign-in failed — The student ID, email or password is not correct. Please check and try again."; **Remember me on this device** (Stitch): unticked keeps the session in `sessionStorage` (signed out when the browser closes), ticked uses `localStorage` (`services/tokenStore.js`); the picture heading reads "Welcome back to campus".
+- **Links under the form:** "Don't have an account? Register as Student", "Running a club? Register your club", "Just looking? Browse clubs and events". [`RegisterClub.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/RegisterClub.jsx): "Already registered? Sign in" (`/login`).
 - **Accessibility:** Fully supports `@media (prefers-reduced-motion: reduce)`, disabling motion completely when requested by user OS settings.
 
 ### 3. Student & Club Operator Registration Pages ([`Register.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/Register.jsx), [`RegisterClub.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/RegisterClub.jsx))
@@ -281,7 +275,7 @@ Both registration screens share a unified sibling architecture:
 - **Clean Form Presentations:** Uncluttered form headers (`Create your account.` for students; `Register Club Operator.` for operators) with clear subtitles and zero extraneous badges or banner links.
 - **Club Operator Fields (`POST /api/auth/register/club/`):** `club_name` (req), `email` (req), `description` (opt, max 300 words), `contact_email` (opt), `password` (req), `password_confirm` (req), and authorized executive certification checkbox.
 - **Showcase Content:** "Empower Your Campus Society", static verified metrics (`40+ Registered Societies`, `100% Council Synchronized`), 5 floating club nodes (`JnU IT Club`, `Debating Society`, `Photo Club`, `Cultural Cell`, `Athletics Wing`), and rotating benefit captions.
-- **Clean Header Layout:** All four authentication screens (`Login.jsx`, `OperatorLogin.jsx`, `Register.jsx`, `RegisterClub.jsx`) feature a clean top header containing solely the official JnUVerse brand mark, removing non-essential items like "Community Gateway" and "Back to Portal".
+- **Clean Header Layout:** The three authentication screens (`Login.jsx`, `Register.jsx`, `RegisterClub.jsx`) share a clean top header: the JnUVerse brand mark and a "Back to home" link (Phase 6).
 
 ### 4. Reusable UI Components
 - [`Navbar.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/components/Navbar.jsx): Sticky responsive navigation bar with brand mark, role pill tags, role-aware navigation links (`Overview`, `Explore Clubs`, `My Clubs`, `Events` for students; `Overview`, `Explore Clubs`, `Members`, `Events`, `Notices`, plus secondary `Explore Events` for operators), mobile navigation drawer, and session sign in/out.

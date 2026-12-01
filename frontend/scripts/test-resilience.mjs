@@ -51,10 +51,9 @@ try {
   await page.goto(`${APP}/operator/analytics`, 5000);
   text = await page.text();
   check(
-    "Expired session (operator page) → operator login with notice and return path",
-    (await page.path()) === "/operator/login" &&
+    "Expired session (operator page) → the shared login with notice and return path",
+    (await page.path()) === "/login" &&
       text.includes("Your session has expired") &&
-      /operator email/i.test(text) &&
       (await page.eval("history.state?.usr?.from?.pathname")) === "/operator/analytics"
   );
 

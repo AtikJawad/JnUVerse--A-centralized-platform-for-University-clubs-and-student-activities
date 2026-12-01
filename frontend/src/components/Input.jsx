@@ -52,7 +52,7 @@ export default function Input({
           autoComplete={autoComplete}
           aria-invalid={!!error}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
-          className={`w-full h-11 bg-surface-white text-on-surface placeholder:text-text-muted/50 rounded-xl font-normal text-sm transition-all duration-200 outline-none shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed ${
+          className={`w-full h-11 bg-surface-white text-on-surface placeholder:text-text-muted rounded-xl font-normal text-sm transition-all duration-200 outline-none shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed ${
             icon ? "pl-11" : "pl-4"
           } ${rightElement ? "pr-11" : "pr-4"} ${
             error

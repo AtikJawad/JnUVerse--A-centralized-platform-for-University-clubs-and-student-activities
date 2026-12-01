@@ -17,9 +17,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (!isAuthenticated || !user) {
-    // Operator-only pages send people to the operator login (Week 9)
-    const operatorOnly = allowedRoles?.length === 1 && allowedRoles[0] === "club_operator";
-    return <Navigate to={operatorOnly ? "/operator/login" : "/login"} state={{ from: location }} replace />;
+    // One login page for everyone (showcase Phase 6); after signing in the user returns here
+    return <Navigate to="/login" state={{ from: location }} replace />;
   }
 
   if (allowedRoles && allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {

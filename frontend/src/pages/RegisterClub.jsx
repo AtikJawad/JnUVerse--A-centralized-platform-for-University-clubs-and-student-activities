@@ -167,7 +167,7 @@ export default function RegisterClub() {
           {/* LEFT SIDE (Desktop): JnUVerse Orbital Showcase Illustration   */}
           {/* On mobile: displayed below the form via order-2               */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-7 order-2 lg:order-1 w-full flex justify-center">
+          <div className="lg:col-span-6 order-2 lg:order-1 w-full flex justify-center">
             <div className="w-full max-w-[580px] lg:max-w-none rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-b from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 p-6 sm:p-8 xl:p-10 shadow-elevated flex flex-col justify-between items-center text-center relative overflow-hidden min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]">
               {/* Soft ambient inner glows */}
               <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
@@ -305,16 +305,27 @@ export default function RegisterClub() {
 
               {/* Bottom Showcase Highlight Carousel */}
               <div className="relative z-10 w-full text-center max-w-md pt-2 flex flex-col items-center space-y-3">
-                <p className="text-xs sm:text-sm font-medium text-text-muted leading-relaxed">
-                  {HIGHLIGHT_DESCRIPTIONS[activeSlide]}
-                </p>
+                {/* every message in the same spot: the height never changes (no page jump) */}
+                <div className="grid" aria-live="polite">
+                  {HIGHLIGHT_DESCRIPTIONS.map((item, i) => (
+                    <p
+                      key={i}
+                      aria-hidden={activeSlide !== i}
+                      className={`[grid-area:1/1] text-xs sm:text-sm font-medium text-text-muted leading-relaxed transition-opacity duration-500 ${
+                        activeSlide === i ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {item}
+                    </p>
+                  ))}
+                </div>
                 <div className="flex items-center justify-center gap-2 pt-1">
                   {HIGHLIGHT_DESCRIPTIONS.map((_, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setActiveSlide(i)}
-                      aria-label={`Show slide ${i + 1}`}
+                      aria-label={`Show message ${i + 1}`}
                       aria-current={activeSlide === i ? "true" : undefined}
                       className="h-6 min-w-6 px-1 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
@@ -335,7 +346,7 @@ export default function RegisterClub() {
           {/* RIGHT SIDE (Desktop): Club Operator Registration Form         */}
           {/* On mobile: displayed first via order-1                        */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-5 order-1 lg:order-2 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
+          <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
             {/* Registration Success State */}
             {registrationSuccess ? (
               <div className="bg-surface-white border border-border-subtle rounded-3xl p-8 text-center shadow-resting space-y-5">
@@ -393,7 +404,7 @@ export default function RegisterClub() {
                 {/* Registration Form */}
                 <form onSubmit={handleSubmit} className="space-y-4" noValidate>
                   {/* Row 1: Club Name & Operator Email (2-Column Grid on sm+) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
                     <Input
                       label="Club Name"
                       id="club_name"
@@ -453,8 +464,8 @@ export default function RegisterClub() {
                       value={formData.description}
                       onChange={handleChange}
                       disabled={isSubmitting}
-                      placeholder="Brief overview of your club’s mission, activities, and campus community..."
-                      className={`w-full p-3 bg-surface-white text-on-surface placeholder:text-text-muted/50 rounded-xl font-normal text-sm transition-all duration-200 outline-none shadow-xs resize-none leading-relaxed border ${
+                      placeholder="What your club does, its activities and who can join"
+                      className={`w-full p-3 bg-surface-white text-on-surface placeholder:text-text-muted rounded-xl font-normal text-sm transition-all duration-200 outline-none shadow-xs resize-none leading-relaxed border ${
                         fieldErrors.description
                           ? "border-error bg-error-container/10 focus:border-error focus:ring-2 focus:ring-error/20"
                           : "border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15"
@@ -477,7 +488,7 @@ export default function RegisterClub() {
                     disabled={isSubmitting}
                     value={formData.contact_email}
                     onChange={handleChange}
-                    placeholder="The email students can write to"
+                    placeholder="e.g. info.yourclub@gmail.com"
                     error={fieldErrors.contact_email}
                     helperText="Publicly displayed on club profile for prospective members"
                     icon={
@@ -488,7 +499,7 @@ export default function RegisterClub() {
                   />
 
                   {/* Row 4: Password & Confirm Password (2-Column Grid on sm+) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
                     <Input
                       label="Password"
                       id="password"
@@ -498,7 +509,7 @@ export default function RegisterClub() {
                       disabled={isSubmitting}
                       value={formData.password}
                       onChange={handleChange}
-                      placeholder="Min. 8 characters"
+                      placeholder="At least 8 characters"
                       required
                       error={fieldErrors.password}
                       helperText="At least 8 characters, not all numbers and not a common password"
@@ -532,7 +543,7 @@ export default function RegisterClub() {
                       disabled={isSubmitting}
                       value={formData.password_confirm}
                       onChange={handleChange}
-                      placeholder="Re-enter password"
+                      placeholder="Type the password again"
                       required
                       error={fieldErrors.password_confirm}
                       icon={
@@ -597,10 +608,10 @@ export default function RegisterClub() {
                   <p className="text-xs sm:text-sm text-text-muted">
                     Already registered?{" "}
                     <Link
-                      to="/operator/login"
+                      to="/login"
                       className="font-bold text-primary hover:underline ml-1"
                     >
-                      Operator Log in
+                      Sign in
                     </Link>
                   </p>
                   <p className="text-xs sm:text-sm text-text-muted">

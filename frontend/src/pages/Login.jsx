@@ -34,6 +34,7 @@ export default function Login() {
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [remember, setRemember] = useState(false); // "Remember me" (Stitch); off = signed out when the browser closes
   const [activeSlide, setActiveSlide] = useState(0);
 
   const { login } = useAuth();
@@ -64,7 +65,7 @@ export default function Login() {
     setErrorMessage("");
 
     if (!identifier.trim()) {
-      setErrorMessage("Please enter your Email or Student ID.");
+      setErrorMessage("Please enter your student ID or email.");
       return;
     }
     if (!password) {
@@ -75,14 +76,17 @@ export default function Login() {
     setIsSubmitting(true);
 
     try {
-      await login(identifier, password);
+      // One login for students and club operators: the dashboard at "/" follows the account's role
+      await login(identifier, password, remember);
       navigate(from, { replace: true });
     } catch (error) {
-      const msg = extractErrorMessage(
-        error,
-        "Login failed. Please verify your credentials."
+      const status = error?.response?.status;
+      // Wrong ID/email or password (the server says "Invalid credentials."): say it in plain words
+      setErrorMessage(
+        status === 400 || status === 401
+          ? "The student ID, email or password is not correct. Please check and try again."
+          : extractErrorMessage(error, "Sign-in failed. Please try again.")
       );
-      setErrorMessage(msg);
     } finally {
       setIsSubmitting(false);
     }
@@ -123,7 +127,7 @@ export default function Login() {
                 Login to your account!
               </h1>
               <p className="text-sm text-text-muted mt-1.5 leading-relaxed">
-                Enter your registered Student ID or email address and password to login.
+                For students and club operators. Use your student ID or email and your password.
               </p>
             </div>
 
@@ -137,6 +141,7 @@ export default function Login() {
 
             {/* Error Banner */}
             <ErrorAlert
+              title="Sign-in failed"
               message={errorMessage}
               onDismiss={() => setErrorMessage("")}
               className="mb-5"
@@ -153,10 +158,10 @@ export default function Login() {
                 disabled={isSubmitting}
                 value={identifier}
                 onChange={(e) => setIdentifier(e.target.value)}
-                placeholder="e.g. B220305043 or your email"
+                placeholder="e.g. B220305047 or your email"
                 required
                 icon={<span className="material-symbols-outlined text-[20px]">mail</span>}
-                helperText="Use your student ID or the email you registered with"
+                helperText="Students: student ID or email · Club operators: your club account email"
               />
 
               <Input
@@ -168,7 +173,7 @@ export default function Login() {
                 disabled={isSubmitting}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="••••••••••••"
+                placeholder="Enter your password"
                 required
                 icon={<span className="material-symbols-outlined text-[20px]">lock</span>}
                 rightElement={
@@ -184,6 +189,18 @@ export default function Login() {
                   </button>
                 }
               />
+
+              {/* Remember me (Stitch): ticked keeps you signed in after the browser closes */}
+              <label className="flex items-center gap-2.5 cursor-pointer select-none w-fit">
+                <input
+                  type="checkbox"
+                  checked={remember}
+                  onChange={(e) => setRemember(e.target.checked)}
+                  disabled={isSubmitting}
+                  className="w-4 h-4 rounded border-border-subtle text-primary focus:ring-primary/30 cursor-pointer"
+                />
+                <span className="text-xs text-on-surface-variant">Remember me on this device</span>
+              </label>
 
               <div className="pt-2">
                 <Button
@@ -201,7 +218,7 @@ export default function Login() {
 
             {/* Footer / Account Creation Navigation */}
             <div className="pt-6 mt-6 border-t border-border-subtle space-y-2 text-center lg:text-left">
-              <p className="text-sm text-text-muted">
+              <p className="text-xs sm:text-sm text-text-muted">
                 Don't have an account?{" "}
                 <Link
                   to="/register"
@@ -211,21 +228,12 @@ export default function Login() {
                 </Link>
               </p>
               <p className="text-xs sm:text-sm text-text-muted">
-                Are you a Club Operator?{" "}
-                <Link
-                  to="/operator/login"
-                  className="font-bold text-primary hover:underline underline-offset-4 ml-1"
-                >
-                  Sign in here
-                </Link>
-              </p>
-              <p className="text-xs sm:text-sm text-text-muted">
-                Want to manage your club?{" "}
+                Running a club?{" "}
                 <Link
                   to="/register/club"
                   className="font-bold text-primary hover:underline underline-offset-4 ml-1"
                 >
-                  Register as a Club Operator
+                  Register your club
                 </Link>
               </p>
               <p className="text-xs sm:text-sm text-text-muted">
@@ -247,7 +255,7 @@ export default function Login() {
               {/* Title Header */}
               <div className="relative z-10 space-y-2">
                 <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
-                  Write &amp; Connect <span className="text-primary">Everywhere</span>
+                  Welcome back to <span className="text-primary">campus</span>
                 </h2>
                 <div className="flex items-center justify-center gap-2 pt-1 flex-wrap">
                   <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-white/90 border border-primary/15 text-xs font-semibold text-primary shadow-xs">
@@ -383,16 +391,27 @@ export default function Login() {
 
               {/* Dynamic Highlight Caption & Dots */}
               <div className="relative z-10 w-full max-w-sm mx-auto space-y-3">
-                <p className="text-xs sm:text-sm font-medium text-text-muted leading-relaxed">
-                  {HIGHLIGHTS[activeSlide].description}
-                </p>
+                {/* every message in the same spot: the height never changes (no page jump) */}
+                <div className="grid" aria-live="polite">
+                  {HIGHLIGHTS.map((item, i) => (
+                    <p
+                      key={i}
+                      aria-hidden={activeSlide !== i}
+                      className={`[grid-area:1/1] text-xs sm:text-sm font-medium text-text-muted leading-relaxed transition-opacity duration-500 ${
+                        activeSlide === i ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {item.description}
+                    </p>
+                  ))}
+                </div>
                 <div className="flex items-center justify-center gap-2 pt-1">
                   {HIGHLIGHTS.map((_, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setActiveSlide(i)}
-                      aria-label={`Go to slide ${i + 1}`}
+                      aria-label={`Show message ${i + 1}`}
                       aria-current={activeSlide === i ? "true" : undefined}
                       className="h-6 min-w-6 px-1 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >

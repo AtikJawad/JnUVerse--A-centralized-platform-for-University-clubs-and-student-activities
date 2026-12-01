@@ -255,6 +255,12 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Form help:** batch example "e.g. 18"; password rules shown on both registration pages ("At least 8 characters, not all numbers and not a common password").
   - **Consistency:** link lines under the form are the same size on all 4 pages.
   - **Eye button:** it is now centred in every password field. On Register it sat 8 px low and had only 16 px of room for typed text; on all pages the icon font pushed the glyph about 4 px high. Fixed once in `components/Input.jsx`.
+- **Walkthrough screen 2: login.**
+  - **One login page for students and club operators:** the backend already had one login, and the dashboard follows the role. `/operator/login` forwards to `/login`, and `OperatorLogin.jsx` was removed.
+  - **Messages and options:** a friendlier wrong-password message; "Remember me on this device" (Stitch). Unticked keeps the session until the browser closes (sessionStorage), ticked stays signed in (localStorage), via `services/tokenStore.js`. The picture heading now reads "Welcome back to campus".
+  - **No page jump:** the rotating picture messages share one spot on login and both registration pages. The card height had changed by 20 px and moved the whole page.
+  - **Placeholders:** clearer examples, and all fit at 375–1440 px. The registration forms now get half the width, and the two-field rows stack at 1024 px. All placeholders in the app are readable: contrast 2.0:1 became 5.3:1. The department select is muted until chosen.
+  - **Tests:** journeys, resilience and the responsive audit are updated for the single login.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

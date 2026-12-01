@@ -613,7 +613,7 @@ export default function OperatorEventForm() {
                         placeholder="Provide details about the schedule, requirements, key speakers, or registration guidelines..."
                         rows={4}
                         disabled={submitting || isReadOnly}
-                        className="w-full p-4 rounded-xl bg-surface-white text-on-surface placeholder:text-text-muted/50 border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all outline-none text-xs sm:text-sm leading-relaxed resize-y min-h-[110px]"
+                        className="w-full p-4 rounded-xl bg-surface-white text-on-surface placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all outline-none text-xs sm:text-sm leading-relaxed resize-y min-h-[110px]"
                       />
                       <p className="text-[11px] text-text-muted">
                         Plain text describing the agenda and guidelines for students.

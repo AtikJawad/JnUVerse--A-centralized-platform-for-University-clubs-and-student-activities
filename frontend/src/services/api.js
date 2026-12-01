@@ -1,4 +1,5 @@
 import axios from "axios";
+import tokenStore from "./tokenStore";
 
 const API_BASE_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000"
@@ -64,7 +65,7 @@ const processQueue = (error, token = null) => {
 // Request interceptor: Attach access token if present
 api.interceptors.request.use(
   (config) => {
-    const token = localStorage.getItem("access_token");
+    const token = tokenStore.get("access_token");
     if (token) {
       config.headers.Authorization = `Bearer ${token}`;
     }
@@ -100,12 +101,10 @@ api.interceptors.response.use(
       return Promise.reject(error);
     }
 
-    const refreshToken = localStorage.getItem("refresh_token");
+    const refreshToken = tokenStore.get("refresh_token");
     if (!refreshToken) {
       // No refresh token available, clear any stale auth and reject
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("user");
+      tokenStore.clear();
       return Promise.reject(error);
     }
 
@@ -130,9 +129,9 @@ api.interceptors.response.use(
       });
 
       const { access, refresh: newRefresh } = response.data;
-      localStorage.setItem("access_token", access);
+      tokenStore.set("access_token", access);
       if (newRefresh) {
-        localStorage.setItem("refresh_token", newRefresh);
+        tokenStore.set("refresh_token", newRefresh);
       }
 
       api.defaults.headers.common.Authorization = `Bearer ${access}`;
@@ -142,9 +141,7 @@ api.interceptors.response.use(
       return api(originalRequest);
     } catch (refreshError) {
       processQueue(refreshError, null);
-      localStorage.removeItem("access_token");
-      localStorage.removeItem("refresh_token");
-      localStorage.removeItem("user");
+      tokenStore.clear();
       sessionStorage.setItem(SESSION_EXPIRED_KEY, "1");
       window.dispatchEvent(new Event("auth:logout"));
       return Promise.reject(refreshError);

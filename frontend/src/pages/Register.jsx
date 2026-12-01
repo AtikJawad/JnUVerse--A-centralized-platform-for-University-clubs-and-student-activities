@@ -246,7 +246,7 @@ export default function Register() {
           {/* RIGHT SIDE (Desktop): JnUVerse Orbital Showcase Illustration  */}
           {/* On mobile: displayed below the form via order-2               */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-7 order-2 lg:order-2 w-full flex justify-center">
+          <div className="lg:col-span-6 order-2 lg:order-2 w-full flex justify-center">
             <div className="w-full max-w-[580px] lg:max-w-none rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-b from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 p-6 sm:p-8 xl:p-10 shadow-elevated flex flex-col justify-between items-center text-center relative overflow-hidden min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]">
               {/* Soft ambient inner glows */}
               <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
@@ -384,16 +384,27 @@ export default function Register() {
 
               {/* Bottom Summary & Description (Consistent with Registration Stitch Reference) */}
               <div className="relative z-10 w-full text-center max-w-md pt-2 flex flex-col items-center space-y-3">
-                <p className="text-xs sm:text-sm font-medium text-text-muted leading-relaxed">
-                  {HIGHLIGHT_DESCRIPTIONS[activeSlide]}
-                </p>
+                {/* every message in the same spot: the height never changes (no page jump) */}
+                <div className="grid" aria-live="polite">
+                  {HIGHLIGHT_DESCRIPTIONS.map((item, i) => (
+                    <p
+                      key={i}
+                      aria-hidden={activeSlide !== i}
+                      className={`[grid-area:1/1] text-xs sm:text-sm font-medium text-text-muted leading-relaxed transition-opacity duration-500 ${
+                        activeSlide === i ? "opacity-100" : "opacity-0"
+                      }`}
+                    >
+                      {item}
+                    </p>
+                  ))}
+                </div>
                 <div className="flex items-center justify-center gap-2 pt-1">
                   {HIGHLIGHT_DESCRIPTIONS.map((_, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setActiveSlide(i)}
-                      aria-label={`Show slide ${i + 1}`}
+                      aria-label={`Show message ${i + 1}`}
                       aria-current={activeSlide === i ? "true" : undefined}
                       className="h-6 min-w-6 px-1 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
@@ -414,7 +425,7 @@ export default function Register() {
           {/* RIGHT SIDE (Desktop): Complete Student Registration Form      */}
           {/* On mobile: displayed first (order-1) for quick accessibility  */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-5 order-1 lg:order-1 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
+          <div className="lg:col-span-6 order-1 lg:order-1 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
             {/* Success State */}
             {registrationSuccess ? (
               <div className="bg-surface-white border border-border-subtle rounded-3xl p-8 text-center shadow-resting space-y-5">
@@ -486,7 +497,7 @@ export default function Register() {
                         placeholder="e.g. B220305047"
                         required
                         error={fieldErrors.student_id}
-                        helperText="Format: B220305047"
+                        helperText="The ID on your JnU student card (B followed by 9 digits)"
                         icon={
                           <span className="material-symbols-outlined text-[20px]">
                             badge
@@ -535,13 +546,13 @@ export default function Register() {
                         disabled={isSubmitting}
                         value={formData.department}
                         onChange={handleChange}
-                        className="w-full h-11 pl-11 pr-8 bg-surface-white text-on-surface border border-border-subtle rounded-xl font-normal text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed cursor-pointer"
+                        className={`w-full h-11 pl-11 pr-8 bg-surface-white ${formData.department ? "text-on-surface" : "text-text-muted"} border border-border-subtle rounded-xl font-normal text-sm outline-none focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed cursor-pointer`}
                       >
                         <option value="" disabled>
                           Select your department
                         </option>
                         {departments.map((dept) => (
-                          <option key={dept} value={dept}>
+                          <option key={dept} value={dept} className="text-on-surface">
                             {dept}
                           </option>
                         ))}
@@ -563,7 +574,7 @@ export default function Register() {
                     disabled={isSubmitting}
                     value={formData.email}
                     onChange={handleChange}
-                    placeholder="e.g. student@student.jnu.ac.bd"
+                    placeholder="e.g. name@student.jnu.ac.bd"
                     required
                     error={fieldErrors.email}
                     helperText="Must be the email listed with your student ID"
@@ -575,7 +586,7 @@ export default function Register() {
                   />
 
                   {/* Row 4: Password & Confirm Password (2-Column Grid) */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2 gap-4">
                     <div>
                       <Input
                         label="Password"
@@ -585,7 +596,7 @@ export default function Register() {
                         disabled={isSubmitting}
                         value={formData.password}
                         onChange={handleChange}
-                        placeholder="Min. 8 chars"
+                        placeholder="At least 8 characters"
                         required
                         error={fieldErrors.password}
                         helperText="At least 8 characters, not all numbers and not a common password"
@@ -618,7 +629,7 @@ export default function Register() {
                         disabled={isSubmitting}
                         value={formData.password_confirm}
                         onChange={handleChange}
-                        placeholder="Re-enter password"
+                        placeholder="Type the password again"
                         required
                         error={fieldErrors.password_confirm}
                         icon={

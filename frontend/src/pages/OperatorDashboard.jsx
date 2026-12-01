@@ -295,7 +295,7 @@ export default function OperatorDashboard() {
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search by name or department..."
                       aria-label="Search membership requests"
-                      className="w-56 text-[12px] bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-1 text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container transition-all"
+                      className="w-56 text-[12px] bg-slate-50 border border-slate-200/80 rounded-lg px-3 py-1 text-slate-700 placeholder:text-text-muted focus:outline-none focus:ring-1 focus:ring-primary-container focus:border-primary-container transition-all"
                     />
                     <Link to="/operator/members" className="inline-flex items-center min-h-6 py-1 text-[12px] font-medium text-slate-500 hover:text-primary-container transition-colors">
                       View all

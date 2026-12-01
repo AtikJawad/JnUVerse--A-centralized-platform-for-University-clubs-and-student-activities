@@ -152,8 +152,9 @@ try {
   // ================= Operator =================
   {
     const J = "operator";
-    const landed = await loginThroughForm("/operator/login", OPERATOR);
-    check(J, "Operator login form signs in to the operator area", landed.startsWith("/operator") || landed === "/", landed);
+    // One login page for students and operators (showcase Phase 6); the dashboard at "/" follows the role
+    const landed = await loginThroughForm("/login", OPERATOR);
+    check(J, "Operator signs in on the shared login page", landed.startsWith("/operator") || landed === "/", landed);
     const dash = await apiGet("/api/dashboard/club/", operator.access);
     await open("/", "Membership Requests");
     check(J, "Dashboard Approved Members matches counts.members", (await numberAfter("Approved Members")) === String(dash.counts.members), `${dash.counts.members}`);
