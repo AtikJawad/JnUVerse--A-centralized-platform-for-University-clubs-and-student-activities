@@ -175,3 +175,33 @@ def test_conflicting_student_record_stops_before_any_change():
         seed(password=PW)
     assert Club.objects.count() == 0 and User.objects.count() == 0
     assert ValidStudentRecord.objects.get().email == "someone.else@example.com"  # untouched
+
+
+@pytest.mark.django_db
+def test_remove_legacy_replaces_older_accounts_on_showcase_ids():
+    team = next(s for s in STUDENTS if s["registered"] == "yes")
+    unregistered = next(s for s in STUDENTS if s["registered"] != "yes")
+    ValidStudentRecord.objects.create(student_id=team["student_id"], full_name="x", email="old.team@gmail.com")
+    ValidStudentRecord.objects.create(student_id=unregistered["student_id"], full_name="y", email="old.other@gmail.com")
+    old = make_student(jnu_id=team["student_id"], email="old.team@gmail.com")
+    keep = make_student(jnu_id="B990000002", email="keep.me@gmail.com")
+    with pytest.raises(CommandError, match="Conflicts"):
+        seed(password=PW)  # without --remove-legacy the conflict stops the run
+
+    out = seed(password=PW, remove_legacy=True)
+    assert not User.objects.filter(pk=old.user_id).exists()
+    assert User.objects.filter(pk=keep.user_id).exists()  # other accounts stay
+    assert ValidStudentRecord.objects.get(student_id=team["student_id"]).email == team["email"]
+    assert ValidStudentRecord.objects.get(student_id=unregistered["student_id"]).email == unregistered["email"]
+    assert "old…@gmail.com" in out and "old.team@gmail.com" not in out  # emails are masked in the output
+
+
+@pytest.mark.django_db
+def test_remote_run_refuses_local_image_storage(monkeypatch):
+    monkeypatch.setitem(settings.DATABASES["default"], "HOST", "db.example.supabase.co")
+    with pytest.raises(CommandError, match="broken images"):
+        seed(password=PW, allow_remote=True)
+    monkeypatch.setitem(settings.DATABASES["default"], "HOST", "localhost")
+    seed(password=PW, skip_images=True)
+    assert Club.objects.count() == len(CLUBS) and not Club.objects.exclude(logo_image="").exists()
+    assert not Event.objects.exclude(banner="").exists()

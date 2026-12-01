@@ -6,7 +6,9 @@ students, clubs, events and every kind of activity, with dates relative to the m
     python manage.py seed_showcase --password ...            load (repeatable, no duplicates)
     python manage.py seed_showcase --fresh --password ...    remove the showcase data, then load it again
     python manage.py seed_showcase --reset                   remove the showcase data only
-    python manage.py seed_showcase --remove-legacy           also remove the old [DEMO] data and the two test clubs
+    python manage.py seed_showcase --remove-legacy           also remove the old [DEMO] data, the two test clubs and
+                                                             older test accounts/records that use a showcase student ID
+    python manage.py seed_showcase --skip-images ...         load without logos and banners
     python manage.py seed_showcase --dry-run ...             do everything, print the summary, then roll back
     python manage.py seed_showcase --allow-remote ...        required when the database is not on this machine
 
@@ -17,6 +19,7 @@ import csv
 import json
 import os
 from datetime import datetime, time, timedelta
+from time import monotonic
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -26,7 +29,7 @@ from django.core.exceptions import ValidationError
 from django.core.files import File
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.db import connection, transaction
 from django.db.models import F, Q
 from django.utils import timezone
 
@@ -62,7 +65,9 @@ class Command(BaseCommand):
         parser.add_argument("--reset", action="store_true", help="Remove the showcase data, then stop.")
         parser.add_argument("--fresh", action="store_true", help="Remove the showcase data, then load it again.")
         parser.add_argument("--remove-legacy", action="store_true",
-                            help="Also remove the old [DEMO] data and the clubs " + ", ".join(LEGACY_CLUB_NAMES) + ".")
+                            help="Also remove the old [DEMO] data, the clubs " + ", ".join(LEGACY_CLUB_NAMES)
+                            + ", and older test accounts and student records that use a showcase student ID.")
+        parser.add_argument("--skip-images", action="store_true", help="Load without saving logos and banners.")
         parser.add_argument("--dry-run", action="store_true", help="Run everything, print the summary, roll back.")
         parser.add_argument("--allow-remote", action="store_true", help="Required when the database is not local.")
 
@@ -82,8 +87,23 @@ class Command(BaseCommand):
             except ValidationError as e:
                 raise CommandError("Password rejected: " + " ".join(e.messages))
 
+        self.skip_images = o["skip_images"]
+        if loading and host not in LOCAL_HOSTS and not self.skip_images and not o["dry_run"]:
+            backend = settings.STORAGES["default"]["BACKEND"]
+            if backend.endswith("FileSystemStorage"):
+                raise CommandError(
+                    "The database is remote but images would be saved on this computer, so the live site would show "
+                    "broken images. Set USE_SUPABASE_STORAGE=True and the SUPABASE_* values, or pass --skip-images.")
+
+        if host not in LOCAL_HOSTS and not connection.in_atomic_block:
+            # A long run over a slow link: let a dropped connection fail within about a minute instead of hanging
+            connection.close()
+            connection.settings_dict.setdefault("OPTIONS", {}).update(
+                {"keepalives": 1, "keepalives_idle": 20, "keepalives_interval": 10, "keepalives_count": 3})
+
         self.students, self.clubs_data, self.activity = load_data()
         self.dry_run = o["dry_run"]
+        self.started = monotonic()
         with transaction.atomic():
             if o["remove_legacy"]:
                 self.remove_legacy(o["allow_remote"])
@@ -94,6 +114,14 @@ class Command(BaseCommand):
             if self.dry_run:
                 transaction.set_rollback(True)
                 self.stdout.write(self.style.WARNING("Dry run: nothing was saved."))
+            else:
+                self.step("saving (commit)")
+        self.step("done")
+
+    def step(self, text):
+        """Progress line with the time since the start, so a long remote run can be followed."""
+        self.stdout.write(f"[{monotonic() - self.started:6.1f}s] {text}")
+        self.stdout.flush()
 
     # ------------------------------------------------------------------ removing
 
@@ -112,6 +140,7 @@ class Command(BaseCommand):
             f"Removed showcase data: {counts['clubs']} clubs, {counts['events']} events, {counts['users']} accounts."))
 
     def remove_legacy(self, allow_remote):
+        self.step("removing the old [DEMO] data")
         call_command("seed_demo_events", reset=True, allow_remote=allow_remote, stdout=self.stdout)
         q = Q()
         for name in LEGACY_CLUB_NAMES:
@@ -122,6 +151,26 @@ class Command(BaseCommand):
         counts = self.purge(clubs, operators)
         self.stdout.write(self.style.SUCCESS(
             f"Removed legacy clubs {names or '(none found)'}: {counts['events']} events, {counts['users']} operator accounts."))
+
+        # older test accounts and valid-student records that use a showcase student ID with another email
+        def mask(email):
+            name, _, domain = email.partition("@")
+            return f"{name[:3]}…@{domain}"
+
+        wanted = {s["student_id"].strip().upper(): s["email"].lower() for s in self.students}
+        removed, old_users = [], []
+        for p in StudentProfile.objects.filter(jnu_student_id__in=wanted).select_related("user"):
+            if p.user.email != wanted[p.jnu_student_id]:
+                removed.append(f"account {mask(p.user.email)} ({p.jnu_student_id})")
+                old_users.append(p.user)
+        if old_users:
+            self.purge([], old_users)
+        old_records = [r for r in ValidStudentRecord.objects.filter(student_id__in=wanted)
+                       if r.email != wanted[r.student_id]]
+        removed += [f"record {mask(r.email)} ({r.student_id})" for r in old_records]
+        ValidStudentRecord.objects.filter(pk__in=[r.pk for r in old_records]).delete()
+        self.stdout.write(self.style.SUCCESS(
+            "Removed older entries using showcase student IDs: " + (", ".join(sorted(removed)) or "none")))
 
     def purge(self, clubs, users):
         """Delete the clubs and users and every row that points at them (most foreign keys are PROTECT)."""
@@ -161,9 +210,13 @@ class Command(BaseCommand):
                 raise CommandError(f"Unknown interests {missing}; the 13 interests come from the migrations.")
             return [interests[n] for n in names]
 
+        self.step("checking for conflicts")
         self.preflight()
+        self.step("students")
         self.profiles = self.load_students(password, pick_interests)
+        self.step("clubs, events and images")
         self.load_clubs_and_events(password, pick_interests)
+        self.step("activity and notifications")
         self.load_activity()
         self.mark_old_notifications_read()
         self.print_summary()
@@ -171,48 +224,95 @@ class Command(BaseCommand):
     def preflight(self):
         """Stop before writing anything if the data would clash with records that are not showcase data."""
         problems = []
-        for s in self.students:
-            sid, email = s["student_id"].strip().upper(), s["email"].lower()
-            record = ValidStudentRecord.objects.filter(student_id=sid).first()
-            if record and record.email != email:
-                problems.append(f"student ID {sid} is already on the valid-student list with another email")
-            if StudentProfile.objects.filter(jnu_student_id=sid).exclude(user__email=email).exists():
-                problems.append(f"student ID {sid} already belongs to another account")
-            if User.objects.filter(email=email).exclude(role=User.Role.STUDENT).exists():
-                problems.append(f"{email} exists but is not a student account")
-        for c in self.clubs_data:
-            email = c["operator_email"].lower()
-            if Club.objects.filter(name__iexact=c["name"]).exclude(operator__email=email).exists():
-                problems.append(f"a club named '{c['name']}' already exists with another operator")
-            if User.objects.filter(email=email).exclude(role=User.Role.CLUB_OPERATOR).exists():
-                problems.append(f"{email} exists but is not a club operator account")
-            if Club.objects.filter(operator__email=email).exclude(name=c["name"]).exists():
-                problems.append(f"{email} already runs a club with another name")
+        wanted = {s["student_id"].strip().upper(): s["email"].lower() for s in self.students}
+        for r in ValidStudentRecord.objects.filter(student_id__in=wanted):
+            if r.email != wanted[r.student_id]:
+                problems.append(f"student ID {r.student_id} is already on the valid-student list with another email")
+        for p in StudentProfile.objects.filter(jnu_student_id__in=wanted).select_related("user"):
+            if p.user.email != wanted[p.jnu_student_id]:
+                problems.append(f"student ID {p.jnu_student_id} already belongs to another account")
+        for email in User.objects.filter(email__in=wanted.values()).exclude(
+                role=User.Role.STUDENT).values_list("email", flat=True):
+            problems.append(f"{email} exists but is not a student account")
+        operators = {c["operator_email"].lower(): c["name"] for c in self.clubs_data}
+        for email in User.objects.filter(email__in=operators).exclude(
+                role=User.Role.CLUB_OPERATOR).values_list("email", flat=True):
+            problems.append(f"{email} exists but is not a club operator account")
+        names = {name.lower(): email for email, name in operators.items()}
+        for club in Club.objects.select_related("operator"):
+            op_email = club.operator.email.lower()
+            if club.name.lower() in names and names[club.name.lower()] != op_email:
+                problems.append(f"a club named '{club.name}' already exists with another operator")
+            if op_email in operators and club.name != operators[op_email]:
+                problems.append(f"{op_email} already runs a club with another name")
         if problems:
             raise CommandError("Nothing was changed. Conflicts with existing data:\n  - " + "\n  - ".join(problems))
 
     def ago(self, days=0, hours=0):
         return self.now - timedelta(days=days, hours=hours)
 
+    def ensure_users(self, specs, role, password):
+        """specs: [(email, created_at)]. Returns {email: user}; new users are created in one batch."""
+        when = dict(specs)
+        users = {u.email: u for u in User.objects.filter(email__in=list(when))}
+        new = []
+        for email in when:
+            if email not in users:
+                user = User(email=email, role=role)
+                user.set_password(password)  # hashing happens here, not in the database
+                users[email] = user
+                new.append(user)
+        User.objects.bulk_create(new)
+        for user in new:  # created_at is auto_now_add, so it is set after the insert
+            user.created_at = when[user.email]
+        if new:
+            User.objects.bulk_update(new, ["created_at"])
+        return users
+
+    def set_interests(self, m2m, owners, chosen):
+        """Replace the interests of many profiles or clubs with two queries. chosen: {owner_pk: [Interest]}."""
+        through = m2m.through
+        owner_field = next(f.name for f in through._meta.fields
+                           if f.is_relation and f.related_model is m2m.field.model)
+        through.objects.filter(**{f"{owner_field}__in": owners}).delete()
+        through.objects.bulk_create([through(**{f"{owner_field}_id": pk, "interest_id": i.pk})
+                                     for pk, items in chosen.items() for i in items])
+
     def load_students(self, password, pick_interests):
-        profiles = {}
-        for n, s in enumerate(self.students):
-            ValidStudentRecord.objects.update_or_create(
-                student_id=s["student_id"].strip().upper(),
-                defaults={"full_name": s["full_name"], "email": s["email"].lower(), "is_active": True})
-            if s["registered"].strip().lower() != "yes":
-                continue  # stays on the valid-student list only, so registration can be shown live
-            joined = self.ago(days=110 - 2 * n)
-            user, created = User.objects.get_or_create(email=s["email"].lower(), defaults={"role": User.Role.STUDENT})
-            if created:
-                user.set_password(password)
-                user.save()
-                User.objects.filter(pk=user.pk).update(created_at=joined)
-            profile, _ = StudentProfile.objects.get_or_create(user=user, defaults={
-                "jnu_student_id": s["student_id"].strip().upper(), "full_name": s["full_name"],
-                "department": s["department"], "batch": int(s["batch"]), "verified_at": joined})
-            profile.interests.set(pick_interests([i for i in s["interests"].split(";") if i.strip()]))
+        ids = {s["student_id"].strip().upper(): s for s in self.students}
+        records = {r.student_id: r for r in ValidStudentRecord.objects.filter(student_id__in=ids)}
+        new_records, changed = [], []
+        for sid, s in ids.items():
+            r = records.get(sid)
+            if r is None:
+                new_records.append(ValidStudentRecord(student_id=sid, full_name=s["full_name"],
+                                                      email=s["email"].lower(), is_active=True))
+            elif (r.full_name, r.is_active) != (s["full_name"], True):
+                r.full_name, r.is_active = s["full_name"], True
+                changed.append(r)
+        ValidStudentRecord.objects.bulk_create(new_records)
+        if changed:
+            ValidStudentRecord.objects.bulk_update(changed, ["full_name", "is_active"])
+
+        # only students marked registered get an account; the rest can be registered live
+        registered = [(n, s) for n, s in enumerate(self.students) if s["registered"].strip().lower() == "yes"]
+        joined = {s["email"].lower(): self.ago(days=110 - 2 * n) for n, s in registered}
+        users = self.ensure_users(list(joined.items()), User.Role.STUDENT, password)
+        existing = {p.user_id: p for p in StudentProfile.objects.filter(user__in=list(users.values()))}
+        new_profiles, profiles = [], {}
+        for _, s in registered:
+            user = users[s["email"].lower()]
+            profile = existing.get(user.pk)
+            if profile is None:
+                profile = StudentProfile(
+                    user=user, jnu_student_id=s["student_id"].strip().upper(), full_name=s["full_name"],
+                    department=s["department"], batch=int(s["batch"]), verified_at=joined[user.email])
+                new_profiles.append(profile)
             profiles[s["key"]] = profile
+        StudentProfile.objects.bulk_create(new_profiles)
+        self.set_interests(StudentProfile.interests, [p.pk for p in profiles.values()], {
+            profiles[s["key"]].pk: pick_interests([i for i in s["interests"].split(";") if i.strip()])
+            for _, s in registered})
         return profiles
 
     def event_times(self, spec):
@@ -226,46 +326,62 @@ class Command(BaseCommand):
 
     def load_clubs_and_events(self, password, pick_interests):
         self.club_objs, self.events = {}, {}
-        for n, c in enumerate(self.clubs_data):
-            created_at = self.ago(days=150 - 6 * n)
-            op, created = User.objects.get_or_create(
-                email=c["operator_email"].lower(), defaults={"role": User.Role.CLUB_OPERATOR})
-            if created:
-                op.set_password(password)
-                op.save()
-                User.objects.filter(pk=op.pk).update(created_at=created_at)
-            club, created = Club.objects.get_or_create(operator=op, defaults={
-                "name": c["name"], "description": c["description"], "contact_email": c["contact_email"]})
-            if created:
-                Club.objects.filter(pk=club.pk).update(created_at=created_at)
-            club.interests.set(pick_interests(c["interests"]))
-            if c.get("logo") and not club.logo_image and not self.dry_run:
-                self.save_image(club.logo_image, c["logo"])
+        created_at = {c["operator_email"].lower(): self.ago(days=150 - 6 * n) for n, c in enumerate(self.clubs_data)}
+        operators = self.ensure_users(list(created_at.items()), User.Role.CLUB_OPERATOR, password)
+        clubs = {c.operator_id: c for c in Club.objects.filter(operator__in=list(operators.values()))}
+        for c in self.clubs_data:
+            op = operators[c["operator_email"].lower()]
+            club = clubs.get(op.pk)
+            if club is None:  # one by one: Club.save() builds the slug
+                club = Club.objects.create(operator=op, name=c["name"], description=c["description"],
+                                           contact_email=c["contact_email"])
+                Club.objects.filter(pk=club.pk).update(created_at=created_at[op.email])
             self.club_objs[c["key"]] = club
+        self.set_interests(Club.interests, [c.pk for c in self.club_objs.values()],
+                           {self.club_objs[c["key"]].pk: pick_interests(c["interests"]) for c in self.clubs_data})
 
+        existing = {(e.club_id, e.title): e for e in Event.objects.filter(club__in=list(self.club_objs.values()))}
+        new_events = []
+        for c in self.clubs_data:
+            club = self.club_objs[c["key"]]
             for e in c["events"]:
-                starts, ends = self.event_times(e)
-                event, created = Event.objects.get_or_create(club=club, title=e["title"], defaults={
-                    "created_by": op, "description": e["description"], "venue": e["venue"],
-                    "starts_at": starts, "ends_at": ends, "capacity": e["capacity"], "status": e["status"]})
-                if created:  # announced about two weeks before, and never "in the future"
-                    Event.objects.filter(pk=event.pk).update(
-                        created_at=min(starts - timedelta(days=14), self.ago(days=6)))
-                    event.refresh_from_db()
-                if e.get("banner") and not event.banner and not self.dry_run:
-                    self.save_image(event.banner, e["banner"])
+                event = existing.get((club.pk, e["title"]))
+                if event is None:
+                    starts, ends = self.event_times(e)
+                    event = Event(club=club, created_by=club.operator, title=e["title"], description=e["description"],
+                                  venue=e["venue"], starts_at=starts, ends_at=ends, capacity=e["capacity"],
+                                  status=e["status"])
+                    new_events.append(event)
                 self.events[e["key"]] = event
+        Event.objects.bulk_create(new_events)
+        for event in new_events:  # announced about two weeks before, and never "in the future"
+            event.created_at = min(event.starts_at - timedelta(days=14), self.ago(days=6))
+        if new_events:
+            Event.objects.bulk_update(new_events, ["created_at"])
+
+        if self.dry_run or self.skip_images:
+            return
+        for c in self.clubs_data:
+            club = self.club_objs[c["key"]]
+            if c.get("logo") and not club.logo_image:
+                self.save_image(club.logo_image, c["logo"])
+            for e in c["events"]:
+                event = self.events[e["key"]]
+                if e.get("banner") and not event.banner:
+                    self.save_image(event.banner, e["banner"])
 
     def save_image(self, field, relative_path):
         path = DATA_DIR / "images" / relative_path
         with open(path, "rb") as f:
-            field.save(path.name, File(f), save=True)  # through Django storage: local media or Supabase
+            field.save(path.name, File(f), save=False)  # through Django storage: local media or Supabase
+        type(field.instance).objects.filter(pk=field.instance.pk).update(**{field.field.name: field.name})
 
-    def backdated(self, when, send):
-        """Run a notification service and give the notifications it creates the time the action happened."""
+    def backdated(self, when, send, **only):
+        """Run a notification service and give the notifications it creates the time the action happened.
+        `only` narrows the update to this action's rows (e.g. notice=…), so no other notification is touched."""
         before = timezone.now()
         send()
-        Notification.objects.filter(created_at__gte=before).update(created_at=min(when, self.now))
+        Notification.objects.filter(created_at__gte=before, **only).update(created_at=min(when, self.now))
 
     def load_activity(self):
         a = self.activity
@@ -276,30 +392,59 @@ class Command(BaseCommand):
                 raise CommandError(f"activity.json refers to '{key}', who is not a registered student in students.csv")
             return P[key]
 
-        for club_key, keys in a["follows"].items():
-            for n, key in enumerate(keys):
-                follow, created = ClubFollow.objects.get_or_create(student=student(key), club=self.club_objs[club_key])
-                if created:
-                    ClubFollow.objects.filter(pk=follow.pk).update(created_at=self.ago(days=95 - (n * 9) % 60))
+        clubs = list(self.club_objs.values())
+        events = list(self.events.values())
 
-        decisions = {"approved": "approved", "rejected": "rejected", "removed": "removed"}
+        # follows
+        have = set(ClubFollow.objects.filter(club__in=clubs).values_list("student_id", "club_id"))
+        new = []
+        for club_key, keys in a["follows"].items():
+            club = self.club_objs[club_key]
+            for n, key in enumerate(keys):
+                if (student(key).pk, club.pk) not in have:
+                    follow = ClubFollow(student=student(key), club=club)
+                    follow.when = self.ago(days=95 - (n * 9) % 60)
+                    new.append(follow)
+        ClubFollow.objects.bulk_create(new)
+        for follow in new:
+            follow.created_at = follow.when
+        if new:
+            ClubFollow.objects.bulk_update(new, ["created_at"])
+
+        # memberships, and the notifications the API would have sent for them (same texts as the services)
+        have = set(ClubMembership.objects.filter(club__in=clubs).values_list("student_id", "club_id"))
+        new, notes = [], []
+        T = Notification.Type.MEMBERSHIP_UPDATE
         for club_key, by_status in a["memberships"].items():
             club = self.club_objs[club_key]
             for status, keys in by_status.items():
                 for n, key in enumerate(keys):
+                    s = student(key)
+                    if (s.pk, club.pk) in have:
+                        continue
                     pending = status == ClubMembership.Status.PENDING
                     requested = self.ago(days=1 + n % 3) if pending else self.ago(days=90 - (n * 7) % 50)
                     reviewed = None if pending else requested + timedelta(days=1)
-                    m, created = ClubMembership.objects.get_or_create(student=student(key), club=club, defaults={
-                        "status": status, "requested_at": requested,
-                        "reviewed_at": reviewed, "reviewed_by": None if pending else club.operator})
-                    if not created:
-                        continue  # notifications only the first time, so a re-run adds nothing
+                    new.append(ClubMembership(student=s, club=club, status=status, requested_at=requested,
+                                              reviewed_at=reviewed, reviewed_by=None if pending else club.operator))
                     if pending:
-                        self.backdated(requested, lambda m=m: notify.notify_membership_request(m))
-                    elif status in decisions:
-                        self.backdated(reviewed, lambda m=m, s=status: notify.notify_membership_decision(m, decisions[s]))
+                        notes.append((Notification(
+                            recipient_id=club.operator_id, type=T, title="New membership request",
+                            message=f"{s.full_name} ({s.jnu_student_id}) requested to join {club.name}."), requested))
+                    elif status in notify.MEMBERSHIP_TEXT:
+                        title, text = notify.MEMBERSHIP_TEXT[status]
+                        notes.append((Notification(recipient_id=s.user_id, type=T, title=title,
+                                                   message=text.format(club=club.name)), reviewed))
+        ClubMembership.objects.bulk_create(new)
+        Notification.objects.bulk_create([n for n, _ in notes])
+        for note, when in notes:
+            note.created_at = when
+        if notes:
+            Notification.objects.bulk_update([n for n, _ in notes], ["created_at"])
 
+        # registrations and attendance
+        have = set(EventRegistration.objects.filter(event__in=events).values_list("event_id", "student_id"))
+        new = []
         for event_key, regs in a["registrations"].items():
             event = self.events[event_key]
             registered = regs.get("registered", [])
@@ -309,20 +454,31 @@ class Command(BaseCommand):
             rows = [(k, EventRegistration.Status.REGISTERED) for k in registered] + \
                    [(k, EventRegistration.Status.CANCELLED) for k in regs.get("cancelled", [])]
             for n, (key, status) in enumerate(rows):
+                if (event.pk, student(key).pk) in have:
+                    continue
                 when = event.starts_at - timedelta(days=2 + n % 5) if event.starts_at < self.now \
                     else self.ago(days=n % 5, hours=2)
-                EventRegistration.objects.get_or_create(event=event, student=student(key), defaults={
-                    "status": status, "attended": key in attended, "registered_at": max(when, event.created_at)})
+                new.append(EventRegistration(event=event, student=student(key), status=status,
+                                             attended=key in attended, registered_at=max(when, event.created_at)))
+        EventRegistration.objects.bulk_create(new)
 
+        # ratings
+        have = set(EventRating.objects.filter(event__in=events).values_list("event_id", "student_id"))
+        new = []
         for event_key, ratings in a["ratings"].items():
             event = self.events[event_key]
             for n, (key, value) in enumerate(ratings.items()):
-                rating, created = EventRating.objects.get_or_create(
-                    event=event, student=student(key), defaults={"rating": value})
-                if created:
-                    EventRating.objects.filter(pk=rating.pk).update(
-                        created_at=min(event.ends_at + timedelta(hours=12 + n * 3), self.ago(hours=1)))
+                if (event.pk, student(key).pk) not in have:
+                    rating = EventRating(event=event, student=student(key), rating=value)
+                    rating.when = min(event.ends_at + timedelta(hours=12 + n * 3), self.ago(hours=1))
+                    new.append(rating)
+        EventRating.objects.bulk_create(new)
+        for rating in new:
+            rating.created_at = rating.when
+        if new:
+            EventRating.objects.bulk_update(new, ["created_at"])
 
+        # notices, sent through the real notification service
         for spec in a["notices"]:
             club = self.club_objs[spec["club"]]
             notice, created = Notice.objects.get_or_create(club=club, title=spec["title"], defaults={
@@ -331,15 +487,18 @@ class Command(BaseCommand):
             when = self.ago(days=spec["days_ago"])
             if created:
                 Notice.objects.filter(pk=notice.pk).update(created_at=when)
-            self.backdated(when, lambda n=notice: notify.notify_notice(n))  # duplicates are ignored
+            self.backdated(when, lambda n=notice: notify.notify_notice(n), notice=notice)  # duplicates are ignored
 
-        for event in self.events.values():
+        for event in events:
             if event.status == Event.Status.PUBLISHED and event.ends_at > self.now:
-                self.backdated(event.created_at, lambda e=event: notify.notify_event_published(e))
+                self.backdated(event.created_at, lambda e=event: notify.notify_event_published(e),
+                               event=event, type=Notification.Type.EVENT_PUBLISHED)
             elif event.status == Event.Status.CANCELLED:
-                self.backdated(self.ago(days=1), lambda e=event: notify.notify_event_cancelled(e))
+                self.backdated(self.ago(days=1), lambda e=event: notify.notify_event_cancelled(e),
+                               event=event, type=Notification.Type.EVENT_CANCELLED)
 
         S = CollaborationRequest.Status
+        C = Notification.Type.COLLABORATION_UPDATE
         for spec in a["collaborations"]:
             when = self.ago(days=spec["days_ago"])
             req, created = CollaborationRequest.objects.get_or_create(
@@ -350,11 +509,14 @@ class Command(BaseCommand):
             if not created:
                 continue
             CollaborationRequest.objects.filter(pk=req.pk).update(created_at=when)
-            self.backdated(when, lambda r=req: notify.notify_collaboration_request(r))
+            target, sender = req.target_club.operator_id, req.requesting_club.operator_id
+            self.backdated(when, lambda r=req: notify.notify_collaboration_request(r), type=C, recipient_id=target)
             if req.status in (S.ACCEPTED, S.REJECTED):
-                self.backdated(req.responded_at, lambda r=req: notify.notify_collaboration_response(r, r.status))
+                self.backdated(req.responded_at, lambda r=req: notify.notify_collaboration_response(r, r.status),
+                               type=C, recipient_id=sender)
             elif req.status == S.CANCELLED:
-                self.backdated(req.responded_at, lambda r=req: notify.notify_collaboration_cancelled(r))
+                self.backdated(req.responded_at, lambda r=req: notify.notify_collaboration_cancelled(r),
+                               type=C, recipient_id=target)
 
         for spec in a["reports"]:
             target = {"club": self.club_objs[spec["club"]]} if spec.get("club") else {"event": self.events[spec["event"]]}

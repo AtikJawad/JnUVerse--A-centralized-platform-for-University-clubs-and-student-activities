@@ -192,5 +192,22 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
 - **Found:**
   - A backend left running on port 8000 used the **shared** database (plain `runserver`); it was not touched, and the trial used ports 8001/5174. When the backend runs on another port, `PUBLIC_BASE_URL` must match, or images do not load.
   - Atik's `student_records_sample.csv` holds three team members' real student IDs with other emails, which may clash on the shared database. This is checked read-only at the start of Phase 5.
-- **Waiting for:** Anik's check of the local site. Handoff: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`.
+- **Approved** and committed (`1afeac7`). Handoff: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`.
+
+### 8.5 Phase 5: Showcase Loaded onto the Live Site (2026-12-01)
+
+- **Before writing:**
+  - Read-only API snapshot, and a read-only database check (session forced read-only).
+  - It found Gmail test accounts of three team members on their real student IDs, and that JnU IT Club belonged to a Gmail account.
+  - Anik's decisions D13–D16: delete those accounts and their sample records; delete the test club and its operator; upload images through the Supabase keys added to his local `.env`; keep the other test accounts.
+- **Command extended** (8 tests, backend 420 passed): older-account clean-up in `--remove-legacy`, `--skip-images`, a guard against saving images locally on a remote run. Rehearsed on a local copy shaped like the live site.
+- **First live attempt stalled** when the database connection dropped during the run (the Mac probably slept). The transaction rolled back, so nothing changed.
+- **The fix:** batched writes (376 database calls instead of about 2,400 at about 320 ms each), connection keep-alives, progress lines, and `caffeinate` to keep the Mac awake.
+- **Live load:** dry run 2.5 min, then the real run in 3 min (committed 16:40 Dhaka). The 26 unused uploads from the stalled attempt were deleted.
+- **Live checks:**
+  - 6 clubs, 6/6 logos; 19 public events, 19/19 banners;
+  - logins and all five reports work;
+  - `audit:api` 64/64, `test:resilience` 9/9, `test:journeys` 26/26, `audit:roles` 120/120.
+- **Frontend:** the test scripts default to the showcase accounts (password only through `DEMO_PASSWORD`); the `[DEMO]` prefix code was removed (P12) and the "R&" monogram fixed.
+- **Still to update:** Nabil's `MANUAL_TEST_SCRIPT.md` (Phase 6), and Atik's `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md`, which still name the old live accounts.
 

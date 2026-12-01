@@ -10,11 +10,16 @@
  * Environment: API_URL, STUDENT_LOGIN, OPERATOR_LOGIN, OTHER_OPERATOR_LOGIN, DEMO_PASSWORD.
  */
 const API = (process.env.API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const PASSWORD = process.env.DEMO_PASSWORD || "Demo-Pass-12345";
+// Showcase accounts (Week 10). The shared password is not in the repository: set DEMO_PASSWORD.
+const PASSWORD = process.env.DEMO_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set DEMO_PASSWORD to the showcase password (ask Anik).");
+  process.exit(1);
+}
 const LOGINS = {
-  student: process.env.STUDENT_LOGIN || "demo1@demo.jnuverse.test",
-  operator: process.env.OPERATOR_LOGIN || "democlub1@demo.jnuverse.test",
-  other: process.env.OTHER_OPERATOR_LOGIN || "democlub2@demo.jnuverse.test",
+  student: process.env.STUDENT_LOGIN || "anik.khondokar.b18@student.jnu.ac.bd",
+  operator: process.env.OPERATOR_LOGIN || "robotics.club@student.jnu.ac.bd",
+  other: process.env.OTHER_OPERATOR_LOGIN || "debate.club@student.jnu.ac.bd",
 };
 
 async function login(identifier) {

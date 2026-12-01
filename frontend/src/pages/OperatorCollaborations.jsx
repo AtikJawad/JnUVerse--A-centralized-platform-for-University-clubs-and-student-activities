@@ -54,11 +54,11 @@ function formatDhakaDate(isoString) {
 function getClubMonogram(name) {
   if (!name) return "CB";
   const cleaned = name
-    .replace(/^\[.*?\]\s*/, "") // remove [DEMO] prefix
     .replace(/^JnU\s+/i, "")   // remove JnU prefix
     .trim();
 
-  const words = cleaned.split(/\s+/).filter(Boolean);
+  // letters only, so "Robotics & Automation Club" gives "RA", not "R&"
+  const words = cleaned.split(/\s+/).filter((w) => /^[a-z0-9]/i.test(w));
   if (words.length >= 2) {
     return (words[0][0] + words[1][0]).toUpperCase();
   }

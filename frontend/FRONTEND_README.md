@@ -570,6 +570,7 @@ Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). De
 - **Showcase Phase 2, demo dataset (2026-11-29):** realistic data files in `backend/data/showcase/` (6 clubs, 21 students, 20 events and every kind of activity) for the `seed_showcase` command; registration page now suggests batch = ID year − 4 (`B22…` → 18).
 - **Showcase Phase 3, logos and banners (2026-12-01):** 20 event banners are free Unsplash photos (Unsplash License; photographers credited in `backend/data/showcase/images/CREDITS.md`), 1600×900 JPEG; 6 clean flat club logos (icon and short name on the club colour). Both made by `scripts/showcase-images.mjs`.
 - **Showcase Phase 4, `seed_showcase` (2026-12-01):** backend command that loads, reloads (`--fresh`) or removes (`--reset`) the whole showcase dataset; tested on a local database only (backend 418 passed, `test:journeys` 26/26 and `audit:roles` 120/120 with showcase accounts). Nothing written to the shared database yet.
+- **Showcase Phase 5, live load (2026-12-01):** the live site now shows only the showcase data (6 clubs, 20 events, logos and banners in Supabase). Test scripts default to the showcase accounts (`DEMO_PASSWORD` required); `[DEMO]` prefix code removed. Live checks: `audit:api` 64/64, `test:resilience` 9/9, `test:journeys` 26/26, `audit:roles` 120/120.
 
 ---
 

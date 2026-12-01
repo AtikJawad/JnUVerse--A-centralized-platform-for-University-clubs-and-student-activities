@@ -3,7 +3,7 @@
 **To:** Atik Jawad (backend)  
 **From:** Anik Khondokar  
 **Started:** 2026-11-29  
-**Status:** Phase 4 done (2026-12-01): new command `seed_showcase` and one new test file. None of your files changed; nothing written to the shared database or uploaded to storage.
+**Status:** Phase 5 done (2026-12-01): **the live site now shows only the showcase data.** The old demo accounts, both test clubs and the team's Gmail test accounts are gone. None of your files changed.
 
 ---
 
@@ -19,6 +19,8 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 |---|---|---|
 | New command `seed_showcase` (`apps/accounts/management/commands/seed_showcase.py`), data in `backend/data/showcase/`, new test file `tests/test_seed_showcase.py` (6 tests) | Phase 4, **done** | None of your files edited. Your suite now has 418 tests, all passing |
 | Old demo data removed from the shared database: every "[DEMO]" club, event and notice, the `demo…@demo.jnuverse.test` accounts, `DEMO0001–0005` student records, **"JnU IT Club" and "JnU Research Society"** (`club1@example.com`) | Phase 5, only with Anik's go-ahead | `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md` refer to these accounts; they will be updated together with you. `seed_demo_events` and `bootstrap_local_demo` keep working on local databases |
+| **Your Gmail test account on student ID B220305043**, plus Tahmida's and Anik's Gmail test accounts and the 3 matching sample student records (from `student_records_sample.csv`) are deleted (decision D13, 2026-12-01). The showcase academic-email accounts replace them | Phase 5 | Log in with the showcase accounts instead (password: ask Anik). Your other Gmail test account and `tes…@student.jnu.ac.bd` stay (D16) |
+| "JnU IT Club" and its operator account (a Gmail account starting `she…`, probably Nabil's) are deleted (D14) | Phase 5 | Nabil tests with the showcase operator logins |
 | New showcase accounts on the shared database (students with `@student.jnu.ac.bd` emails, one operator per club, one shared password) | Phase 5 | Use them for any manual check after the switch; the password is in the private accounts sheet (ask Anik) |
 | Club logos and event banners uploaded through Django storage | Phase 5 | Lands in the Supabase bucket like normal uploads |
 
@@ -41,3 +43,5 @@ Details of each backend change Anik makes are in `frontend/docs/backend-handoff/
 - **2026-11-29 (Phase 3):** Club logos (512×512 PNG) and event banners (1600×900 JPEG) in `backend/data/showcase/images/` (credits in `CREDITS.md`). They are uploaded through Django storage only when the seed runs (Phase 4 locally, Phase 5 on the shared database).
 - **2026-12-01 (Phase 3, final version):** Banners are now free Unsplash photos (Unsplash License, photographers credited in `backend/data/showcase/images/CREDITS.md`) and the logos are clean flat designs. Folder is 4.5 MB. Still nothing uploaded.
 - **2026-12-01 (Phase 4):** `seed_showcase` added with 6 tests (suite 418 passed). Usage and behaviour: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`. Tested on a local PostgreSQL only. New open question in §4 about `student_records_sample.csv`.
+- **2026-12-01 (Phase 5 prepared):** Read-only check of the shared database (session forced read-only). Decisions D13–D16 (see the table in §2). `seed_showcase` gained `--skip-images`, a guard against saving images locally on a remote run, and `--remove-legacy` now also removes older accounts and records on showcase student IDs (suite 420 passed). To upload images, the run needs the Render storage settings (`USE_SUPABASE_STORAGE`, `SUPABASE_S3_*`, `SUPABASE_PUBLIC_MEDIA_DOMAIN`) in Anik's local `.env`; can you share them with him?
+- **2026-12-01 (Phase 5 done):** Live load committed 16:40 (Dhaka). Removed and added: see `backend/FRONTEND_REQUIREMENTS.md` "Changes Made on the Shared Database" and `frontend/docs/backend-handoff/showcase/PHASE_5_LIVE_LOAD.md`. **Your `DEMO_RUNBOOK.md` and `LOCAL_TEST_STACK.md` still name the old `demo…@demo.jnuverse.test` / `club1@example.com` accounts for the live site;** those no longer exist there. Can we update them together (showcase accounts, password from Anik)? `seed_showcase.py` was made faster for remote runs (batched writes, keep-alives); 8 tests, suite 420 passed.

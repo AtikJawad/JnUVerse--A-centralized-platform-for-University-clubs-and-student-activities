@@ -3,7 +3,7 @@
 **For:** the frontend side and the team, written like a backend handoff  
 **Author:** Anik Khondokar, who does both the frontend and the backend parts of the showcase work  
 **Started:** 2026-11-29  
-**Status:** Phase 4 done (2026-12-01): `seed_showcase` command and tests added, tested on a local database only. Nothing written to the shared database. Phase 5 (live load) next, with Anik's go-ahead.
+**Status:** Phase 5 done (2026-12-01): the live site now shows only the showcase data. Phase 6 (screen walkthrough) next.
 
 ---
 
@@ -41,7 +41,7 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 | 2 | Data files `backend/data/showcase/` | [PHASE_2_DATASET.md](PHASE_2_DATASET.md) | Done |
 | 3 | Images `backend/data/showcase/images/` | [PHASE_3_IMAGES.md](PHASE_3_IMAGES.md) | Done |
 | 4 | `seed_showcase` command and test | [PHASE_4_SEED_COMMAND.md](PHASE_4_SEED_COMMAND.md) | Done |
-| 5 | Load onto the shared database | `PHASE_5_LIVE_LOAD.md` | Next |
+| 5 | Load onto the shared database | [PHASE_5_LIVE_LOAD.md](PHASE_5_LIVE_LOAD.md) | Done |
 | 6 | Fixes found in the walkthrough (if any backend) | `PHASE_6_FIXES.md` | Planned |
 | 7 | Reset before the demo; runbook update | `PHASE_7_RESET.md` | Planned |
 
@@ -53,3 +53,5 @@ What Atik needs to know is in `backend/docs/frontend-handoff/showcase/`. The ful
 - **2026-11-30 (Phase 3, version 2):** Logos and banners redrawn in a cartoon style at Anik's request (still images; sizes 50–115 KB). Same file names and paths.
 - **2026-12-01 (Phase 3, final version):** Banners replaced with free Unsplash photos (credits per photo in `CREDITS.md`); logos redrawn as clean flat designs. Same file names and paths; folder now 4.5 MB.
 - **2026-12-01 (Phase 4):** Added `seed_showcase` (`apps/accounts/management/commands/`) and `tests/test_seed_showcase.py`. Local test: backend 418 passed, counts match Phase 2, `test:journeys` 26/26, `audit:roles` 120/120. See `PHASE_4_SEED_COMMAND.md`.
+- **2026-12-01 (Phase 5 prepared):** `seed_showcase` gained `--skip-images`, a remote-run image storage guard, and older-account clean-up in `--remove-legacy` (2 new tests, suite 420). Read-only database check and local rehearsal; see `PHASE_4_SEED_COMMAND.md` §3 and the private Phase 5 plan.
+- **2026-12-01 (Phase 5 done):** Showcase loaded onto the shared database (one transaction; old `[DEMO]` data, the two test clubs and the team's Gmail test accounts removed). Command made faster for remote runs. Live checks all pass. See `PHASE_5_LIVE_LOAD.md`.

@@ -41,11 +41,12 @@ SHOWCASE_PASSWORD='…' python manage.py seed_showcase --dry-run      # print th
 - **Dates:** relative to the run, and back-dated so the platform looks used for about three months. Notifications older than 3 days are marked read.
 - **Preflight check:** before writing anything, it stops with a list of conflicts if a student ID, email or club name is already used by data that is not showcase data. Nothing is overwritten.
 - **`--reset`:** removes only the accounts listed in the data files (matched by exact email, never by domain), their clubs, and every row that points at them. Valid-student records go only when they carry the showcase email.
-- **`--remove-legacy`:** runs `seed_demo_events --reset`, then removes the clubs "JnU IT Club" and "JnU Research Society", their operators and everything attached to them (decision D7).
+- **`--remove-legacy`:** runs `seed_demo_events --reset`, then removes the clubs "JnU IT Club" and "JnU Research Society", their operators and everything attached to them (decision D7). Since 2026-12-01 it also removes older accounts and valid-student records that use a showcase student ID with another email (decision D13); their emails are masked in the output.
+- **`--skip-images`:** loads without logos and banners. A remote run (`--allow-remote`) refuses to start if images would be saved on the local disk instead of Supabase storage, unless `--skip-images` is given.
 
 ## 4. Verification (local PostgreSQL 16, 2026-12-01)
 
-- **Backend suite:** 412 passed before the change, **418 passed** after it (6 new tests).
+- **Backend suite:** 412 passed before the change, **418 passed** after it (6 new tests); **420** after the Phase 5 additions (2 more tests).
 - **Local database (`settings_local`):** the counts match the Phase 2 design. A re-run and `--fresh` add nothing, and no image files are left behind.
 - **Reports, all five return figures:**
   - club attendance 80–90 %, never above 100 %;

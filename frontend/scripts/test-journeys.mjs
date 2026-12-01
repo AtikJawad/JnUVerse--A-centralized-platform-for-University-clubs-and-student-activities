@@ -14,9 +14,14 @@ import { launchChrome } from "./lib/cdp.mjs";
 
 const APP = (process.env.APP_URL || "http://localhost:5173").replace(/\/$/, "");
 const API = (process.env.API_URL || "http://127.0.0.1:8000").replace(/\/$/, "");
-const PASSWORD = process.env.DEMO_PASSWORD || "Demo-Pass-12345";
-const STUDENT = process.env.STUDENT_LOGIN || "demo1@demo.jnuverse.test";
-const OPERATOR = process.env.OPERATOR_LOGIN || "democlub1@demo.jnuverse.test";
+// Showcase accounts (Week 10). The shared password is not in the repository: set DEMO_PASSWORD.
+const PASSWORD = process.env.DEMO_PASSWORD;
+if (!PASSWORD) {
+  console.error("Set DEMO_PASSWORD to the showcase password (ask Anik).");
+  process.exit(1);
+}
+const STUDENT = process.env.STUDENT_LOGIN || "anik.khondokar.b18@student.jnu.ac.bd";
+const OPERATOR = process.env.OPERATOR_LOGIN || "robotics.club@student.jnu.ac.bd";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ---- API side (expected values) ----
