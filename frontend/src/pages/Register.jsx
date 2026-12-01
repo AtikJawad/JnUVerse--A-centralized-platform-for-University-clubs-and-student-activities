@@ -222,12 +222,19 @@ export default function Register() {
     <div className="min-h-screen bg-canvas-base flex flex-col justify-between selection:bg-surface-variant selection:text-primary">
       {/* Top Header */}
       <header className="w-full bg-surface-white/80 backdrop-blur-xl border-b border-border-subtle sticky top-0 z-50">
-        <div className="max-w-[1360px] mx-auto px-6 lg:px-12 h-16 flex items-center">
+        <div className="max-w-[1360px] mx-auto px-6 lg:px-12 h-16 flex items-center justify-between">
           <Link to="/" className="flex items-center gap-2 group">
             <JnUHubMark variant="header" className="group-hover:scale-105" />
             <span className="text-xl font-bold tracking-tight text-on-surface">
               JnU<span className="text-primary">Verse</span>
             </span>
+          </Link>
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-lavender transition-colors whitespace-nowrap"
+          >
+            <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+            Back to home
           </Link>
         </div>
       </header>
@@ -236,10 +243,10 @@ export default function Register() {
       <main className="flex-1 flex items-center justify-center py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-8 xl:px-12">
         <div className="max-w-[1280px] w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           {/* ============================================================= */}
-          {/* LEFT SIDE (Desktop): JnUVerse Orbital Showcase Illustration   */}
+          {/* RIGHT SIDE (Desktop): JnUVerse Orbital Showcase Illustration  */}
           {/* On mobile: displayed below the form via order-2               */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-7 order-2 lg:order-1 w-full flex justify-center">
+          <div className="lg:col-span-6 xl:col-span-7 order-2 lg:order-2 w-full flex justify-center">
             <div className="w-full max-w-[580px] lg:max-w-none rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-b from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 p-6 sm:p-8 xl:p-10 shadow-elevated flex flex-col justify-between items-center text-center relative overflow-hidden min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]">
               {/* Soft ambient inner glows */}
               <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
@@ -407,7 +414,7 @@ export default function Register() {
           {/* RIGHT SIDE (Desktop): Complete Student Registration Form      */}
           {/* On mobile: displayed first (order-1) for quick accessibility  */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 xl:col-span-5 order-1 lg:order-2 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
+          <div className="lg:col-span-6 xl:col-span-5 order-1 lg:order-1 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
             {/* Success State */}
             {registrationSuccess ? (
               <div className="bg-surface-white border border-border-subtle rounded-3xl p-8 text-center shadow-resting space-y-5">
@@ -497,6 +504,7 @@ export default function Register() {
                         disabled={isSubmitting}
                         value={formData.batch}
                         onChange={handleChange}
+                        placeholder="e.g. 18"
                         required
                         error={fieldErrors.batch}
                         helperText="Filled from your student ID; change it if needed"
@@ -568,7 +576,7 @@ export default function Register() {
 
                   {/* Row 4: Password & Confirm Password (2-Column Grid) */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="relative">
+                    <div>
                       <Input
                         label="Password"
                         id="password"
@@ -580,25 +588,28 @@ export default function Register() {
                         placeholder="Min. 8 chars"
                         required
                         error={fieldErrors.password}
+                        helperText="At least 8 characters, not all numbers and not a common password"
                         icon={
                           <span className="material-symbols-outlined text-[19px]">
                             lock
                           </span>
                         }
+                        rightElement={
+                          <button
+                            type="button"
+                            onClick={() => setShowPassword((prev) => !prev)}
+                            className="p-1 rounded-lg text-text-muted hover:text-on-surface hover:bg-surface-lavender transition"
+                            aria-label={showPassword ? "Hide password" : "Show password"}
+                          >
+                            <span className="material-symbols-outlined text-[19px]">
+                              {showPassword ? "visibility_off" : "visibility"}
+                            </span>
+                          </button>
+                        }
                       />
-                      <button
-                        type="button"
-                        aria-label="Toggle password visibility"
-                        onClick={() => setShowPassword((prev) => !prev)}
-                        className="absolute right-3 top-9 text-text-muted/70 hover:text-on-surface p-1 transition-colors"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">
-                          {showPassword ? "visibility_off" : "visibility"}
-                        </span>
-                      </button>
                     </div>
 
-                    <div className="relative">
+                    <div>
                       <Input
                         label="Confirm Password"
                         id="password_confirm"
@@ -615,17 +626,19 @@ export default function Register() {
                             verified_user
                           </span>
                         }
+                        rightElement={
+                          <button
+                            type="button"
+                            onClick={() => setShowConfirmPassword((prev) => !prev)}
+                            className="p-1 rounded-lg text-text-muted hover:text-on-surface hover:bg-surface-lavender transition"
+                            aria-label={showConfirmPassword ? "Hide confirmed password" : "Show confirmed password"}
+                          >
+                            <span className="material-symbols-outlined text-[19px]">
+                              {showConfirmPassword ? "visibility_off" : "visibility"}
+                            </span>
+                          </button>
+                        }
                       />
-                      <button
-                        type="button"
-                        aria-label="Toggle confirm password visibility"
-                        onClick={() => setShowConfirmPassword((prev) => !prev)}
-                        className="absolute right-3 top-9 text-text-muted/70 hover:text-on-surface p-1 transition-colors"
-                      >
-                        <span className="material-symbols-outlined text-[18px]">
-                          {showConfirmPassword ? "visibility_off" : "visibility"}
-                        </span>
-                      </button>
                     </div>
                   </div>
 
@@ -666,7 +679,7 @@ export default function Register() {
 
                 {/* Footer Switcher */}
                 <div className="pt-6 mt-6 border-t border-border-subtle space-y-2 text-center">
-                  <p className="text-sm text-text-muted">
+                  <p className="text-xs sm:text-sm text-text-muted">
                     Already have an account?{" "}
                     <Link
                       to="/login"
@@ -675,7 +688,7 @@ export default function Register() {
                       Log in
                     </Link>
                   </p>
-                  <p className="text-xs text-text-muted">
+                  <p className="text-xs sm:text-sm text-text-muted">
                     Registering a club instead?{" "}
                     <Link
                       to="/register/club"
@@ -684,7 +697,7 @@ export default function Register() {
                       Register as a Club Operator
                     </Link>
                   </p>
-                  <p className="text-xs text-text-muted">
+                  <p className="text-xs sm:text-sm text-text-muted">
                     Just looking?{" "}
                     <Link to="/" className="font-bold text-primary hover:underline ml-1">
                       Browse clubs and events

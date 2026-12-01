@@ -249,6 +249,12 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Frontend:** the cover shows on the club card, the Explore Clubs featured panel and the home page cards; upload, replace and remove in Edit Profile ("3:1 recommended").
   - **Showcase:** 6 free Unsplash covers (credits in `CREDITS.md`).
   - **Checks:** `audit:api` 66/66 operations, journeys 26/26, roles 120/120, resilience 9/9, responsive 62 screens with 0 findings.
+- **Anik's screen-by-screen walkthrough, screen 1: student registration** (Stitch design compared side by side; font sizes measured on all 4 sign-in/registration pages and consistent):
+  - **Layout:** form on the left and picture on the right (as Stitch and Login).
+  - **Header:** "Back to home" on all 4 pages, and the same logo everywhere.
+  - **Form help:** batch example "e.g. 18"; password rules shown on both registration pages ("At least 8 characters, not all numbers and not a common password").
+  - **Consistency:** link lines under the form are the same size on all 4 pages.
+  - **Eye button:** it is now centred in every password field. On Register it sat 8 px low and had only 16 px of room for typed text; on all pages the icon font pushed the glyph about 4 px high. Fixed once in `components/Input.jsx`.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

@@ -35,7 +35,7 @@ export default function Input({
 
       <div className="relative flex items-center">
         {icon && (
-          <div className="absolute left-3.5 text-text-muted/70 flex items-center pointer-events-none">
+          <div className="absolute left-3.5 inset-y-0 text-text-muted/70 flex items-center pointer-events-none [&_.material-symbols-outlined]:leading-none">
             {icon}
           </div>
         )}
@@ -63,7 +63,11 @@ export default function Input({
         />
 
         {rightElement && (
-          <div className="absolute right-3 flex items-center">{rightElement}</div>
+          // inset-y-0 + flex centres the button on the box; leading-none stops the icon font's line height
+          // pushing the glyph up (the eye sat ~4 px high otherwise)
+          <div className="absolute right-3 inset-y-0 flex items-center [&_button]:flex [&_button]:items-center [&_.material-symbols-outlined]:leading-none">
+            {rightElement}
+          </div>
         )}
       </div>
 
