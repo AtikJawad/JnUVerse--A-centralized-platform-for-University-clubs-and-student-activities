@@ -5,6 +5,7 @@ import api, { extractErrorMessage } from "../services/api";
 import Navbar from "../components/Navbar";
 import ClubLogo from "../components/ClubLogo";
 import InterestTags from "../components/InterestTags";
+import { HERO_TILES_LEFT, HERO_TILES_RIGHT, HeroTile } from "../components/HeroTiles";
 import { getClubTheme, interestNames } from "../utils/clubCategory";
 
 // Stitch Explore Clubs Filter Categories (Exact order from Reference Image)
@@ -231,9 +232,9 @@ export default function ExploreClubs() {
 
           <div className="max-w-[1360px] 2xl:max-w-[1840px] mx-auto px-5 md:px-10 lg:px-16 2xl:px-[100px] pt-8 lg:pt-10 2xl:pt-[65px] flex flex-col gap-10 2xl:gap-14">
             {/* Two-Column Hero: Left Context (~60%) + Right Floating Community Icons (~40%) */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-8 2xl:gap-14 items-center w-full">
+            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 2xl:gap-14 items-center w-full">
               {/* Left Column (~60%: Col 1-7 on desktop) */}
-              <div className="lg:col-span-7 flex flex-col gap-3.5 2xl:gap-5 w-full">
+              <div className="xl:col-span-7 flex flex-col gap-3.5 2xl:gap-5 w-full">
                 <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-widest uppercase">
                   <span className="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full bg-primary animate-pulse" />
                   FIND YOUR COMMUNITY
@@ -254,129 +255,16 @@ export default function ExploreClubs() {
                 </p>
               </div>
 
-              {/* Right Column (~40%: Col 8-12 on desktop) — Floating Community Constellation matching Reference Photo */}
-              <div className="lg:col-span-5 flex items-center justify-center relative w-full pt-6 lg:pt-0">
-                <div
-                  className="relative w-full max-w-[440px] sm:max-w-[480px] lg:max-w-[500px] 2xl:max-w-[560px] h-[260px] sm:h-[280px] lg:h-[300px] 2xl:h-[320px] pointer-events-none select-none mx-auto"
-                  aria-hidden="true"
-                >
-                  {/* Darker Ambient Center Glow Aura behind the center tile */}
-                  <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 sm:w-80 2xl:w-96 h-44 sm:h-56 2xl:h-60 rounded-full bg-gradient-to-tr from-[#3B45D6]/30 via-[#5E67EE]/35 to-[#8A90F5]/25 blur-3xl -z-10 pointer-events-none" />
-
-                  {/* 1. Technology (Top Left) */}
-                  <div className="absolute top-[4%] left-[10%] sm:left-[12%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-1 z-20">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#EEF2FF] text-[#2529C8] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                        terminal
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Technology
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Programming & Robotics
-                      </span>
-                    </div>
+              {/* Right: the same 6 category tiles as the home page, in two columns (wide screens only; walkthrough screen 6) */}
+              <div className="hidden xl:grid xl:col-span-5 grid-cols-2 gap-4 relative" aria-hidden="true">
+                <div className="absolute inset-0 m-auto w-80 h-48 rounded-full bg-gradient-to-tr from-[#3B45D6]/20 via-[#5E67EE]/25 to-[#8A90F5]/15 blur-3xl -z-10 pointer-events-none" />
+                {[HERO_TILES_LEFT, HERO_TILES_RIGHT].map((column, i) => (
+                  <div key={i} className="flex flex-col gap-4">
+                    {column.map((tile) => (
+                      <HeroTile key={tile.title} tile={tile} className="w-full" />
+                    ))}
                   </div>
-
-                  {/* 2. Debate (Top Right) */}
-                  <div className="absolute top-[2%] right-[4%] sm:right-[6%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-2 z-20">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F3F0FF] text-[#6366F1] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                        chat
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Debate
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Debate & Literature
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 3. Sports Icon Badge (Far Left) */}
-                  <div className="absolute top-[38%] left-[1%] sm:left-[2%] w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#FFFBEB] text-[#D97706] shadow-[0_6px_18px_-2px_rgba(217,119,6,0.15)] border border-[#FEF3C7] flex items-center justify-center animate-orbit-float-5 z-20">
-                    <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                      sports_cricket
-                    </span>
-                  </div>
-
-                  {/* 4. Research (Center — Transparent / Translucent Surface revealing the darker glowing aura) */}
-                  <div className="absolute top-[28%] left-[34%] sm:left-[36%] bg-white/10 backdrop-blur-sm rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08)] border border-white/80 flex items-center gap-2.5 animate-orbit-float-3 z-20">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#F0F9FF]/80 text-[#0284C7] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                        biotech
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Research
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] font-semibold text-[#2529C8] leading-tight mt-0.5">
-                        Science & Research
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 5. Photography Icon Badge (Far Right) */}
-                  <div className="absolute top-[33%] right-[0%] sm:right-[1%] w-9 h-9 sm:w-10 sm:h-10 rounded-2xl bg-[#FFF7ED] text-[#EA580C] shadow-[0_6px_18px_-2px_rgba(234,88,12,0.15)] border border-[#FFEDD5] flex items-center justify-center animate-orbit-float-1 z-20">
-                    <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                      photo_camera
-                    </span>
-                  </div>
-
-                  {/* 6. Volunteering (Lower Left) */}
-                  <div className="absolute bottom-[23%] left-[10%] sm:left-[12%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-4 z-20">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                        volunteer_activism
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Volunteering
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Social Service
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 7. Culture (Lower Right) */}
-                  <div className="absolute bottom-[21%] right-[6%] sm:right-[8%] bg-white rounded-2xl px-3 py-2 sm:px-3.5 sm:py-2.5 shadow-[0_8px_24px_-4px_rgba(43,52,185,0.08),0_2px_6px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2.5 animate-orbit-float-2 z-20">
-                    <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[18px] sm:text-[20px]">
-                        theater_comedy
-                      </span>
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-xs sm:text-sm font-bold text-on-surface leading-tight">
-                        Culture
-                      </span>
-                      <span className="text-[10px] sm:text-[11px] text-text-muted leading-tight mt-0.5">
-                        Music & Drama
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* 8. Film & Media (Bottom Center Compact Pill — Clean without trailing dot) */}
-                  <div className="absolute bottom-[3%] left-[38%] sm:left-[40%] bg-white rounded-full px-3 py-1.5 shadow-[0_6px_20px_-2px_rgba(43,52,185,0.06),0_2px_4px_rgba(19,21,38,0.03)] border border-white/90 flex items-center gap-2 animate-orbit-float-3 z-20">
-                    <div className="w-6 h-6 rounded-lg bg-[#FFF1F2] text-[#E11D48] flex items-center justify-center shrink-0">
-                      <span className="material-symbols-outlined text-[14px]">
-                        movie
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-on-surface leading-none pr-0.5">
-                      Film & Media
-                    </span>
-                  </div>
-
-                  {/* 9. Ambient Accent Dot (Bottom Right) */}
-                  <div className="absolute bottom-[16%] right-[14%] w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-[#C7D2FE] pointer-events-none" />
-                </div>
+                ))}
               </div>
             </div>
 
@@ -411,7 +299,7 @@ export default function ExploreClubs() {
               </form>
 
               {/* Category Filter Chips Carousel (Approx 52px Tall on 2K Desktop) */}
-              <div className="flex items-center gap-1.5 2xl:gap-3 overflow-x-auto pb-1 lg:pb-0 px-1 scrollbar-none shrink-0" id="category-pills">
+              <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 2xl:gap-3 lg:overflow-x-auto pb-1 lg:pb-0 px-1 scrollbar-none shrink-0" id="category-pills">
                 {CATEGORIES.map((cat) => (
                   <button
                     key={cat.id}
@@ -422,7 +310,7 @@ export default function ExploreClubs() {
                     }}
                     className={`category-chip h-9 sm:h-10 2xl:h-[52px] px-4 sm:px-5 2xl:px-7 rounded-full text-xs 2xl:text-base whitespace-nowrap transition-all flex items-center justify-center shrink-0 ${
                       activeCategory === cat.id
-                        ? "bg-primary text-white font-bold shadow-sm"
+                        ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                         : "bg-surface-lavender text-on-surface-variant hover:text-primary font-medium"
                     }`}
                   >
@@ -439,7 +327,7 @@ export default function ExploreClubs() {
                 {featuredClub.cover && (
                   <>
                     <img src={featuredClub.cover} alt="" className="absolute inset-0 w-full h-full object-cover pointer-events-none select-none" aria-hidden="true" />
-                    <div className="absolute inset-0 bg-gradient-to-r from-[#FAFAFE] via-[#FAFAFE]/90 to-[#FAFAFE]/45 pointer-events-none" aria-hidden="true" />
+                    <div className="absolute inset-0 bg-[#FAFAFE]/90 lg:bg-transparent lg:bg-gradient-to-r lg:from-[#FAFAFE] lg:from-45% lg:via-[#FAFAFE]/90 lg:to-[#FAFAFE]/30 pointer-events-none" aria-hidden="true" />
                   </>
                 )}
 
@@ -451,23 +339,12 @@ export default function ExploreClubs() {
 
                 <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-8 2xl:gap-12 items-center">
                   {/* Left Spotlight Context (Col 1-8) */}
-                  <div className="lg:col-span-8 flex flex-col gap-4 2xl:gap-5">
+                  <div className="lg:col-span-12 flex flex-col gap-4 2xl:gap-5">
                     {/* Featured Labels */}
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className="px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-wider uppercase">
                         FEATURED COMMUNITY
                       </span>
-                      {featuredClub.is_verified && (
-                        <span className="inline-flex items-center gap-1.5 px-3 py-1 2xl:px-3.5 2xl:py-1.5 rounded-full bg-white text-on-surface text-xs 2xl:text-sm font-semibold shadow-xs border border-border-subtle/30">
-                          <span
-                            className="material-symbols-outlined text-primary text-[16px] 2xl:text-[18px]"
-                            style={{ fontVariationSettings: "'FILL' 1" }}
-                          >
-                            verified
-                          </span>
-                          Verified Club
-                        </span>
-                      )}
                     </div>
 
                     {/* Club Identity & Metadata Row */}
@@ -486,23 +363,15 @@ export default function ExploreClubs() {
                           <h2 className="text-2xl sm:text-[28px] 2xl:text-3xl font-extrabold text-on-surface tracking-tight">
                             {featuredClub.name}
                           </h2>
-                          <span className="text-xs sm:text-sm 2xl:text-base font-normal text-text-muted">
-                            @{featuredClub.slug}
-                          </span>
                         </div>
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs 2xl:text-sm text-text-muted">
                           <span className="flex items-center gap-1.5 font-semibold text-on-surface">
                             <span className="material-symbols-outlined text-[16px] 2xl:text-[18px] text-primary">groups</span>
                             {featuredClub.follower_count ? featuredClub.follower_count.toLocaleString() : 0} Followers
                           </span>
-                          <span className="text-text-muted/40">•</span>
-                          <span className="flex items-center gap-1.5 font-semibold text-on-surface">
-                            <span className="material-symbols-outlined text-[16px] 2xl:text-[18px] text-secondary">verified_user</span>
-                            {featuredClub.member_count || 0} Approved Members
-                          </span>
                           {clubTagLabel(featuredClub) && (
                             <>
-                              <span className="text-text-muted/40">•</span>
+                              <span className="hidden sm:inline text-text-muted/40">•</span>
                               <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs">
                                 {clubTagLabel(featuredClub)}
                               </span>
@@ -561,34 +430,6 @@ export default function ExploreClubs() {
                     </div>
                   </div>
 
-                  {/* Right Asymmetrical Stat & Community Visual (Col 9-12) */}
-                  <div className="lg:col-span-4 flex flex-col gap-3 w-full max-w-[520px] lg:max-w-none mx-auto">
-                    <div className="p-5 sm:p-6 2xl:p-7 rounded-2xl 2xl:rounded-[26px] bg-white shadow-[0_8px_30px_rgba(43,52,185,0.06)] border border-[#E8EAFF]/60 flex flex-col gap-3.5 2xl:gap-4 relative z-10">
-                      <div className="flex items-center justify-between">
-                        <span className="text-[11px] 2xl:text-xs font-bold text-text-muted uppercase tracking-wider">
-                          CLUB AT A GLANCE
-                        </span>
-                      </div>
-                      <div className="grid grid-cols-2 gap-3 2xl:gap-4">
-                        <div className="p-3.5 2xl:p-4 rounded-xl 2xl:rounded-2xl bg-canvas-base flex flex-col">
-                          <span className="text-2xl 2xl:text-3xl font-extrabold text-primary">
-                            {featuredClub.member_count ?? 0}
-                          </span>
-                          <span className="text-xs 2xl:text-sm text-text-muted mt-0.5">Approved Members</span>
-                        </div>
-                        <div className="p-3.5 2xl:p-4 rounded-xl 2xl:rounded-2xl bg-canvas-base flex flex-col">
-                          <span className="text-2xl 2xl:text-3xl font-extrabold text-secondary">
-                            {featuredClub.follower_count ? featuredClub.follower_count.toLocaleString() : "0"}
-                          </span>
-                          <span className="text-xs 2xl:text-sm text-text-muted mt-0.5">Club Followers</span>
-                        </div>
-                      </div>
-                      <div className="flex items-center gap-2 pt-1 text-[11px] 2xl:text-xs text-text-muted font-medium">
-                        <span className="material-symbols-outlined text-[16px] text-primary" aria-hidden="true">verified_user</span>
-                        Every member is a verified JnU student
-                      </div>
-                    </div>
-                  </div>
                 </div>
               </section>
             )}
@@ -600,11 +441,6 @@ export default function ExploreClubs() {
                 <div className="flex flex-col gap-0.5">
                   <div className="flex items-center gap-2.5">
                     <h2 className="text-2xl font-bold text-on-surface tracking-tight">Explore all clubs</h2>
-                    {!loading && (
-                      <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-xs font-bold" id="active-club-counter">
-                        {totalCount || filteredClubs.length} {(totalCount || filteredClubs.length) === 1 ? "Club" : "Clubs"}
-                      </span>
-                    )}
                   </div>
                   <p className="text-xs text-text-muted">
                     Find a community that matches your academic, leadership, and creative interests.
@@ -718,19 +554,6 @@ export default function ExploreClubs() {
                             </ClubLogo>
 
                             <div className="flex flex-col items-end gap-1">
-                              {/* Primary verification / status badge */}
-                              {club.is_verified && (
-                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold">
-                                  <span
-                                    className="material-symbols-outlined text-[14px]"
-                                    style={{ fontVariationSettings: "'FILL' 1" }}
-                                  >
-                                    verified
-                                  </span>
-                                  Verified
-                                </span>
-                              )}
-
                               {/* Membership Status Badge (Member or Pending Request) */}
                               {club.my_membership === "approved" && (
                                 <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed text-[11px] font-bold">
@@ -762,9 +585,6 @@ export default function ExploreClubs() {
                                   {club.name}
                                 </h3>
                               </Link>
-                              <span className="text-xs text-text-muted shrink-0">
-                                {club.acronym || `@${club.slug}`}
-                              </span>
                             </div>
                             <span className={`text-xs ${theme.categoryColor} font-semibold mt-0.5`}>
                               {theme.category}
@@ -873,13 +693,13 @@ export default function ExploreClubs() {
               <div className="flex items-center gap-3 shrink-0">
                 <Link
                   to="/login"
-                  className="px-5 py-2 rounded-full bg-surface-white hover:bg-surface-white/80 text-on-surface text-xs font-semibold shadow-sm transition-all"
+                  className="px-5 py-2 rounded-full bg-surface-white text-on-surface text-xs font-semibold shadow-sm hover:text-primary hover:shadow-md hover:-translate-y-0.5 transition-all"
                 >
                   Sign In
                 </Link>
                 <Link
                   to="/register/club"
-                  className="px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm transition-all"
+                  className="px-5 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
                 >
                   Register Your Club
                 </Link>

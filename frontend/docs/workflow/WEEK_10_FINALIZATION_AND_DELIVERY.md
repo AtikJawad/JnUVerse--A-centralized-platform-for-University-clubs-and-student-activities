@@ -277,6 +277,15 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Navbar:** visitors no longer see a "Student Portal" pill; students and operators still do.
   - **Hover on every button** (Anik): a real-mouse check hovered each button and link and compared its styles. Fixed: the highlighted navbar tab (no hover; now darker with a shadow, on every page), the hero "Join JnUVerse" and the guide's "Sign in" (almost invisible; now lift 2 px, shadow and blue text), and the message dots on Login and both registration pages. Result: home 19/19, login 10/10, register 11/11, register club 11/11.
   - **Checks:** lint and build; journeys 26/26; responsive audit for visitors and students (36 + 36 screens, 0 findings), on the local stack.
+- **Walkthrough screen 6: Explore Clubs** (filters, sort and search tested: all correct; a visitor who taps Follow is sent to login):
+  - **Hero tiles:** the floating tiles overlapped on a phone, and "Research" and "Film & Media" had no club. Now the home page's 6 category tiles in two neat columns, on wide screens only.
+  - **Cards:** the "@robotics-automation-club" handle ran past the card (and off a phone screen); handles are removed. No "Verified" badge: every club gets it automatically, so it said nothing.
+  - **No numbers** (as on the home page): the "6 Clubs" badge and the featured club's "Club at a glance" box are gone; the featured club keeps its follower line.
+  - **Readability:** the featured description sits on a stronger fade of the cover photo (on a phone the whole photo is faded).
+  - **Phone:** the category chips wrap onto two lines instead of running off the side.
+  - **Hover:** 36/36, after fixing the selected chip and the faint "Sign In" in the club strip.
+  - **Still to do:** "Verified" badges also appear on the club page, Explore Events, the student dashboard and Collaborations; they come up in those screens.
+  - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 
