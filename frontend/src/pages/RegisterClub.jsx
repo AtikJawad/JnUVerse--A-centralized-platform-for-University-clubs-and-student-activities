@@ -5,7 +5,6 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorAlert from "../components/ErrorAlert";
 import JnUHubMark from "../components/JnUHubMark";
-import useClubCount from "../hooks/useClubCount";
 
 const HIGHLIGHT_DESCRIPTIONS = [
   "Publish events, manage members and see who registered, all from one dashboard.",
@@ -15,7 +14,6 @@ const HIGHLIGHT_DESCRIPTIONS = [
 
 export default function RegisterClub() {
   const navigate = useNavigate();
-  const clubCount = useClubCount();
 
   // Form State
   const [formData, setFormData] = useState({
@@ -30,6 +28,7 @@ export default function RegisterClub() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+  const [termsError, setTermsError] = useState(false); // shown next to the checkbox, not at the top
 
   // Status & Error States
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -69,9 +68,7 @@ export default function RegisterClub() {
     setFieldErrors({});
 
     if (!agreedToTerms) {
-      setGeneralError(
-        "Please confirm that you are authorized to manage this club to continue."
-      );
+      setTermsError(true);
       return;
     }
 
@@ -164,10 +161,10 @@ export default function RegisterClub() {
       <main className="flex-1 flex items-center justify-center py-6 sm:py-8 lg:py-10 px-4 sm:px-6 lg:px-12">
         <div className="max-w-[1280px] w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 xl:gap-12 items-start">
           {/* ============================================================= */}
-          {/* LEFT SIDE (Desktop): JnUVerse Orbital Showcase Illustration   */}
+          {/* RIGHT SIDE (Desktop): JnUVerse Orbital Showcase Illustration  */}
           {/* On mobile: displayed below the form via order-2               */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 order-2 lg:order-1 w-full flex justify-center">
+          <div className="lg:col-span-6 order-2 lg:order-2 w-full flex justify-center">
             <div className="w-full max-w-[580px] lg:max-w-none rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-b from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 p-6 sm:p-8 xl:p-10 shadow-elevated flex flex-col justify-between items-center text-center relative overflow-hidden min-h-[520px] sm:min-h-[560px] lg:min-h-[600px]">
               {/* Soft ambient inner glows */}
               <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none" />
@@ -180,12 +177,11 @@ export default function RegisterClub() {
                   <span className="text-primary font-extrabold">Campus Society</span>
                 </h2>
                 <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
-                  {clubCount !== null && clubCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-on-surface font-semibold text-xs shadow-xs border border-border-subtle">
-                      <span className="font-extrabold text-primary">{clubCount}</span>{" "}
-                      {clubCount === 1 ? "Club" : "Clubs"} on JnUVerse
-                    </span>
-                  )}
+                  {/* what a club gets (Anik: no club count here) */}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-on-surface font-semibold text-xs shadow-xs border border-border-subtle">
+                    <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">dashboard</span>
+                    Events · Members · Notices
+                  </span>
                   <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-primary font-semibold text-xs shadow-xs border border-border-subtle">
                     <span className="material-symbols-outlined text-[14px]" aria-hidden="true">badge</span>
                     One Operator Account per Club
@@ -343,10 +339,10 @@ export default function RegisterClub() {
           </div>
 
           {/* ============================================================= */}
-          {/* RIGHT SIDE (Desktop): Club Operator Registration Form         */}
+          {/* LEFT SIDE (Desktop): Club Registration Form                   */}
           {/* On mobile: displayed first via order-1                        */}
           {/* ============================================================= */}
-          <div className="lg:col-span-6 order-1 lg:order-2 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
+          <div className="lg:col-span-6 order-1 lg:order-1 flex flex-col justify-start max-w-xl mx-auto lg:mx-0 w-full pt-1 lg:pt-0">
             {/* Registration Success State */}
             {registrationSuccess ? (
               <div className="bg-surface-white border border-border-subtle rounded-3xl p-8 text-center shadow-resting space-y-5">
@@ -357,28 +353,28 @@ export default function RegisterClub() {
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-on-surface">
-                    Club Registration Complete!
+                    Your club is registered!
                   </h3>
                   <p className="mt-2 text-sm text-text-muted leading-relaxed">
-                    Welcome to JnUVerse! Your society{" "}
+                    Welcome to JnUVerse,{" "}
                     <strong className="text-on-surface font-semibold">
                       {registrationSuccess.club?.name || formData.club_name}
+                    </strong>
+                    ! Sign in with{" "}
+                    <strong className="text-on-surface font-semibold break-words">
+                      {formData.email.trim().toLowerCase()}
                     </strong>{" "}
-                    and administrative account have been registered successfully.
+                    to add your logo, cover photo and interests.
                   </p>
-                  {registrationSuccess.club?.slug && (
-                    <div className="mt-4 inline-block bg-surface-lavender border border-border-subtle rounded-xl px-4 py-2 text-xs font-mono text-on-surface">
-                      Club: {registrationSuccess.club.name} | Slug:{" "}
-                      {registrationSuccess.club.slug}
-                    </div>
-                  )}
                 </div>
                 <Button
-                  onClick={() => navigate("/login")}
+                  onClick={() =>
+                    navigate("/login", { state: { identifier: formData.email.trim().toLowerCase() } })
+                  }
                   variant="primary"
                   className="w-full h-11"
                 >
-                  Proceed to Sign In
+                  Sign in
                 </Button>
               </div>
             ) : (
@@ -386,7 +382,7 @@ export default function RegisterClub() {
                 {/* Clean Form Header — Without unwanted portal badge or sign-in link */}
                 <div className="mb-6">
                   <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
-                    Register Club Operator<span className="text-primary">.</span>
+                    Register your club<span className="text-primary">.</span>
                   </h1>
                   <p className="text-sm text-text-muted mt-1.5 leading-relaxed">
                     Create the operator account that manages your club&apos;s profile,
@@ -576,7 +572,12 @@ export default function RegisterClub() {
                       <input
                         type="checkbox"
                         checked={agreedToTerms}
-                        onChange={(e) => setAgreedToTerms(e.target.checked)}
+                        onChange={(e) => {
+                          setAgreedToTerms(e.target.checked);
+                          setTermsError(false);
+                        }}
+                        aria-invalid={termsError || undefined}
+                        aria-describedby={termsError ? "terms-error" : undefined}
                         disabled={isSubmitting}
                         className="w-4 h-4 mt-0.5 rounded border-border-subtle text-primary focus:ring-primary/20 transition cursor-pointer accent-primary"
                       />
@@ -584,6 +585,11 @@ export default function RegisterClub() {
                         I confirm that I am authorized to manage this club on JnUVerse.
                       </span>
                     </label>
+                    {termsError && (
+                      <p id="terms-error" role="alert" className="text-xs font-medium text-error mt-1.5 ml-7">
+                        Please tick this box to confirm you manage this club.
+                      </p>
+                    )}
                   </div>
 
                   {/* Submit Button */}
@@ -595,7 +601,7 @@ export default function RegisterClub() {
                       isLoading={isSubmitting}
                       className="w-full h-12 rounded-full font-bold shadow-resting hover:shadow-elevated"
                     >
-                      <span>Register Club Operator</span>
+                      <span>Register club</span>
                       <span className="material-symbols-outlined text-[18px]">
                         arrow_forward
                       </span>

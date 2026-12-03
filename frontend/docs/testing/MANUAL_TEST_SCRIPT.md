@@ -65,6 +65,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 1.4 | Open `/operator/analytics` | Redirected to the **login page** (one login for students and operators); after signing in as the Robotics operator you return to Analytics | |
 | 1.5 | Log in with a wrong password | "Sign-in failed — The student ID, email or password is not correct…" | |
 | 1.6 | Log in with "Remember me" unticked, close the browser completely, reopen the site | Signed out. With the box ticked you stay signed in | |
+| 1.7 | On a phone, open `/register/club` ("Register your club"), leave the confirmation box unticked and tap "Register club" (nothing is sent) | A red message appears right under the box. Ticking the box clears it. Same on `/register` | |
 
 ## 2. Student registration and onboarding
 | # | Step | Expected | Result |

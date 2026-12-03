@@ -261,6 +261,14 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **No page jump:** the rotating picture messages share one spot on login and both registration pages. The card height had changed by 20 px and moved the whole page.
   - **Placeholders:** clearer examples, and all fit at 375–1440 px. The registration forms now get half the width, and the two-field rows stack at 1024 px. All placeholders in the app are readable: contrast 2.0:1 became 5.3:1. The department select is muted until chosen.
   - **Tests:** journeys, resilience and the responsive audit are updated for the single login.
+- **Walkthrough screen 3: club registration** (Stitch compared side by side; font sizes match the other sign-in pages):
+  - **Layout:** form on the left and picture on the right, as Stitch, Register and Login.
+  - **Wording:** title "Register your club." and button "Register club", matching the "Register your club" links that lead here.
+  - **After registering:** the developer-style "Club: … | Slug: …" box is gone. The card says "Sign in with <email> to add your logo, cover photo and interests", and Sign in opens `/login` with the email filled in.
+  - **Unticked box:** the message now shows under the checkbox on both registration pages. Before, it appeared at the top of the form, so on a phone the button seemed to do nothing.
+  - **Picture badges:** Anik did not want the "6 Clubs on JnUVerse" count. Both registration pages now show what the account gives: "Events · Members · Notices" for clubs and "Clubs · Events · Notices" for students.
+  - **Also fixed:** a lint error from screen 2 (an unescaped apostrophe in `Login.jsx`).
+  - **Checks:** lint and build; journeys 26/26 and the responsive audit for visitors (36 screens, 0 findings), both on the local stack.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

@@ -29,7 +29,9 @@ const HIGHLIGHTS = [
 ];
 
 export default function Login() {
-  const [identifier, setIdentifier] = useState("");
+  const location = useLocation();
+  // a newly registered club arrives with its email already filled in
+  const [identifier, setIdentifier] = useState(location.state?.identifier || "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
@@ -39,7 +41,6 @@ export default function Login() {
 
   const { login } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
 
   // Return to the full original URL (path + query), e.g. /events?tab=registered
   const fromLocation = location.state?.from;
@@ -219,7 +220,7 @@ export default function Login() {
             {/* Footer / Account Creation Navigation */}
             <div className="pt-6 mt-6 border-t border-border-subtle space-y-2 text-center lg:text-left">
               <p className="text-xs sm:text-sm text-text-muted">
-                Don't have an account?{" "}
+                Don&apos;t have an account?{" "}
                 <Link
                   to="/register"
                   className="font-bold text-primary hover:underline underline-offset-4 ml-1"

@@ -112,7 +112,7 @@ frontend/
 │   │   ├── OperatorMembers.jsx      # Operator portal: pending request approval/rejection & member list
 │   │   ├── Profile.jsx              # Week 7: student account details and interests
 │   │   ├── Register.jsx             # Stitch-aligned student registration (orbital left, form right, registrar sync)
-│   │   └── RegisterClub.jsx         # Stitch-aligned Club Operator registration (orbital left, form right, DRF sync)
+│   │   └── RegisterClub.jsx         # Club registration "Register your club" (form left, picture right, as Stitch)
 │   ├── services/
 │   │   └── api.js                   # Axios client with JWT request & 401 refresh interceptors
 │   ├── utils/                       # Shared utility functions and formatting helpers
@@ -270,11 +270,13 @@ On the authentication screens, five official campus club nodes orbit the stable 
 
 ### 3. Student & Club Operator Registration Pages ([`Register.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/Register.jsx), [`RegisterClub.jsx`](file:///Users/anikkhondokar/Desktop/Software/JnUVerse--A-centralized-platform-for-University-clubs-and-student-activities/frontend/src/pages/RegisterClub.jsx))
 Both registration screens share a unified sibling architecture:
-- **Two-Column Desktop Alignment:** Left orbital showcase illustration and right registration form aligned at the exact same vertical start position (`items-start`).
-- **Mobile Stacking:** Registration form displays first (`order-1 lg:order-2`) for rapid input access, followed by the showcase below (`order-2 lg:order-1`).
-- **Clean Form Presentations:** Uncluttered form headers (`Create your account.` for students; `Register Club Operator.` for operators) with clear subtitles and zero extraneous badges or banner links.
+- **Two-Column Desktop Alignment:** registration form on the left and the orbital picture on the right (as Stitch and Login; Phase 6 walkthrough), aligned at the same vertical start (`items-start`).
+- **Mobile Stacking:** the form comes first (`order-1 lg:order-1`), followed by the picture below (`order-2 lg:order-2`).
+- **Clean Form Presentations:** Uncluttered form headers (`Create your account.` for students; `Register your club.` with the button "Register club" for clubs, Phase 6) with clear subtitles and zero extraneous badges or banner links.
 - **Club Operator Fields (`POST /api/auth/register/club/`):** `club_name` (req), `email` (req), `description` (opt, max 300 words), `contact_email` (opt), `password` (req), `password_confirm` (req), and authorized executive certification checkbox.
-- **Showcase Content:** "Empower Your Campus Society", static verified metrics (`40+ Registered Societies`, `100% Council Synchronized`), 5 floating club nodes (`JnU IT Club`, `Debating Society`, `Photo Club`, `Cultural Cell`, `Athletics Wing`), and rotating benefit captions.
+- **Showcase Content:** "Empower Your Campus Society" (club page) and "Connect, Learn & Belong" (student page), 5 floating category nodes and rotating benefit captions. The badges show what the account gives, with no club count (Phase 6, Anik's choice): clubs "Events · Members · Notices" and "One Operator Account per Club"; students "Verified Students" and "Clubs · Events · Notices".
+- **Confirmation checkbox (Phase 6):** if the box is not ticked, the message shows right under it ("Please tick this box…"), not at the top of the form where a phone user could not see it. Both registration pages.
+- **After a club registers (Phase 6):** "Your club is registered!" with "Sign in with <email> to add your logo, cover photo and interests". The Sign in button opens `/login` with that email already filled in (`location.state.identifier`).
 - **Clean Header Layout:** The three authentication screens (`Login.jsx`, `Register.jsx`, `RegisterClub.jsx`) share a clean top header: the JnUVerse brand mark and a "Back to home" link (Phase 6).
 
 ### 4. Reusable UI Components

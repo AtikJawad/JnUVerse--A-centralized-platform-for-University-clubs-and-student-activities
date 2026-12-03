@@ -6,7 +6,6 @@ import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorAlert from "../components/ErrorAlert";
 import JnUHubMark from "../components/JnUHubMark";
-import useClubCount from "../hooks/useClubCount";
 
 const DEFAULT_DEPARTMENTS = [
   "Computer Science and Engineering (CSE)",
@@ -56,7 +55,6 @@ const HIGHLIGHT_DESCRIPTIONS = [
 ];
 
 export default function Register() {
-  const clubCount = useClubCount();
   const [formData, setFormData] = useState({
     student_id: "",
     email: "",
@@ -70,6 +68,7 @@ export default function Register() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false); // the student ticks it (same as club registration)
+  const [termsError, setTermsError] = useState(false); // shown next to the checkbox, not at the top
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -138,9 +137,7 @@ export default function Register() {
     setFieldErrors({});
 
     if (!agreedToTerms) {
-      setGeneralError(
-        "Please confirm that this student ID and email are yours to continue."
-      );
+      setTermsError(true);
       return;
     }
 
@@ -263,12 +260,11 @@ export default function Register() {
                     <span className="material-symbols-outlined text-[14px] text-primary" aria-hidden="true">verified_user</span>
                     Verified Students
                   </span>
-                  {clubCount !== null && clubCount > 0 && (
-                    <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-primary font-semibold text-xs shadow-xs border border-border-subtle">
-                      <span className="font-extrabold text-primary">{clubCount}</span>{" "}
-                      {clubCount === 1 ? "Club" : "Clubs"}
-                    </span>
-                  )}
+                  {/* what a student gets (Anik: no club count here) */}
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-white/90 backdrop-blur-md text-primary font-semibold text-xs shadow-xs border border-border-subtle">
+                    <span className="material-symbols-outlined text-[14px]" aria-hidden="true">explore</span>
+                    Clubs · Events · Notices
+                  </span>
                 </div>
               </div>
 
@@ -654,13 +650,19 @@ export default function Register() {
                   </div>
 
                   {/* Agreement Checkbox */}
-                  <div className="flex items-center gap-2.5 pt-1">
+                  <div className="pt-1">
+                  <div className="flex items-center gap-2.5">
                     <input
                       type="checkbox"
                       id="terms"
                       name="terms"
                       checked={agreedToTerms}
-                      onChange={(e) => setAgreedToTerms(e.target.checked)}
+                      onChange={(e) => {
+                        setAgreedToTerms(e.target.checked);
+                        setTermsError(false);
+                      }}
+                      aria-invalid={termsError || undefined}
+                      aria-describedby={termsError ? "terms-error" : undefined}
                       className="w-5 h-5 rounded text-primary focus:ring-0 accent-primary cursor-pointer border-border-subtle"
                     />
                     <label
@@ -669,6 +671,12 @@ export default function Register() {
                     >
                       I confirm that this student ID and email are mine.
                     </label>
+                  </div>
+                  {termsError && (
+                    <p id="terms-error" role="alert" className="text-xs font-medium text-error mt-1.5 ml-[30px]">
+                      Please tick this box to confirm the student ID and email are yours.
+                    </p>
+                  )}
                   </div>
 
                   {/* Primary CTA Button */}
