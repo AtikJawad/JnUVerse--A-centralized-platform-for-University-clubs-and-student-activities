@@ -44,20 +44,3 @@ function useClubSnapshot() {
 export default function useClubCount() {
   return useClubSnapshot()?.count ?? null;
 }
-
-/**
- * Number of clubs that list at least one of the given interests, keyed by group name.
- * `groups` = { "Tech & Code": ["Technology", "Programming"], … }. Returns null until loaded.
- */
-export function useClubInterestCounts(groups) {
-  const snapshot = useClubSnapshot();
-  if (!snapshot) return null;
-  const counts = {};
-  for (const [key, names] of Object.entries(groups)) {
-    const wanted = names.map((n) => n.toLowerCase());
-    counts[key] = snapshot.clubs.filter((club) =>
-      (club.interests || []).some((i) => wanted.includes(String(i?.name ?? i).toLowerCase()))
-    ).length;
-  }
-  return counts;
-}

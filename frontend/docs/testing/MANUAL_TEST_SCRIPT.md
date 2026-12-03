@@ -57,7 +57,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 1. Visitor (logged out)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 1.0 | Open https://jnuverse.vercel.app while logged out | Public home page: live club and event numbers, popular clubs, upcoming events, Sign In / Join; "Overview" is highlighted | |
+| 1.0 | Open https://jnuverse.vercel.app while logged out | Public home page: "Your campus life, all in one place." with Explore clubs / Join JnUVerse and three pills (Follow clubs, Register for events, Verified JnU students), popular clubs (one-sentence description), upcoming events, "How JnUVerse works." with a student card and a club operator card; no "Student Portal" pill in the navbar; "Overview" is highlighted | |
 | 1.0b | On the login page, click "Just looking? Browse clubs and events" | Back on the public home page | |
 | 1.1 | Open `/clubs`, search "Robotics" | Robotics card shown; navbar shows only Overview, Explore Clubs, Events, plus Sign In and Join | |
 | 1.2 | Open a club, then an event | Pages load; event says log in to register; no Report button | |

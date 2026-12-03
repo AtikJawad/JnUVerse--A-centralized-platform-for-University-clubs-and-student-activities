@@ -269,6 +269,14 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Picture badges:** Anik did not want the "6 Clubs on JnUVerse" count. Both registration pages now show what the account gives: "Events · Members · Notices" for clubs and "Clubs · Events · Notices" for students.
   - **Also fixed:** a lint error from screen 2 (an unescaped apostrophe in `Login.jsx`).
   - **Checks:** lint and build; journeys 26/26 and the responsive audit for visitors (36 screens, 0 findings), both on the local stack.
+- **Walkthrough screen 5: public home page** (screen 4, operator login, was dropped with the single login):
+  - **No counts** (Anik): the "6 clubs / 7 upcoming events / 100%" tiles became three pills saying what a visitor can do. The side category tiles show short examples instead of "1 club", on the home page and the student dashboard.
+  - **Calmer hero:** the soft lavender gradient and glows of the registration picture cards; a bigger heading in two balanced lines; side tiles the same width with no zig-zag. On a phone, the top label's dot now sits beside the text.
+  - **Less crowded:** removed the "Step 1–3" block (it repeated the hero) and the extra "Already have an account? Sign in" line. Club cards show only the first sentence of the description. More space between blocks (56 to 80 px).
+  - **How JnUVerse works** (Anik): two cards at the end. **For students:** create an account, pick interests, follow or join clubs, register for events and rate them ("Join as a student"). **For club operators:** register the club, add logo, cover and interests, approve members and publish events, send notices, mark attendance and see results ("Register your club" / "Sign in"). It replaces the "Running a club at JnU?" strip, which said the same as the operator card.
+  - **Navbar:** visitors no longer see a "Student Portal" pill; students and operators still do.
+  - **Hover on every button** (Anik): a real-mouse check hovered each button and link and compared its styles. Fixed: the highlighted navbar tab (no hover; now darker with a shadow, on every page), the hero "Join JnUVerse" and the guide's "Sign in" (almost invisible; now lift 2 px, shadow and blue text), and the message dots on Login and both registration pages. Result: home 19/19, login 10/10, register 11/11, register club 11/11.
+  - **Checks:** lint and build; journeys 26/26; responsive audit for visitors and students (36 + 36 screens, 0 findings), on the local stack.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

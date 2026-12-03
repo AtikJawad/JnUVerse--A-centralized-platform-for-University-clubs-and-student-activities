@@ -11,8 +11,7 @@ import {
   YourCommunities,
 } from "../components/dashboard/StudentDashboardSections";
 import { dashboardAPI, extractErrorMessage } from "../services/api";
-import { useClubInterestCounts } from "../hooks/useClubCount";
-import { HERO_TILE_GROUPS, HeroTileFlank } from "../components/HeroTiles";
+import { HeroTileFlank } from "../components/HeroTiles";
 
 /**
  * Dashboard — Week 7 Stage 4
@@ -24,7 +23,6 @@ import { HERO_TILE_GROUPS, HeroTileFlank } from "../components/HeroTiles";
  */
 export default function Dashboard() {
   const { user } = useAuth();
-  const heroCounts = useClubInterestCounts(HERO_TILE_GROUPS);
   const isStudent = user?.role === "student";
   const firstName = user?.name ? user.name.split(" ")[0] : "Student";
   const welcomeName =
@@ -117,10 +115,10 @@ export default function Dashboard() {
             <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[280px] bg-gradient-to-r from-secondary-fixed/40 via-surface-lavender to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
 
             {/* Left Flank Constellation Tiles (never overlaps center content) */}
-            <HeroTileFlank side="left" counts={heroCounts} />
+            <HeroTileFlank side="left" />
 
             {/* Right Flank Constellation Tiles (never overlaps center content) */}
-            <HeroTileFlank side="right" counts={heroCounts} />
+            <HeroTileFlank side="right" />
 
             {/* Hero Center Core Content */}
             <div className="relative z-20 max-w-2xl mx-auto flex flex-col items-center text-center">

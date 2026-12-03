@@ -575,7 +575,8 @@ Plan: [Week 10 Workflow](docs/workflow/WEEK_10_FINALIZATION_AND_DELIVERY.md). De
   - Registration needs a department choice and starts unticked; one-line phone header; larger tap targets.
   - 21 findings fixed; all suites pass.
   - Club cover photo: shown on the club page, the Explore Clubs featured panel and the home page; operators upload, replace or remove it in Edit Profile (`clubsAPI.uploadCover` / `deleteCover`).
-  - New public home page for visitors at `/` (`pages/Home.jsx`: live figures, popular clubs, upcoming events, how it works, club call to action); the login and registration pages link to it ("Just looking? Browse clubs and events").
+  - New public home page for visitors at `/` (`pages/Home.jsx`: hero, popular clubs, upcoming events, "How JnUVerse works"); the login and registration pages link to it ("Just looking? Browse clubs and events").
+  - Home page walkthrough (screen 5, Anik's choices): no counts anywhere. The hero says what a visitor can do ("Follow clubs · Register for events · Verified JnU students" as small pills), and the side category tiles show short examples ("Robotics, programming") on the home page and the student dashboard (`components/HeroTiles.jsx`; `useClubInterestCounts` removed). Calmer hero: the soft lavender gradient of the registration picture cards, a bigger two-line heading and evenly lined-up side tiles. Less crowded: the "Step 1–3" block (it repeated the hero) and the extra "Already have an account?" line are gone, club cards show only the first sentence of the description, and blocks have more space between them. At the end, "How JnUVerse works." has two cards: **For students** (4 steps, "Join as a student") and **For club operators** (4 steps, "Register your club" / "Sign in"); it replaces the "Running a club at JnU?" strip. The navbar shows no "Student Portal" pill to visitors.
 
 ---
 

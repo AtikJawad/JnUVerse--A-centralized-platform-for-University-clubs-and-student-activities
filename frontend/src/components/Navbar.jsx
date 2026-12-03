@@ -35,8 +35,9 @@ export default function Navbar() {
   const profilePath = ownClubPath || (isStudentUser ? "/profile" : null);
   const isProfilePage = isOwnClubPage || (isStudentUser && location.pathname === "/profile");
 
+  // visitors are not students yet, so they get no portal pill (walkthrough screen 5)
   const getPortalLabel = () => {
-    if (!isAuthenticated) return "Student Portal";
+    if (!isAuthenticated) return null;
     return user?.role === "club_operator" ? "Operator Portal" : "Student Portal";
   };
 
@@ -136,9 +137,11 @@ export default function Navbar() {
             </span>
           </Link>
 
-          <span className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold tracking-wide uppercase whitespace-nowrap select-none">
-            {getPortalLabel()}
-          </span>
+          {getPortalLabel() && (
+            <span className="hidden sm:inline-flex lg:hidden xl:inline-flex items-center px-2.5 py-1 rounded-full bg-surface-lavender text-primary text-[11px] font-semibold tracking-wide uppercase whitespace-nowrap select-none">
+              {getPortalLabel()}
+            </span>
+          )}
         </div>
 
         {/* ============================================================ */}
@@ -152,7 +155,7 @@ export default function Navbar() {
             to="/"
             className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               isActive("/")
-                ? "bg-primary text-white font-bold shadow-sm"
+                ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                 : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
@@ -162,7 +165,7 @@ export default function Navbar() {
             to="/clubs"
             className={`px-4 sm:px-4.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
               isActive("/clubs") && !isOwnClubPage
-                ? "bg-primary text-white font-bold shadow-sm"
+                ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                 : "text-on-surface-variant hover:text-on-surface"
             }`}
           >
@@ -174,7 +177,7 @@ export default function Navbar() {
                 to="/operator/members"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/operator/members")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -184,7 +187,7 @@ export default function Navbar() {
                 to="/operator/events"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/operator/events")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -194,7 +197,7 @@ export default function Navbar() {
                 to="/operator/analytics"
                 className={`hidden xl:inline-flex px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/operator/analytics")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -204,7 +207,7 @@ export default function Navbar() {
                 to="/operator/notices"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/operator/notices")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -214,7 +217,7 @@ export default function Navbar() {
                 to="/operator/collaborations"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/operator/collaborations")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -230,7 +233,7 @@ export default function Navbar() {
                 to="/my-clubs"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/my-clubs")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -240,7 +243,7 @@ export default function Navbar() {
                 to="/my-activity"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/my-activity")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >
@@ -252,7 +255,7 @@ export default function Navbar() {
                 to="/events"
                 className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
                   isActive("/events")
-                    ? "bg-primary text-white font-bold shadow-sm"
+                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface-variant hover:text-on-surface"
                 }`}
               >

@@ -414,12 +414,12 @@ export default function Login() {
                       onClick={() => setActiveSlide(i)}
                       aria-label={`Show message ${i + 1}`}
                       aria-current={activeSlide === i ? "true" : undefined}
-                      className="h-6 min-w-6 px-1 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                      className="group h-6 min-w-6 px-1 flex items-center justify-center rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
                     >
                       <span
                         aria-hidden="true"
                         className={`block h-1.5 rounded-full transition-all duration-300 ${
-                          activeSlide === i ? "w-6 bg-primary" : "w-2 bg-primary/20"
+                          activeSlide === i ? "w-6 bg-primary group-hover:bg-primary-hover" : "w-2 bg-primary/20 group-hover:w-3 group-hover:bg-primary/60"
                         }`}
                       />
                     </button>
