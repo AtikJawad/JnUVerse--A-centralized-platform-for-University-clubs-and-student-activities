@@ -60,7 +60,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 1.0 | Open https://jnuverse.vercel.app while logged out | Public home page: "Your campus life, all in one place." with Explore clubs / Join JnUVerse and three pills (Follow clubs, Register for events, Verified JnU students), popular clubs (one-sentence description), upcoming events, "How JnUVerse works." with a student card and a club operator card; no "Student Portal" pill in the navbar; "Overview" is highlighted | |
 | 1.0b | On the login page, click "Just looking? Browse clubs and events" | Back on the public home page | |
 | 1.1 | Open `/clubs`, search "Robotics"; then try each category chip (on a phone too) | Robotics card shown; navbar shows only Overview, Explore Clubs, Events, plus Sign In and Join. Cards show no "@handle" or "Verified" badge; on a phone all chips are visible (they wrap) | |
-| 1.2 | Open a club, then an event | Pages load; event says log in to register; no Report button | |
+| 1.2 | Open a club, then an event | Club page: category at the top, no "Verified" or "@handle", an "Upcoming events" list (on a phone the Follow / Request Membership card comes first); event says log in to register; no Report button | |
 | 1.3 | Open `/does-not-exist` | 404 page with the path and "Explore clubs" / "Log in" | |
 | 1.4 | Open `/operator/analytics` | Redirected to the **login page** (one login for students and operators); after signing in as the Robotics operator you return to Analytics | |
 | 1.5 | Log in with a wrong password | "Sign-in failed — The student ID, email or password is not correct…" | |

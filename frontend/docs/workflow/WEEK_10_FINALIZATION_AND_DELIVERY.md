@@ -286,6 +286,16 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Hover:** 36/36, after fixing the selected chip and the faint "Sign In" in the club strip.
   - **Still to do:** "Verified" badges also appear on the club page, Explore Events, the student dashboard and Collaborations; they come up in those screens.
   - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings.
+- **Walkthrough screen 7: club page** (a visitor's Follow and Request Membership send them to login, as expected):
+  - **Removed:** four "Verified" marks, the "@handle" (club card and partner cards) and "Affiliation: Jagannath University" (the same for every club). The top label now shows the club's category.
+  - **No repeats:** the description and contact email appeared twice. They now appear only in "About this club"; the club card keeps the cover, logo, name, members, followers and the two buttons. While the operator edits, the card still previews the new description and contact.
+  - **Upcoming events:** a new section with the club's next 3 events (happening now first), each linking to its event page; "No upcoming events right now." when there are none.
+  - **Phone:** the club card with Follow and Request Membership comes first instead of last. It stays sticky on desktop only, so it can't float over the page on a phone.
+  - **Small fixes:** "Society" became "club" ("About this club", "Follow club"); a friendly message for an unknown club; no refresh button on Partner Clubs.
+  - **Livelier cards** (Anik: About and Notice Board looked too ordinary):
+    - **About this club:** a soft wash of the club's colour with a faded club icon as a watermark (Anik did not want a top border); the first sentence as a large lead line; interests as coloured chips with icons; an "Email the club" button.
+    - **Notice Board:** a timeline with a calendar-style date block per notice ("22 / OCT"), the audience pill, "2 weeks ago", and "Read more" for long notices (tested with a temporary local notice, then deleted).
+  - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings; operator 48 screens, 1 finding on `/operator/members` at 1024 px (not touched here; for screen 21); hover 13/13; operator edit preview checked.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

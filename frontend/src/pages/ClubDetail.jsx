@@ -1,16 +1,16 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useParams, Link, useNavigate, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import api, { clubsAPI, extractErrorMessage, noticesAPI } from "../services/api";
+import api, { clubsAPI, eventsAPI, extractErrorMessage, noticesAPI } from "../services/api";
 import Navbar from "../components/Navbar";
 import LoadingState from "../components/LoadingState";
 import PartnerClubsSection from "../components/PartnerClubsSection";
 import ClubLogo from "../components/ClubLogo";
-import InterestTags from "../components/InterestTags";
 import InterestPicker from "../components/InterestPicker";
 import ImageUploadField from "../components/ImageUploadField";
 import ReportModal from "../components/ReportModal";
 import { getClubTheme } from "../utils/clubCategory";
+import { bannerStyle } from "../utils/banner";
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const COVER_MAX_BYTES = 5 * 1024 * 1024;
@@ -29,6 +29,39 @@ const getClubIcon = (club) => (club ? getClubTheme(club).icon : "groups");
 
 /** Category label for a club (same as Explore Clubs). */
 const getCategoryLabel = (club) => (club ? getClubTheme(club).category : "Campus Society");
+
+// "About this club": lead sentence + the rest, and an icon per interest (walkthrough screen 7)
+const splitLead = (text = "") => {
+  const t = text.trim();
+  const m = t.match(/^.+?[.!?](?=\s|$)/);
+  return m ? [m[0], t.slice(m[0].length).trim()] : [t, ""];
+};
+const INTEREST_ICONS = {
+  Technology: "memory", Programming: "code", Robotics: "precision_manufacturing", Research: "biotech",
+  Debate: "record_voice_over", Cultural: "theater_comedy", Music: "music_note", Photography: "photo_camera",
+  Literature: "menu_book", Sports: "sports_soccer", "Social Service": "volunteer_activism",
+  Entrepreneurship: "business_center", Environment: "eco",
+};
+
+// Notice Board timeline: date block and "2 weeks ago" (walkthrough screen 7)
+const noticeDay = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", day: "numeric" }).format(new Date(iso));
+const noticeMonth = (iso) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", month: "short" }).format(new Date(iso));
+function timeAgo(iso) {
+  const seconds = Math.round((new Date(iso) - new Date()) / 1000);
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const steps = [["year", 31536000], ["month", 2592000], ["week", 604800], ["day", 86400], ["hour", 3600], ["minute", 60]];
+  for (const [unit, size] of steps) {
+    if (Math.abs(seconds) >= size) return rtf.format(Math.round(seconds / size), unit);
+  }
+  return "just now";
+}
+const isLongNotice = (body = "") => body.length > 220 || body.split("\n").length > 3;
+
+// "Upcoming events" on the club page (walkthrough screen 7)
+const eventDay = (iso) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", weekday: "short", month: "short", day: "numeric" }).format(new Date(iso));
+const eventTime = (iso) =>
+  new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 /**
  * Format ISO timestamps to Asia/Dhaka (+06:00 BST) date string.
@@ -138,6 +171,29 @@ export default function ClubDetail() {
   // Operator Edit State
   const [isEditing, setIsEditing] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [upcomingEvents, setUpcomingEvents] = useState(null); // null = loading
+  const [expandedNotices, setExpandedNotices] = useState(() => new Set()); // "Read more"
+
+  // The club's next 3 published events (happening now first, then the soonest)
+  useEffect(() => {
+    let active = true;
+    setUpcomingEvents(null);
+    eventsAPI
+      .getAll({ club: slug, upcoming: "true", page_size: 20 })
+      .then((res) => {
+        if (!active) return;
+        const now = new Date();
+        const rank = (e) => (new Date(e.starts_at) <= now ? 0 : 1);
+        const open = (res.data?.results || []).filter((e) => e.status === "published");
+        setUpcomingEvents(
+          open.sort((a, b) => rank(a) - rank(b) || new Date(a.starts_at) - new Date(b.starts_at)).slice(0, 3)
+        );
+      })
+      .catch(() => active && setUpcomingEvents([]));
+    return () => {
+      active = false;
+    };
+  }, [slug]);
   const [editFormData, setEditFormData] = useState(toEditForm(null));
   const [editLoading, setEditLoading] = useState(false);
   const [editError, setEditError] = useState("");
@@ -186,7 +242,11 @@ export default function ClubDetail() {
         }
       }
     } catch (err) {
-      setError(extractErrorMessage(err, "Failed to load club profile."));
+      setError(
+        err.response?.status === 404
+          ? "This club doesn't exist or has been removed."
+          : extractErrorMessage(err, "Failed to load club profile.")
+      );
     } finally {
       setLoading(false);
     }
@@ -583,15 +643,12 @@ export default function ClubDetail() {
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-lavender text-primary font-bold text-xs uppercase tracking-wider">
                       <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
-                      Verified Club
+                      {getCategoryLabel(club)}
                     </span>
                   </div>
                   <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-on-surface">
                     {club.name}
                   </h1>
-                  <p className="text-sm text-text-muted mt-0.5">
-                    Club profile on JnUVerse.
-                  </p>
                 </div>
                 <div className="flex items-center gap-3 shrink-0">
                   {/* Report (any logged-in user except this club's own operator) */}
@@ -654,16 +711,36 @@ export default function ClubDetail() {
                   )}
 
                   {/* Main Profile Info or Operator Editor Form */}
-                  <div className="bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-6">
+                  <div className="relative isolate overflow-hidden bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-6">
+                    {/* soft wash of the club's colour (white top-left, tint bottom-right) and a faded club icon as a watermark */}
+                    {!isEditing && (
+                      <>
+                        <div
+                          className={`absolute inset-0 -z-10 opacity-70 [mask-image:linear-gradient(135deg,transparent_30%,black)] ${getClubTheme(club).iconBg.split(" ")[0]}`}
+                          aria-hidden="true"
+                        />
+                        <span
+                          className={`material-symbols-outlined absolute -right-6 -top-6 -z-10 text-[180px] leading-none opacity-[0.07] select-none pointer-events-none ${getClubTheme(club).iconBg.split(" ")[1] || "text-primary"}`}
+                          aria-hidden="true"
+                        >
+                          {getClubTheme(club).icon}
+                        </span>
+                      </>
+                    )}
                     {/* Header Row */}
                     <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
-                      <div>
+                      <div className="flex items-center gap-3">
+                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${getClubTheme(club).iconBg}`}>
+                          <span className="material-symbols-outlined text-[22px]">{isEditing ? "edit" : "info"}</span>
+                        </div>
+                        <div>
                         <h2 className="text-base font-bold text-on-surface">
-                          {isEditing ? "Edit Society Profile" : "About This Society"}
+                          {isEditing ? "Edit club profile" : "About this club"}
                         </h2>
-                        <p className="text-xs text-text-muted mt-0.5">
-                          {isEditing ? "Update logo, description, contact email and interests." : "Profile information visible to all students."}
-                        </p>
+                        {isEditing && (
+                          <p className="text-xs text-text-muted mt-0.5">Update logo, description, contact email and interests.</p>
+                        )}
+                        </div>
                       </div>
 
                       {isOperatorOfThisClub && !isEditing && (
@@ -796,48 +873,56 @@ export default function ClubDetail() {
                     ) : (
                       /* READ-ONLY VIEW (Students & Visitors) */
                       <div className="flex flex-col gap-6">
-                        <div className="flex flex-col gap-2">
-                          <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
-                            Mission Statement
-                          </span>
-                          <p className="text-xs sm:text-sm text-on-surface-variant leading-relaxed">
-                            {club.description || "No description yet."}
-                          </p>
-                        </div>
+                        {club.description ? (
+                          <div className="flex flex-col gap-2">
+                            {/* the first sentence as a lead line, the rest below */}
+                            <p className="text-lg sm:text-xl font-semibold text-on-surface leading-snug tracking-tight">
+                              {splitLead(club.description)[0]}
+                            </p>
+                            {splitLead(club.description)[1] && (
+                              <p className="text-sm text-on-surface-variant leading-relaxed">{splitLead(club.description)[1]}</p>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="text-sm text-text-muted">No description yet.</p>
+                        )}
 
                         {Array.isArray(club.interests) && club.interests.length > 0 && (
                           <div className="flex flex-col gap-2">
                             <span className="text-xs font-bold text-text-muted uppercase tracking-wider">
                               Interests
                             </span>
-                            <InterestTags interests={club.interests} />
+                            <ul className="flex flex-wrap gap-2" aria-label="Club interests">
+                              {club.interests.map((interest) => (
+                                <li
+                                  key={interest.id || interest.name}
+                                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getClubTheme(club).iconBg}`}
+                                >
+                                  <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+                                    {INTEREST_ICONS[interest.name] || "interests"}
+                                  </span>
+                                  {interest.name}
+                                </li>
+                              ))}
+                            </ul>
                           </div>
                         )}
 
-                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border-subtle">
-                          <div className="p-3.5 rounded-xl bg-canvas-base border border-border-subtle/80 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-surface-lavender flex items-center justify-center text-primary shrink-0">
-                              <span className="material-symbols-outlined text-[18px]">mail</span>
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-[11px] text-text-muted">Public Contact</span>
-                              <span className="text-xs font-semibold text-on-surface truncate">
-                                {club.contact_email || "Not provided"}
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="p-3.5 rounded-xl bg-canvas-base border border-border-subtle/80 flex items-center gap-3">
-                            <div className="w-8 h-8 rounded-lg bg-surface-lavender flex items-center justify-center text-primary shrink-0">
-                              <span className="material-symbols-outlined text-[18px]">verified</span>
-                            </div>
-                            <div className="flex flex-col min-w-0">
-                              <span className="text-[11px] text-text-muted">Affiliation</span>
-                              <span className="text-xs font-semibold text-on-surface truncate">
-                                Jagannath University
-                              </span>
-                            </div>
-                          </div>
+                        <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center gap-3">
+                          {club.contact_email ? (
+                            <>
+                              <a
+                                href={`mailto:${club.contact_email}`}
+                                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all"
+                              >
+                                <span className="material-symbols-outlined text-[18px]">mail</span>
+                                Email the club
+                              </a>
+                              <span className="text-xs text-text-muted break-all">{club.contact_email}</span>
+                            </>
+                          ) : (
+                            <span className="text-xs text-text-muted">This club hasn&apos;t added a contact email yet.</span>
+                          )}
                         </div>
 
                         {/* Operator Manage Members Quick Jump */}
@@ -861,6 +946,74 @@ export default function ClubDetail() {
                       </div>
                     )}
                   </div>
+
+                  {/* UPCOMING EVENTS (walkthrough screen 7) */}
+                  {!isEditing && (
+                    <div className="bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-5">
+                      <div className="flex items-center justify-between gap-3 pb-4 border-b border-border-subtle">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs">
+                            <span className="material-symbols-outlined text-[22px]">event</span>
+                          </div>
+                          <div>
+                            <h2 className="text-base font-bold text-on-surface">Upcoming events</h2>
+                            <p className="text-xs text-text-muted mt-0.5">What this club is running next.</p>
+                          </div>
+                        </div>
+                        <Link to="/events" className="shrink-0 inline-flex items-center gap-1 min-h-[24px] py-1 text-xs font-bold text-primary hover:underline">
+                          All events <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </Link>
+                      </div>
+
+                      {upcomingEvents === null && (
+                        <div className="flex flex-col gap-3">
+                          {[0, 1].map((i) => (
+                            <div key={i} className="h-20 rounded-2xl bg-canvas-base animate-pulse" />
+                          ))}
+                        </div>
+                      )}
+                      {upcomingEvents?.length === 0 && (
+                        <p className="text-sm text-text-muted">No upcoming events right now.</p>
+                      )}
+                      {upcomingEvents?.length > 0 && (
+                        <ul className="flex flex-col gap-3">
+                          {upcomingEvents.map((ev) => {
+                            const live = new Date(ev.starts_at) <= new Date();
+                            return (
+                              <li key={ev.id}>
+                                <Link
+                                  to={`/events/${ev.id}`}
+                                  className="group flex items-center gap-4 p-3 rounded-2xl border border-border-subtle hover:border-primary/30 hover:shadow-md hover:-translate-y-0.5 transition-all"
+                                >
+                                  <div
+                                    className="w-24 h-16 sm:w-28 sm:h-20 shrink-0 rounded-xl bg-gradient-to-br from-surface-lavender via-surface-container to-secondary-fixed/40"
+                                    style={bannerStyle(ev.banner, "light")}
+                                    aria-hidden="true"
+                                  />
+                                  <div className="min-w-0 flex flex-col gap-1">
+                                    {live && (
+                                      <span className="self-start px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800">
+                                        Happening now
+                                      </span>
+                                    )}
+                                    <h3 className="text-sm font-bold text-on-surface group-hover:text-primary line-clamp-2">{ev.title}</h3>
+                                    <p className="text-xs text-text-muted flex items-center gap-1">
+                                      <span className="material-symbols-outlined text-[14px]">schedule</span>
+                                      {eventDay(ev.starts_at)} · {eventTime(ev.starts_at)}
+                                    </p>
+                                    <p className="text-xs text-text-muted flex items-center gap-1 min-w-0">
+                                      <span className="material-symbols-outlined text-[14px]">location_on</span>
+                                      <span className="truncate">{ev.venue}</span>
+                                    </p>
+                                  </div>
+                                </Link>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      )}
+                    </div>
+                  )}
 
                   {/* PARTNER CLUBS SECTION */}
                   <PartnerClubsSection clubSlug={club.slug} />
@@ -931,61 +1084,82 @@ export default function ClubDetail() {
 
                     {/* Notice Cards List */}
                     {!noticesLoading && !noticesError && notices.length > 0 && (
-                      <div className="flex flex-col gap-4">
-                        {notices.map((notice) => {
+                      <div className="flex flex-col">
+                        {/* timeline: a date block per notice on a vertical line (walkthrough screen 7) */}
+                        <ol className="flex flex-col">
+                        {notices.map((notice, index) => {
                           const badge = getAudienceBadge(notice.audience, notice.department);
                           const isHighlighted = highlightedNoticeId === notice.id;
+                          const isLast = index === notices.length - 1;
+                          const long = isLongNotice(notice.body);
+                          const expanded = expandedNotices.has(notice.id);
 
                           return (
-                            <article
-                              key={notice.id}
-                              id={`notice-${notice.id}`}
-                              className={`p-5 rounded-2xl border transition-all flex flex-col gap-3 ${
-                                isHighlighted
-                                  ? "bg-primary/[0.03] border-primary/40 ring-2 ring-primary/20 shadow-md"
-                                  : "bg-surface-white hover:bg-canvas-base/40 border-border-subtle shadow-xs"
-                              }`}
-                            >
-                              {/* Top Meta Row */}
-                              <div className="flex items-center justify-between flex-wrap gap-2">
-                                <div className="flex items-center gap-2 flex-wrap">
-                                  <span
-                                    className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-bold ${badge.containerClass}`}
-                                  >
-                                    <span className="material-symbols-outlined text-[14px]">
-                                      {badge.icon}
-                                    </span>
-                                    <span>{badge.label}</span>
-                                  </span>
+                            <li key={notice.id} id={`notice-${notice.id}`} className="flex gap-4">
+                              {/* date block + line */}
+                              <div className="flex flex-col items-center shrink-0">
+                                <time
+                                  dateTime={notice.created_at}
+                                  className={`w-14 rounded-2xl flex flex-col items-center justify-center py-2 shadow-xs ${
+                                    isHighlighted ? "bg-primary text-white" : "bg-surface-lavender text-primary"
+                                  }`}
+                                >
+                                  <span className="text-xl font-extrabold leading-none">{noticeDay(notice.created_at)}</span>
+                                  <span className="text-[10px] font-bold uppercase tracking-wider mt-1">{noticeMonth(notice.created_at)}</span>
+                                </time>
+                                {!isLast && <span className="w-px flex-1 bg-border-subtle my-2" aria-hidden="true" />}
+                              </div>
 
+                              {/* content */}
+                              <article
+                                className={`flex-1 min-w-0 flex flex-col gap-2 ${isLast ? "" : "pb-7"} ${
+                                  isHighlighted ? "p-4 -mt-1 rounded-2xl bg-primary/[0.03] ring-2 ring-primary/20" : ""
+                                }`}
+                              >
+                                <h3 className="text-base font-bold text-on-surface leading-snug break-words">
+                                  {notice.title}
+                                </h3>
+                                <div className="flex items-center gap-2 flex-wrap text-[11px] text-text-muted">
+                                  <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-bold ${badge.containerClass}`}>
+                                    <span className="material-symbols-outlined text-[13px]">{badge.icon}</span>
+                                    {badge.label}
+                                  </span>
+                                  <span title={formatDhakaTimestamp(notice.created_at)}>{timeAgo(notice.created_at)}</span>
                                   {isHighlighted && (
                                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-primary text-white text-[10px] font-bold">
                                       <span className="material-symbols-outlined text-[12px]">star</span>
-                                      <span>Highlighted Announcement</span>
+                                      Highlighted Announcement
                                     </span>
                                   )}
                                 </div>
-
-                                <div className="flex items-center gap-1.5 text-[11px] text-text-muted">
-                                  <span className="material-symbols-outlined text-[14px]">schedule</span>
-                                  <time dateTime={notice.created_at}>
-                                    {formatDhakaTimestamp(notice.created_at)}
-                                  </time>
-                                </div>
-                              </div>
-
-                              {/* Notice Title */}
-                              <h3 className="text-base font-bold text-on-surface leading-snug break-words">
-                                {notice.title}
-                              </h3>
-
-                              {/* Notice Body */}
-                              <div className="text-xs sm:text-sm text-on-surface-variant leading-relaxed whitespace-pre-line break-words">
-                                {notice.body}
-                              </div>
-                            </article>
+                                <p
+                                  className={`text-sm text-on-surface-variant leading-relaxed whitespace-pre-line break-words ${
+                                    long && !expanded ? "line-clamp-3" : ""
+                                  }`}
+                                >
+                                  {notice.body}
+                                </p>
+                                {long && (
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      setExpandedNotices((prev) => {
+                                        const next = new Set(prev);
+                                        if (next.has(notice.id)) next.delete(notice.id);
+                                        else next.add(notice.id);
+                                        return next;
+                                      })
+                                    }
+                                    className="self-start min-h-6 text-xs font-bold text-primary hover:underline"
+                                  >
+                                    {expanded ? "Show less" : "Read more"}
+                                  </button>
+                                )}
+                              </article>
+                            </li>
                           );
                         })}
+                        </ol>
 
                         {/* Load More Pagination */}
                         {hasMoreNotices && (
@@ -1019,7 +1193,7 @@ export default function ClubDetail() {
                 </section>
 
                 {/* RIGHT COLUMN: Live Public Preview / Student Viewport (~40% / 5 cols) */}
-                <aside className="lg:col-span-5 flex flex-col gap-4 sticky top-24">
+                <aside className="lg:col-span-5 order-first lg:order-none flex flex-col gap-4 lg:sticky lg:top-24">
                   {/* "Student View" label: only the operator needs to know this is how students see the club */}
                   {isOperatorOfThisClub && (
                   <div className="flex items-center justify-between px-1">
@@ -1061,63 +1235,46 @@ export default function ClubDetail() {
                               {getClubIcon(club)}
                             </span>
                           </ClubLogo>
-                          <div className="absolute bottom-0 right-0 w-6 h-6 rounded-full bg-primary border-2 border-surface-white flex items-center justify-center text-white shadow-xs">
-                            <span className="material-symbols-outlined text-[13px]">verified</span>
-                          </div>
                         </div>
 
-                        <div className="flex items-center gap-1.5">
-                          <span className="px-2.5 py-1 rounded-full bg-surface-lavender text-primary text-[11px] font-bold">
-                            Verified
-                          </span>
-                        </div>
                       </div>
 
-                      {/* Title & Affiliation */}
-                      <div className="flex flex-col">
-                        <h3 className="text-lg font-bold text-on-surface leading-tight">
-                          {club.name}
-                        </h3>
-                        <span className="text-xs text-text-muted mt-0.5">
-                          @{club.slug} · Jagannath University
-                        </span>
-                      </div>
+                      {/* Title (the category is on the cover) */}
+                      <h3 className="text-lg font-bold text-on-surface leading-tight">
+                        {club.name}
+                      </h3>
 
                       {/* Metrics Ribbon (Direct from Stitch) */}
-                      <div className="grid grid-cols-3 gap-2 py-3 px-3 rounded-xl bg-canvas-base border border-border-subtle text-center">
+                      <div className="grid grid-cols-2 gap-2 py-3 px-3 rounded-xl bg-canvas-base border border-border-subtle text-center">
                         <div className="flex flex-col">
                           <span className="text-base font-extrabold text-on-surface">
                             {club.member_count || 0}
                           </span>
                           <span className="text-[11px] text-text-muted">Members</span>
                         </div>
-                        <div className="flex flex-col border-x border-border-subtle">
+                        <div className="flex flex-col border-l border-border-subtle">
                           <span className="text-base font-extrabold text-on-surface">
                             {club.follower_count || 0}
                           </span>
                           <span className="text-[11px] text-text-muted">Followers</span>
                         </div>
-                        <div className="flex flex-col">
-                          <span className="text-base font-extrabold text-emerald-600 flex items-center justify-center gap-0.5">
-                            <span className="material-symbols-outlined text-[15px]">verified_user</span>
-                          </span>
-                          <span className="text-[11px] text-text-muted">Verified</span>
-                        </div>
                       </div>
 
-                      {/* Snippet Description */}
-                      <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-3">
-                        {isEditing ? editFormData.description || "Club description..." : club.description || "No description yet."}
-                      </p>
-
-                      {/* Public Contact Row */}
-                      <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-lavender/40 border border-border-subtle/60 text-xs">
-                        <span className="material-symbols-outlined text-primary text-[16px]">mail</span>
-                        <span className="text-text-muted">Contact:</span>
-                        <span className="font-semibold text-primary truncate">
-                          {isEditing ? editFormData.contact_email || "No contact email" : club.contact_email || "Not provided"}
-                        </span>
-                      </div>
+                      {/* Description and contact live in "About this club"; here only as the operator's live preview while editing */}
+                      {isEditing && (
+                        <>
+                          <p className="text-xs text-on-surface-variant leading-relaxed line-clamp-3">
+                            {editFormData.description || "Club description..."}
+                          </p>
+                          <div className="flex items-center gap-2 p-2 rounded-lg bg-surface-lavender/40 border border-border-subtle/60 text-xs">
+                            <span className="material-symbols-outlined text-primary text-[16px]">mail</span>
+                            <span className="text-text-muted">Contact:</span>
+                            <span className="font-semibold text-primary truncate">
+                              {editFormData.contact_email || "No contact email"}
+                            </span>
+                          </div>
+                        </>
+                      )}
 
                       {/* Action Controls for Students & Visitors */}
                       <div className="flex flex-col gap-2 pt-2 border-t border-border-subtle">
@@ -1135,7 +1292,7 @@ export default function ClubDetail() {
                           <span className="material-symbols-outlined text-[16px]">
                             {club.is_following ? "check" : "add"}
                           </span>
-                          <span>{club.is_following ? "Following Society" : "Follow Society"}</span>
+                          <span>{club.is_following ? "Following" : "Follow club"}</span>
                         </button>
 
                         {/* Membership Action Controls */}

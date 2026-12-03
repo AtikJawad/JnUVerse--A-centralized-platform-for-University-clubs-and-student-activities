@@ -222,19 +222,6 @@ export default function PartnerClubsSection({ clubSlug }) {
           </div>
         </div>
 
-        {/* Refresh button if data is loaded */}
-        {!loading && !error && partners.length > 0 && (
-          <button
-            type="button"
-            onClick={handleManualRetry}
-            disabled={loading || loadingMore}
-            className="p-2 rounded-full text-text-muted hover:text-primary hover:bg-surface-lavender transition-colors disabled:opacity-50"
-            title="Refresh partners list"
-            aria-label="Refresh partners list"
-          >
-            <span className="material-symbols-outlined text-[18px]">refresh</span>
-          </button>
-        )}
       </div>
 
       {/* Non-destructive refresh error banner */}
@@ -349,9 +336,6 @@ export default function PartnerClubsSection({ clubSlug }) {
                       >
                         {partner.name}
                       </Link>
-                      <span className="text-xs text-text-muted font-mono truncate">
-                        @{partner.slug}
-                      </span>
                       {formattedDate && (
                         <div className="flex items-center gap-1 text-[11px] text-text-muted mt-2">
                           <span className="material-symbols-outlined text-[13px]">calendar_today</span>
