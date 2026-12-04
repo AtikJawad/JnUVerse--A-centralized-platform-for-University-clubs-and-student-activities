@@ -22,7 +22,7 @@ class ReportSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = ContentReport
-        fields = ["id", "target_type", "club", "event", "reason", "details", "status", "created_at"]
+        fields = ["id", "target_type", "club", "event", "reason", "details", "status", "created_at", "updated_at"]
         read_only_fields = fields
 
     def get_target_type(self, obj) -> str:

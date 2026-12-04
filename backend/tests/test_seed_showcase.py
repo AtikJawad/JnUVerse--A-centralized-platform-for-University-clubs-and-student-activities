@@ -209,6 +209,17 @@ def test_remote_run_refuses_local_image_storage(monkeypatch):
 
 
 @pytest.mark.django_db
+def test_reports_get_believable_sent_and_updated_dates():
+    """Showcase Phase 6: a reviewed report was updated after it was sent; a new one was not (My Reports)."""
+    seed(password=PW)
+    for report in ContentReport.objects.all():
+        if report.status == ContentReport.Status.OPEN:
+            assert report.updated_at == report.created_at
+        else:
+            assert report.updated_at > report.created_at
+
+
+@pytest.mark.django_db
 def test_students_get_their_avatar_but_a_chosen_one_is_kept():
     """Showcase Phase 6: every registered showcase student has a picture from students.csv."""
     from apps.accounts.models import StudentProfile

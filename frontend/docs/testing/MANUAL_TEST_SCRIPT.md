@@ -160,6 +160,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 11.2 | Report the same club again | "You have already reported this" | |
 | 11.3 | Reason "Other" with empty details | Field error | |
 | 11.4 | Robotics operator on Robotics club/event pages | No Report button | |
+| 11.5 | Anik → flag icon (My Reports) | Sports Club report with steps Received ✔ → **Under review** → Decision, "Sent … / Updated …" dates; "How reports work" and "What the statuses mean" cards; no count tiles or REP codes | |
+| 11.6 | Rakib → My Reports; Sadia → My Reports | Rakib: last step green **Resolved**; Sadia: last step grey **Dismissed** (her new report from 11.1 is listed as Received) | |
+| 11.7 | My Reports at phone width (375 px) | One card per report, nothing cut off, no sideways scrolling | |
 
 ## 12. Analytics and activity
 | # | Step | Expected | Result |

@@ -296,7 +296,7 @@ export default function Navbar() {
                 title="My Reports"
                 className={`w-9 h-9 rounded-full flex items-center justify-center transition-colors ${
                   isActive("/my-reports")
-                    ? "bg-surface-lavender text-primary"
+                    ? "bg-surface-lavender text-primary hover:bg-secondary-container/50"
                     : "text-text-muted hover:bg-surface-lavender hover:text-primary"
                 }`}
               >

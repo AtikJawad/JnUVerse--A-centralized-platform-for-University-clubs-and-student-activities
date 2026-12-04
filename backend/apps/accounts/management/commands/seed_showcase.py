@@ -534,7 +534,10 @@ class Command(BaseCommand):
                 reporter=student(spec["reporter"]).user, **target,
                 defaults={"reason": spec["reason"], "details": spec["details"], "status": spec["status"]})
             if created:
-                ContentReport.objects.filter(pk=report.pk).update(created_at=self.ago(days=spec["days_ago"]))
+                # updated_at is when the team changed the status (My Reports "Updated"); a new report has none
+                ContentReport.objects.filter(pk=report.pk).update(
+                    created_at=self.ago(days=spec["days_ago"]),
+                    updated_at=self.ago(days=spec.get("updated_days_ago", spec["days_ago"])))
 
     def mark_old_notifications_read(self):
         users = User.objects.filter(email__in=self.showcase_emails())

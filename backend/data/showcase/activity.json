@@ -74,9 +74,9 @@
   ],
 
   "reports": [
-    {"reporter": "anik", "club": "sports", "reason": "misleading", "details": "The club page says practice is every day, but sessions happen only on Fridays.", "status": "under_review", "days_ago": 6},
-    {"reporter": "rakib", "event": "d3", "reason": "misleading", "details": "The event was cancelled one day before without any explanation.", "status": "resolved", "days_ago": 9},
-    {"reporter": "sadia", "club": "cultural", "reason": "spam", "details": "Too many repeated notices about the same event.", "status": "dismissed", "days_ago": 18},
+    {"reporter": "anik", "club": "sports", "reason": "misleading", "details": "The club page says practice is every day, but sessions happen only on Fridays.", "status": "under_review", "days_ago": 6, "updated_days_ago": 4},
+    {"reporter": "rakib", "event": "d3", "reason": "misleading", "details": "The event was cancelled one day before without any explanation.", "status": "resolved", "days_ago": 9, "updated_days_ago": 5},
+    {"reporter": "sadia", "club": "cultural", "reason": "spam", "details": "Too many repeated notices about the same event.", "status": "dismissed", "days_ago": 18, "updated_days_ago": 15},
     {"reporter": "shakil", "event": "c3", "reason": "other", "details": "The listed capacity looks too high for the auditorium.", "status": "open", "days_ago": 1}
   ],
 

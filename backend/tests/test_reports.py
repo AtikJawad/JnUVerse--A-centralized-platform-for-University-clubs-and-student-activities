@@ -102,6 +102,19 @@ def test_list_shows_only_own_reports_with_status(api, login, student, club, othe
     assert r.data["results"][0]["club"]["slug"] == "other-club"
 
 
+def test_list_shows_when_the_status_last_changed(api, login, student, other):
+    """updated_at moves when the team changes the status in Django admin (My Reports "Updated" date)."""
+    as_user(api, login, "s1@example.com")
+    api.post(URL, payload(), format="json")
+    row = api.get(URL).data["results"][0]
+    assert row["updated_at"] >= row["created_at"]
+    report = ContentReport.objects.get(reporter=student.user)
+    report.status = "resolved"
+    report.save()  # as Django admin does
+    later = api.get(URL).data["results"][0]
+    assert later["status"] == "resolved" and later["updated_at"] > row["updated_at"]
+
+
 def test_login_required(api):
     assert api.get(URL).status_code == 401
     assert api.post(URL, payload(), format="json").status_code == 401

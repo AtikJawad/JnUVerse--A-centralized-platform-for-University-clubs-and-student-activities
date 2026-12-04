@@ -144,9 +144,10 @@ try {
     check(J, "My Registrations lists the registered events", regs.results.slice(0, 3).every((e) => t.includes(e.title)), `${regs.count} registered`);
 
     const reports = await apiGet("/api/reports/?page_size=50", student.access);
-    await open("/my-reports", reports.count > 0 ? "Activity Log" : "No reports to display.");
+    await open("/my-reports", reports.count > 0 ? "Your reports" : "You haven't reported anything");
     t = await text();
-    check(J, "My Reports shows the report count", reports.count === 0 ? t.includes("No reports to display.") : t.includes(`${reports.count} Record`), `${reports.count}`);
+    const listed = await page.eval(`document.querySelectorAll('section[aria-labelledby="your-reports-heading"] > ul > li').length`);
+    check(J, "My Reports lists every report", reports.count === 0 ? t.includes("You haven't reported anything") : listed === reports.count, `${reports.count}`);
 
     const interests = (await apiGet("/api/auth/me/interests/", student.access)).interests.map((i) => i.name).sort();
     await open("/profile", "Your Interests");

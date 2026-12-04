@@ -362,6 +362,14 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Footer** like the other student pages.
   - **No report number:** the small line above the heading says "Your activity report" (it said "Report 4 · Your activity report"; Anik: a student never sees Reports 1–3 and 5, so the number meant nothing to them).
   - **Checks:** lint and build; journeys 26/26 (the score check now reads the number in the ring); responsive student 36 screens, 0 findings; hover 19/19; "Rate now" lands on the ratings section (checked).
+- **Walkthrough screen 18: My Reports** (checked as Anik, Rakib, Sadia and Shakil: one report in each status, plus a student with none):
+  - **Phone cards:** on a phone each report is a card; the table used to scroll sideways and cut the status off.
+  - **Less repetition:** one "How reports work" card instead of four privacy lines (name line, pill, "Visible only to you", notice).
+  - **Plain words:** "Your reports" instead of "Activity Log"; no count tiles (Anik), no report codes, record badge or HTTP code; a friendly empty state with links.
+  - **Where a report stands:** progress steps (Received → Under review → Resolved / Dismissed) with one line on what the step means, a "What the statuses mean" card, and a "Updated" date when the status changed. The date needed `updated_at` in the reports API (backend change by Anik, logged in `backend/FRONTEND_REQUIREMENTS.md`; the seed now gives reviewed showcase reports a believable date).
+  - **Modern cards** (Anik: the cards looked ordinary): each report is its own card tinted by its status (lavender, mint or grey) with a faint watermark icon and a glassy progress panel, and lifts on hover; "How reports work" is a deep blue gradient card with each rule in a glassy tile; the status guide uses the coloured status pills.
+  - **Footer and hover:** site footer; the selected flag icon in the navbar reacts on hover (11/11).
+  - **Checks:** lint and build; backend 454 passed; journeys 26/26 (My Reports now checks every report is listed); API contract clean; responsive student 36 and operator 48 screens, 0 findings.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 
