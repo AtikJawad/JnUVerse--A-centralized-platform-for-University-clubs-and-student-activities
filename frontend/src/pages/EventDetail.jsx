@@ -9,6 +9,7 @@ import LoadingState from "../components/LoadingState";
 import ErrorAlert from "../components/ErrorAlert";
 import StarRating, { RATING_LABELS } from "../components/StarRating";
 import ReportModal from "../components/ReportModal";
+import ConfirmDialog from "../components/ConfirmDialog";
 import { getClubTheme } from "../utils/clubCategory";
 
 /**
@@ -1304,113 +1305,50 @@ export default function EventDetail() {
       {/* CONFIRMATION MODALS                                          */}
       {/* ============================================================ */}
 
-      {/* 1. Register Confirmation Modal */}
+      {/* 1. Register confirmation (modern popup, walkthrough screen 14) */}
       {showRegisterModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-xs"
-          onClick={() => setShowRegisterModal(false)}
+        <ConfirmDialog
+          icon="confirmation_number"
+          image={event.banner || undefined}
+          danger={false}
+          title="Confirm Event Registration"
+          body={
+            <>
+              You are reserving a seat for <strong className="text-on-surface">{event.title}</strong>, organized by{" "}
+              <strong className="text-on-surface">{event.club?.name}</strong>.
+            </>
+          }
+          confirmLabel="Register"
+          busy={actionLoading}
+          onConfirm={handleRegister}
+          onCancel={() => setShowRegisterModal(false)}
         >
-          <div
-            className="w-full max-w-md bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xl border border-border-subtle space-y-5 animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <DialogA11y onClose={() => setShowRegisterModal(false)} />
-            <div className="w-12 h-12 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center">
-              <span className="material-symbols-outlined text-[24px]">confirmation_number</span>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-on-surface">Confirm Event Registration</h3>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                You are reserving a seat for <strong className="text-on-surface">{event.title}</strong>,
-                organized by <strong className="text-on-surface">{event.club?.name}</strong>.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-surface-container-low space-y-1 text-xs">
-              <span className="text-[10px] uppercase tracking-wider text-text-muted font-bold block">
-                Schedule &amp; Location
-              </span>
-              <p className="font-semibold text-on-surface">{formatDhakaSchedule(event.starts_at, event.ends_at)}</p>
-              <p className="text-text-muted">{event.venue}</p>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => setShowRegisterModal(false)}
-                className="px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface text-xs font-semibold transition-colors"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={handleRegister}
-                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
-              >
-                {actionLoading && (
-                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                )}
-                <span>Confirm RSVP</span>
-              </button>
-            </div>
+          <div className="p-3.5 rounded-2xl bg-surface-container-low space-y-1 text-xs">
+            <span className="text-[10px] uppercase tracking-wider text-text-muted font-bold block">Schedule &amp; Location</span>
+            <p className="font-semibold text-on-surface">{formatDhakaSchedule(event.starts_at, event.ends_at)}</p>
+            <p className="text-text-muted">{event.venue}</p>
           </div>
-        </div>
+        </ConfirmDialog>
       )}
 
-      {/* 2. Cancel RSVP Confirmation Modal */}
+      {/* 2. Cancel registration confirmation (modern popup) */}
       {showCancelModal && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-xs"
-          onClick={() => setShowCancelModal(false)}
-        >
-          <div
-            className="w-full max-w-md bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xl border border-border-subtle space-y-5 animate-in fade-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <DialogA11y onClose={() => setShowCancelModal(false)} />
-            <div className="w-12 h-12 rounded-2xl bg-error-container/40 text-error flex items-center justify-center">
-              <span className="material-symbols-outlined text-[24px]">cancel</span>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-on-surface">Cancel Your Registration?</h3>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                Are you sure you want to cancel your registration for{" "}
-                <strong className="text-on-surface">{event.title}</strong>? Your seat will be
-                immediately released for other students.
-              </p>
-            </div>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => setShowCancelModal(false)}
-                className="px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface text-xs font-semibold transition-colors"
-              >
-                Keep Registration
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={handleCancelRegistration}
-                className="px-6 py-2.5 rounded-full bg-error hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
-              >
-                {actionLoading && (
-                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                )}
-                <span>Yes, Cancel RSVP</span>
-              </button>
-            </div>
-          </div>
-        </div>
+        <ConfirmDialog
+          icon="event_busy"
+          image={event.banner || undefined}
+          title="Cancel Your Registration?"
+          body={
+            <>
+              Are you sure you want to cancel your registration for <strong className="text-on-surface">{event.title}</strong>?
+              Your seat will be immediately released for other students.
+            </>
+          }
+          cancelLabel="Keep Registration"
+          confirmLabel="Cancel registration"
+          busy={actionLoading}
+          onConfirm={handleCancelRegistration}
+          onCancel={() => setShowCancelModal(false)}
+        />
       )}
 
       {/* Footer */}

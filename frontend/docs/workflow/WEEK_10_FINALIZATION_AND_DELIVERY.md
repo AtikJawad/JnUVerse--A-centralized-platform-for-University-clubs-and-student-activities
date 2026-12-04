@@ -339,6 +339,10 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Clear messages:** "Request sent. Sports Club will review it." (was "…submitted to the executive committee!"), "Your request was withdrawn." / "You left Robotics & Automation Club." (was "Your membership status with this society has been updated.").
   - **Same words as the dashboard:** "Member", "Request pending", "Withdraw request".
   - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 19/19. Nabil's steps 3.2, 3.3, 3.3b and 3.6 updated.
+- **Walkthrough screen 14: event page as a student** (register, cancel, rate and report tested as Anik on the local stack):
+  - **Modern popups** (Anik's choice): Register ("Confirm Event Registration", with the date, time and place box) and Cancel ("Cancel Your Registration?") now use the same modern popup as unfollow: the event photo with a badge, centred text, two full-width buttons, a bottom sheet on a phone. The text stays as it was; the buttons now say "Register" and "Cancel registration" (Anik dropped "RSVP": the site says register everywhere else; the operator pages' "RSVP" wording is for screens 22 and 24).
+  - **Not chosen:** toasts instead of the green bar, and the rating card wording.
+  - **Checks:** lint and build; journeys 26/26 (register, cancel, rate); responsive student 36 screens, 0 findings; hover on the event page.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

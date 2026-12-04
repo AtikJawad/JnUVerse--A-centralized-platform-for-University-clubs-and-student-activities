@@ -6,7 +6,9 @@ import DialogA11y from "./DialogA11y";
  * Centred card that pops in, an icon (or an image such as the club's logo with a small badge), a centred title
  * and message, and two full-width buttons. Escape, the backdrop and Cancel close it; focus stays inside.
  */
-export default function ConfirmDialog({ icon, image, title, body, confirmLabel, onConfirm, onCancel, busy = false, danger = true }) {
+export default function ConfirmDialog({
+  icon, image, title, body, children, confirmLabel, cancelLabel = "Cancel", onConfirm, onCancel, busy = false, danger = true,
+}) {
   const close = () => {
     if (!busy) onCancel();
   };
@@ -36,6 +38,7 @@ export default function ConfirmDialog({ icon, image, title, body, confirmLabel, 
         </div>
         <h3 id="confirm-dialog-title" className="text-lg font-bold text-on-surface tracking-tight">{title}</h3>
         <p className="text-sm text-text-muted mt-2 leading-relaxed">{body}</p>
+        {children && <div className="mt-4 text-left">{children}</div>}
         <div className="grid grid-cols-2 gap-2.5 mt-6">
           <button
             type="button"
@@ -43,7 +46,7 @@ export default function ConfirmDialog({ icon, image, title, body, confirmLabel, 
             disabled={busy}
             className="h-11 rounded-full bg-surface-lavender text-on-surface text-sm font-semibold hover:bg-surface-variant transition-colors disabled:opacity-60"
           >
-            Cancel
+            {cancelLabel}
           </button>
           <button
             type="button"
@@ -65,7 +68,9 @@ ConfirmDialog.propTypes = {
   icon: PropTypes.string.isRequired,
   image: PropTypes.string,
   title: PropTypes.string.isRequired,
-  body: PropTypes.string.isRequired,
+  body: PropTypes.node.isRequired,
+  children: PropTypes.node,
+  cancelLabel: PropTypes.string,
   confirmLabel: PropTypes.string.isRequired,
   onConfirm: PropTypes.func.isRequired,
   onCancel: PropTypes.func.isRequired,
