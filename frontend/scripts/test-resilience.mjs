@@ -27,7 +27,7 @@ try {
   // 1. Not Found page
   await page.goto(`${APP}/this-page-does-not-exist`);
   let text = await page.text();
-  check("Unknown URL shows the Not Found page", text.includes("This page does not exist") && (await page.path()) === "/this-page-does-not-exist");
+  check("Unknown URL shows the Not Found page", text.includes("We couldn't find that page") && (await page.path()) === "/this-page-does-not-exist");
 
   // 2. Logged-out navbar
   const nav = await page.eval("[...document.querySelectorAll('nav[aria-label=\"Main Navigation\"] a')].map(a => a.textContent.trim())");

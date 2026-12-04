@@ -313,6 +313,11 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Cancelled badge:** solid red, as on the Events page.
   - **Fuller Registration card** (Anik: it looked empty): a countdown chip ("Starts in 2 days" / "Happening now" / "Ended 4 days ago" / "Cancelled"); date, time and length ("3 hours") and the place; "Free · open to all JnU students. Registration closes when the event starts." (both checked against the backend); **Add to calendar** downloads an `.ics` file (checked: 3:00 PM Dhaka is written as 09:00 UTC, so calendars show the right time).
   - **Checks:** lint and build; journeys 26/26 (register, cancel, rate); responsive visitor and student 72 screens, 0 findings; hover 12/12.
+- **Walkthrough screen 10: Not Found** (any unknown address):
+  - **Buttons:** "Back to home" (the dashboard when signed in) plus "Explore clubs" and "Events", instead of "Explore clubs" and "Log in" (Sign In is in the navbar).
+  - **Words:** "We couldn't find that page." and "The link may be old or mistyped. Here's where you can go instead:".
+  - **Hover and footer:** the faint "Explore clubs" hover now lifts like the other pages (9/9); the page has the same footer as Home.
+  - **Checks:** lint and build; resilience 9/9 (updated for the new heading); responsive visitor 36 screens, 0 findings. Nabil's step 1.3 updated.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

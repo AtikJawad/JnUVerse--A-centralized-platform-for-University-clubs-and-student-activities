@@ -1,14 +1,16 @@
 import { Link, useLocation } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { useAuth } from "../context/AuthContext";
 
 /**
  * NotFound — Week 9 Stage 2
  * Unknown URLs show this page (Stitch empty-state style) instead of silently redirecting.
+ * Walkthrough screen 10: friendlier words, "Back to home" + Explore clubs + Events, footer.
  */
+const secondary =
+  "inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-surface-lavender text-primary text-xs font-bold hover:bg-surface-variant hover:shadow-md hover:-translate-y-0.5 transition-all";
+
 export default function NotFound() {
   const location = useLocation();
-  const { isAuthenticated } = useAuth();
 
   return (
     <div className="min-h-screen bg-canvas-base text-on-surface antialiased flex flex-col">
@@ -19,27 +21,42 @@ export default function NotFound() {
             <span className="material-symbols-outlined text-[40px]">travel_explore</span>
           </div>
           <span className="text-[11px] uppercase tracking-wider font-bold text-primary mb-1">Error 404</span>
-          <h1 className="text-xl font-bold text-on-surface mb-2">This page does not exist.</h1>
+          <h1 className="text-xl font-bold text-on-surface mb-2">We couldn&apos;t find that page.</h1>
           <p className="text-[15px] leading-6 text-text-muted mb-1">
-            We could not find <code className="px-1.5 py-0.5 rounded bg-canvas-base text-[13px] break-all">{location.pathname}</code>.
+            <code className="px-1.5 py-0.5 rounded bg-canvas-base text-[13px] break-all">{location.pathname}</code>
           </p>
-          <p className="text-[15px] leading-6 text-text-muted mb-6">It may have moved, or the link may be mistyped.</p>
-          <div className="flex flex-wrap items-center justify-center gap-2">
-            <Link
-              to="/clubs"
-              className="px-5 py-2.5 rounded-full bg-surface-lavender text-primary text-xs font-bold hover:bg-surface-variant transition-colors"
-            >
+          <p className="text-[15px] leading-6 text-text-muted mb-6">
+            The link may be old or mistyped. Here&apos;s where you can go instead:
+          </p>
+          {/* "/" is the public home page for visitors and the dashboard for signed-in users */}
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary text-sm font-bold shadow-sm hover:bg-primary-hover hover:shadow-md hover:-translate-y-0.5 transition-all"
+          >
+            <span className="material-symbols-outlined text-[18px]">home</span>
+            Back to home
+          </Link>
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-3">
+            <Link to="/clubs" className={secondary}>
+              <span className="material-symbols-outlined text-[16px]">groups</span>
               Explore clubs
             </Link>
-            <Link
-              to={isAuthenticated ? "/" : "/login"}
-              className="px-6 py-2.5 rounded-full bg-primary-container text-on-primary text-xs font-bold shadow-sm hover:bg-primary-hover transition-colors"
-            >
-              {isAuthenticated ? "Go to dashboard" : "Log in"}
+            <Link to="/events" className={secondary}>
+              <span className="material-symbols-outlined text-[16px]">event</span>
+              Events
             </Link>
           </div>
         </div>
       </main>
+
+      <footer className="w-full bg-surface-container-low border-t border-border-subtle">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
+            <p>Centralized Student &amp; Club Portal</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
