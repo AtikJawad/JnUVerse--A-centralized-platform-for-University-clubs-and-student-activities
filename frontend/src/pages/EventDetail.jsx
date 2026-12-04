@@ -35,7 +35,7 @@ function formatDhakaTime(isoString) {
   if (isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     hour12: true,
   }).format(date);
@@ -45,15 +45,15 @@ function formatDhakaSchedule(startsAt, endsAt) {
   if (!startsAt) return "";
   const startDate = formatDhakaDate(startsAt);
   const startTime = formatDhakaTime(startsAt);
-  if (!endsAt) return `${startDate} • ${startTime} BST`;
+  if (!endsAt) return `${startDate} • ${startTime}`;
 
   const endDate = formatDhakaDate(endsAt);
   const endTime = formatDhakaTime(endsAt);
 
   if (startDate === endDate) {
-    return `${startDate} • ${startTime} – ${endTime} BST`;
+    return `${startDate} • ${startTime} – ${endTime}`;
   }
-  return `${startDate}, ${startTime} – ${endDate}, ${endTime} BST`;
+  return `${startDate}, ${startTime} – ${endDate}, ${endTime}`;
 }
 
 /**
@@ -65,7 +65,7 @@ function getEventStatus(event) {
   if (event.status === "cancelled") {
     return {
       label: "Cancelled",
-      color: "text-error bg-error-container/40 border border-error/20",
+      color: "text-white bg-error border border-error",
       icon: "cancel",
       pulse: false,
     };
@@ -117,6 +117,66 @@ function getEventStatus(event) {
     icon: "event",
     pulse: false,
   };
+}
+
+/** Registration card (walkthrough screen 9): countdown, duration and a calendar file. */
+function countdownText(event, now = new Date()) {
+  const start = new Date(event.starts_at);
+  const end = new Date(event.ends_at);
+  const rtf = new Intl.RelativeTimeFormat("en", { numeric: "auto" });
+  const span = (ms) => {
+    const mins = Math.round(ms / 60000);
+    if (Math.abs(mins) < 60) return [mins, "minute"];
+    const hours = Math.round(mins / 60);
+    if (Math.abs(hours) < 24) return [hours, "hour"];
+    return [Math.round(hours / 24), "day"];
+  };
+  if (event.status === "cancelled") return { text: "Cancelled", tone: "bg-error text-white" };
+  if (now < start) {
+    const [n, unit] = span(start - now);
+    return { text: `Starts ${rtf.format(n, unit)}`, tone: "bg-primary/10 text-primary" };
+  }
+  if (now < end) return { text: "Happening now", tone: "bg-emerald-100 text-emerald-800" };
+  const [n, unit] = span(end - now);
+  return { text: `Ended ${rtf.format(n, unit)}`, tone: "bg-surface-lavender text-text-muted" };
+}
+
+function durationText(startsAt, endsAt) {
+  const mins = Math.round((new Date(endsAt) - new Date(startsAt)) / 60000);
+  if (!(mins > 0)) return "";
+  const h = Math.floor(mins / 60);
+  const m = mins % 60;
+  return [h && `${h} ${h === 1 ? "hour" : "hours"}`, m && `${m} min`].filter(Boolean).join(" ");
+}
+
+/** Download the event as an .ics file (Google Calendar, Apple Calendar, Outlook). */
+function downloadCalendarFile(event) {
+  const stamp = (iso) => new Date(iso).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const esc = (t = "") => String(t).replace(/\\/g, "\\\\").replace(/([,;])/g, "\\$1").replace(/\r?\n/g, "\\n");
+  const lines = [
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//JnUVerse//Events//EN",
+    "BEGIN:VEVENT",
+    `UID:${event.id}@jnuverse`,
+    `DTSTAMP:${stamp(new Date().toISOString())}`,
+    `DTSTART:${stamp(event.starts_at)}`,
+    `DTEND:${stamp(event.ends_at)}`,
+    `SUMMARY:${esc(event.title)}`,
+    `LOCATION:${esc(event.venue)}`,
+    `DESCRIPTION:${esc(`${event.club?.name || ""} · ${window.location.href}`)}`,
+    "END:VEVENT",
+    "END:VCALENDAR",
+  ];
+  const blob = new Blob([lines.join("\r\n")], { type: "text/calendar;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `${(event.title || "event").replace(/[^\w-]+/g, "-").toLowerCase()}.ics`;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  URL.revokeObjectURL(url);
 }
 
 /** "1 seat left", "5 seats left". */
@@ -477,7 +537,7 @@ export default function EventDetail() {
                 <span className="w-8 h-8 rounded-full bg-surface-white border border-border-subtle flex items-center justify-center text-on-surface group-hover:bg-primary group-hover:text-white transition-colors shadow-xs">
                   <span className="material-symbols-outlined text-[18px]">arrow_back</span>
                 </span>
-                <span>Back to Events Discovery</span>
+                <span>All events</span>
               </Link>
 
               <div className="inline-flex items-center gap-3 text-xs text-text-muted">
@@ -538,14 +598,14 @@ export default function EventDetail() {
 
             {actionError && (
               <ErrorAlert
-                title="Registration Refusal / Notice"
+                title="Couldn't complete that"
                 message={actionError}
                 onDismiss={() => setActionError("")}
               />
             )}
 
             {/* Asymmetrical 12-Column Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="grid grid-cols-1 lg:grid-cols-12 lg:grid-rows-[auto_1fr] gap-8 items-start">
               {/* ============================================================ */}
               {/* LEFT COLUMN: Event Content & Society Spotlight (7 cols on lg) */}
               {/* ============================================================ */}
@@ -593,272 +653,116 @@ export default function EventDetail() {
                     {event.title}
                   </h1>
 
-                  {/* Summary Bar */}
-                  <div className="flex items-center flex-wrap gap-4 pt-1 text-xs text-text-muted">
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-primary">
-                        schedule
-                      </span>
-                      <span className="font-semibold text-on-surface">
-                        {formatDhakaDate(event.starts_at)}
-                      </span>
-                    </div>
-
-                    <span>•</span>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-primary">
-                        location_on
-                      </span>
-                      <span className="font-semibold text-on-surface">{event.venue}</span>
-                    </div>
-
-                    <span>•</span>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-[18px] text-primary">
-                        confirmation_number
-                      </span>
-                      <span className="font-semibold text-on-surface">
-                        {isCancelled || isEnded
-                          ? `${registeredCount} registered`
-                          : hasCapacityLimit
-                            ? `${seatsLeftText(remainingSeats)} (${registeredCount} registered)`
-                            : "Unlimited Capacity"}
-                      </span>
-                    </div>
-
-                    {hasValidRatingSummary && (
-                      <>
-                        <span>•</span>
-                        <div
-                          className="flex items-center gap-1.5"
-                          title={`${Number(event.average_rating).toFixed(1)} out of 5 stars from ${event.rating_count} attendee ratings`}
-                        >
-                          <span className="text-amber-500 text-[15px] leading-none">★</span>
-                          <span className="font-bold text-on-surface">
-                            {Number(event.average_rating).toFixed(1)}
-                          </span>
-                          <span className="text-text-muted">
-                            ({event.rating_count} {event.rating_count === 1 ? "rating" : "ratings"})
-                          </span>
-                        </div>
-                      </>
-                    )}
+                  {/* When and where, said once (walkthrough screen 9) */}
+                  <div className="flex items-center flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-on-surface">
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      <span className="material-symbols-outlined text-[18px] text-primary">schedule</span>
+                      {formatDhakaDate(event.starts_at, { weekday: "short", year: undefined })} ·{" "}
+                      {formatDhakaTime(event.starts_at)} – {formatDhakaTime(event.ends_at)}
+                    </span>
+                    <span className="flex items-center gap-1.5 font-semibold">
+                      <span className="material-symbols-outlined text-[18px] text-primary">location_on</span>
+                      {event.venue}
+                    </span>
                   </div>
                 </section>
 
-                {/* Branded Visual Backdrop Plate */}
-                <section aria-label="Campus Event Graphic Banner">
+                {/* Event photo, nothing written on it (walkthrough screen 9) */}
+                <section aria-label="Event photo">
                   <div
-                    className="relative w-full min-h-[220px] sm:min-h-[260px] rounded-3xl overflow-hidden shadow-inner bg-gradient-to-br from-primary via-primary-container to-secondary p-6 sm:p-8 flex flex-col justify-between text-white"
+                    className="relative w-full min-h-[220px] sm:min-h-[300px] rounded-3xl overflow-hidden shadow-inner bg-gradient-to-br from-primary via-primary-container to-secondary flex items-center justify-center text-white"
                     style={bannerStyle(event.banner, "dark")}
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-md flex items-center justify-center text-white border border-white/30 shadow-xs">
-                        <span className="material-symbols-outlined text-[26px]">
-                          {getClubIcon(event.club)}
-                        </span>
-                      </div>
-                      <span className="px-3.5 py-1 rounded-full bg-white/20 backdrop-blur-md text-[11px] font-bold uppercase tracking-wider text-white shadow-xs">
-                        Campus Activity
-                      </span>
-                    </div>
-
-                    <div className="space-y-1">
-                      <span className="text-white/80 text-[11px] uppercase tracking-wider font-semibold block">
-                        Organized by
-                      </span>
-                      <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-snug">
-                        {event.club?.name}
-                      </h2>
-                      <p className="text-xs text-white/90 flex items-center gap-1 pt-0.5">
-                        <span className="material-symbols-outlined text-[15px]">
-                          location_on
-                        </span>
-                        <span>{event.venue}</span>
-                      </p>
-                    </div>
-                  </div>
-                </section>
-
-                {/* About This Event Description */}
-                <section className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xs border border-border-subtle space-y-4">
-                  <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
-                    <span className="material-symbols-outlined text-[18px]">description</span>
-                    <span>About this Event</span>
-                  </div>
-
-                  <div className="text-xs sm:text-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
-                    {event.description ? (
-                      event.description
-                    ) : (
-                      <p className="text-text-muted italic">
-                        No additional event description was provided by the organizing club.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Campus Participation Guidance (only while registration can still change) */}
-                  {!isCancelled && !isEnded && (
-                  <div className="pt-4 border-t border-border-subtle/60 flex items-start gap-3 text-xs text-text-muted">
-                    <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
-                      info
-                    </span>
-                    <p className="leading-normal">
-                      Register on JnUVerse to reserve a seat. If you can no longer attend, cancel your
-                      registration so another student can take the seat.
-                    </p>
-                  </div>
-                  )}
-                </section>
-
-                {/* Host Club Spotlight Card */}
-                <section className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xs border border-border-subtle flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                  <div className="flex items-center gap-4">
-                    <div className="w-14 h-14 rounded-2xl bg-surface-lavender flex items-center justify-center text-primary shrink-0 shadow-xs">
-                      <span className="material-symbols-outlined text-[28px]">
+                    {!event.banner && (
+                      <span className="material-symbols-outlined text-[96px] opacity-30" aria-hidden="true">
                         {getClubIcon(event.club)}
                       </span>
-                    </div>
-                    <div className="space-y-1">
-                      <span className="text-[10px] uppercase tracking-wider font-bold text-text-muted block">
-                        Organized by
-                      </span>
-                      <h3 className="text-base sm:text-lg font-bold text-on-surface">
-                        {event.club?.name}
-                      </h3>
-                    </div>
+                    )}
                   </div>
-
-                  <Link
-                    to={`/clubs/${event.club?.slug}`}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-primary text-xs font-bold transition-all shadow-xs"
-                  >
-                    <span>View Club Profile</span>
-                    <span className="material-symbols-outlined text-[16px]">arrow_outward</span>
-                  </Link>
                 </section>
-
-                {/* Academic Policy Card — Stitch Design Alignment */}
-                {(isCompleted || hasValidRatingSummary) && (
-                  <section className="bg-surface-white rounded-3xl p-6 sm:p-7 shadow-xs border border-border-subtle flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-2xl bg-surface-lavender text-primary-container flex items-center justify-center shrink-0 shadow-xs">
-                      <span className="material-symbols-outlined text-[22px]">policy</span>
-                    </div>
-                    <div className="flex flex-col">
-                      <h3 className="font-title-md text-sm sm:text-base text-on-surface font-bold">
-                        How ratings work
-                      </h3>
-                      <p className="text-xs text-text-muted mt-1 leading-relaxed">
-                        Ratings are 1 to 5 stars, with no written comments. Club operators see only the totals and how the ratings are spread, never who gave which rating.
-                      </p>
-                    </div>
-                  </section>
-                )}
               </div>
 
               {/* ============================================================ */}
               {/* RIGHT COLUMN: Event Logistics & Student RSVP (5 cols on lg)   */}
               {/* ============================================================ */}
-              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
+              <div className="lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:row-span-2 space-y-6 lg:sticky lg:top-28">
                 {/* Main Logistics & RSVP Card */}
                 <div className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xs border border-border-subtle space-y-6">
-                  <div className="space-y-1 pb-4 border-b border-border-subtle/80">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                      Student RSVP &amp; Logistics
+                  <div className="flex items-center justify-between gap-3">
+                    <h2 className="text-xl font-extrabold text-on-surface tracking-tight">Registration</h2>
+                    <span className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap ${countdownText(event).tone}`}>
+                      {countdownText(event).text}
                     </span>
-                    <h3 className="text-xl font-extrabold text-on-surface tracking-tight">
-                      Event Schedule &amp; Access
-                    </h3>
                   </div>
 
-                  {/* Logistics List */}
-                  <div className="space-y-4 text-xs">
-                    {/* Date */}
-                    <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-surface-container-low">
-                      <div className="w-8 h-8 rounded-xl bg-surface-white flex items-center justify-center text-primary shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[18px]">
-                          calendar_today
+                  {/* When and where, plus who can join */}
+                  <div className="space-y-2.5 text-sm">
+                    <p className="flex items-start gap-2.5 text-on-surface">
+                      <span className="material-symbols-outlined text-[18px] text-primary mt-0.5">event</span>
+                      <span>
+                        <span className="font-semibold">{formatDhakaDate(event.starts_at, { weekday: "short", year: undefined })}</span>
+                        {" · "}
+                        {formatDhakaTime(event.starts_at)} – {formatDhakaTime(event.ends_at)}
+                        {durationText(event.starts_at, event.ends_at) && (
+                          <span className="text-text-muted"> ({durationText(event.starts_at, event.ends_at)})</span>
+                        )}
+                      </span>
+                    </p>
+                    <p className="flex items-start gap-2.5 text-on-surface">
+                      <span className="material-symbols-outlined text-[18px] text-primary mt-0.5">location_on</span>
+                      <span>{event.venue}</span>
+                    </p>
+                    {!isCancelled && !isStarted && (
+                      <p className="flex items-start gap-2.5 text-text-muted text-xs">
+                        <span className="material-symbols-outlined text-[18px] text-primary">school</span>
+                        <span className="pt-0.5">
+                          Free · open to all JnU students. Registration closes when the event starts.
                         </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                          Date
-                        </span>
-                        <span className="font-bold text-on-surface text-xs leading-snug">
-                          {formatDhakaDate(event.starts_at)}
-                        </span>
-                      </div>
-                    </div>
+                      </p>
+                    )}
+                    {!isCancelled && !isStarted && (
+                      <button
+                        type="button"
+                        onClick={() => downloadCalendarFile(event)}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-border-subtle bg-surface-white text-primary text-xs font-semibold hover:bg-surface-lavender hover:shadow-md hover:-translate-y-0.5 transition-all"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">calendar_add_on</span>
+                        Add to calendar
+                      </button>
+                    )}
+                  </div>
 
-                    {/* Schedule / Time */}
-                    <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-surface-container-low">
-                      <div className="w-8 h-8 rounded-xl bg-surface-white flex items-center justify-center text-primary shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[18px]">
-                          schedule
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                          Schedule (Dhaka BST)
-                        </span>
-                        <span className="font-bold text-on-surface text-xs leading-snug">
-                          {formatDhakaTime(event.starts_at)} – {formatDhakaTime(event.ends_at)}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Venue */}
-                    <div className="flex items-start gap-3 p-3.5 rounded-2xl bg-surface-container-low">
-                      <div className="w-8 h-8 rounded-xl bg-surface-white flex items-center justify-center text-primary shrink-0 shadow-xs">
-                        <span className="material-symbols-outlined text-[18px]">
-                          location_on
-                        </span>
-                      </div>
-                      <div className="flex flex-col">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                          Venue Location
-                        </span>
-                        <span className="font-bold text-on-surface text-xs leading-snug">
-                          {event.venue}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Capacity Information */}
-                    <div className="p-3.5 rounded-2xl bg-surface-container-low space-y-2">
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-text-muted">
-                          Registration Capacity
-                        </span>
-                        <span className="font-bold text-on-surface">
-                          {isCancelled || isEnded
-                            ? `${registeredCount} registered`
-                            : hasCapacityLimit
-                              ? seatsLeftText(remainingSeats)
-                              : "Unlimited Capacity"}
-                        </span>
-                      </div>
-
-                      {hasCapacityLimit && (
-                        <>
+                  {/* Seats (not shown for a cancelled event: its message says it all) */}
+                  {!isCancelled && (
+                    isEnded ? (
+                      <p className="flex items-center gap-2 text-sm text-on-surface font-semibold">
+                        <span className="material-symbols-outlined text-[18px] text-primary">groups</span>
+                        {registeredCount} {registeredCount === 1 ? "student" : "students"} registered
+                      </p>
+                    ) : (
+                      <div className="p-4 rounded-2xl bg-surface-container-low space-y-2.5">
+                        <div className="flex items-center justify-between gap-3 text-sm">
+                          <span className="flex items-center gap-2 font-semibold text-on-surface">
+                            <span className="material-symbols-outlined text-[18px] text-primary">confirmation_number</span>
+                            {!hasCapacityLimit
+                              ? "No seat limit"
+                              : isFull
+                                ? "Full"
+                                : `${remainingSeats} of ${capacityTotal} ${capacityTotal === 1 ? "seat" : "seats"} left`}
+                          </span>
+                          <span className="text-xs text-text-muted">{registeredCount} registered</span>
+                        </div>
+                        {hasCapacityLimit && (
                           <div className="w-full h-2 rounded-full bg-surface-lavender overflow-hidden">
                             <div
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                isFull ? "bg-amber-600" : "bg-primary"
-                              }`}
+                              className={`h-full rounded-full transition-all duration-500 ${isFull ? "bg-amber-600" : "bg-primary"}`}
                               style={{ width: `${capacityPercent}%` }}
                             />
                           </div>
-                          <div className="flex items-center justify-between text-[11px] text-text-muted font-medium">
-                            <span>{registeredCount} registered</span>
-                            <span>{capacityTotal} total capacity</span>
-                          </div>
-                        </>
-                      )}
-                    </div>
-                  </div>
+                        )}
+                      </div>
+                    )
+                  )}
 
                   {/* ============================================================ */}
                   {/* RSVP ACTION BUTTON & STATE HANDLERS                          */}
@@ -1275,14 +1179,14 @@ export default function EventDetail() {
                     <div className="space-y-1">
                       <div className="flex items-center justify-between">
                         <h3 className="text-base font-bold text-on-surface">
-                          Event Rating Closed
+                          Rating closed
                         </h3>
                         <span className="px-2.5 py-0.5 rounded-full bg-surface-lavender text-text-muted text-[10px] font-bold uppercase tracking-wider">
                           Closed
                         </span>
                       </div>
                       <p className="text-xs text-text-muted">
-                        The 7-day post-event rating window for this event has concluded.
+                        Ratings close 7 days after an event ends.
                       </p>
                     </div>
 
@@ -1321,14 +1225,7 @@ export default function EventDetail() {
                     aria-label="Event attendee rating summary"
                     className="bg-surface-white rounded-3xl p-6 sm:p-7 shadow-xs border border-border-subtle space-y-3"
                   >
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
-                        Attendee Consensus
-                      </span>
-                      <h3 className="text-base font-bold text-on-surface">
-                        Event Rating Summary
-                      </h3>
-                    </div>
+                    <h3 className="text-base font-bold text-on-surface">Ratings</h3>
                     <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-surface-container-low">
                       <div className="flex items-center gap-1.5">
                         <span className="text-amber-500 text-[20px] leading-none">★</span>
@@ -1339,9 +1236,61 @@ export default function EventDetail() {
                       <div className="flex flex-col border-l border-border-subtle pl-3">
                         <StarRating value={Number(event.average_rating)} readOnly size="sm" />
                         <span className="text-[11px] text-text-muted font-medium mt-0.5">
-                          Based on {event.rating_count} {event.rating_count === 1 ? "verified attendee rating" : "verified attendee ratings"}
+                          from {event.rating_count} {event.rating_count === 1 ? "student who attended" : "students who attended"}
                         </span>
                       </div>
+                    </div>
+                  </section>
+                )}
+
+              </div>
+
+              {/* Details below the photo (left on desktop, after Registration on a phone) */}
+              <div className="lg:col-span-7 lg:col-start-1 lg:row-start-2 space-y-8">
+                {/* About This Event Description */}
+                <section className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xs border border-border-subtle space-y-4">
+                  <div className="flex items-center gap-2 text-primary font-bold text-xs uppercase tracking-wider">
+                    <span className="material-symbols-outlined text-[18px]">description</span>
+                    <span>About this Event</span>
+                  </div>
+
+                  <div className="text-xs sm:text-sm text-on-surface-variant leading-relaxed whitespace-pre-line">
+                    {event.description ? (
+                      event.description
+                    ) : (
+                      <p className="text-text-muted italic">
+                        No additional event description was provided by the organizing club.
+                      </p>
+                    )}
+                  </div>
+
+                  {/* Campus Participation Guidance (only while registration can still change) */}
+                  {!isCancelled && !isEnded && (
+                  <div className="pt-4 border-t border-border-subtle/60 flex items-start gap-3 text-xs text-text-muted">
+                    <span className="material-symbols-outlined text-primary text-[20px] shrink-0 mt-0.5">
+                      info
+                    </span>
+                    <p className="leading-normal">
+                      Register on JnUVerse to reserve a seat. If you can no longer attend, cancel your
+                      registration so another student can take the seat.
+                    </p>
+                  </div>
+                  )}
+                </section>
+
+                {/* Academic Policy Card — Stitch Design Alignment */}
+                {(isCompleted || hasValidRatingSummary) && (
+                  <section className="bg-surface-white rounded-3xl p-6 sm:p-7 shadow-xs border border-border-subtle flex items-start gap-4">
+                    <div className="w-10 h-10 rounded-2xl bg-surface-lavender text-primary-container flex items-center justify-center shrink-0 shadow-xs">
+                      <span className="material-symbols-outlined text-[22px]">policy</span>
+                    </div>
+                    <div className="flex flex-col">
+                      <h3 className="font-title-md text-sm sm:text-base text-on-surface font-bold">
+                        How ratings work
+                      </h3>
+                      <p className="text-xs text-text-muted mt-1 leading-relaxed">
+                        Ratings are 1 to 5 stars, with no written comments. Club operators see only the totals and how the ratings are spread, never who gave which rating.
+                      </p>
                     </div>
                   </section>
                 )}

@@ -305,6 +305,14 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Ongoing tab:** when nothing is running, "Nothing is happening right now" with "See upcoming events" (instead of a generic "No campus events found").
   - **Hover:** 25/25 (fixed the selected tab).
   - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings.
+- **Walkthrough screen 9: event page** (open, full, cancelled and ended events checked as a visitor, a student and an operator; the Stitch `student_event_feedback` export has no image, only text):
+  - **Said once:** the club name appeared 3 times, the place 3 times, the date and seats twice. Now the top has the club (linked to its page), status, title and one "date · time · place" line; the photo has nothing written on it; the bottom "Organized by" card is gone.
+  - **Registration card:** only seats and the action. "28 of 32 seats left" with a bar, "Full", "No seat limit"; "6 students registered" once ended; just the message when cancelled. On a phone it comes right after the photo (it was at the very bottom).
+  - **Plain words:** "STUDENT RSVP & LOGISTICS / Event Schedule & Access" → "Registration"; "ATTENDEE CONSENSUS / Event Rating Summary" → "Ratings"; "verified attendee ratings" → "students who attended"; "Back to Events Discovery" → "All events"; no "BST"; "Rating closed".
+  - **Bug fixed:** a 4.5 average showed five full stars; read-only stars now fill part of a star (shared `StarRating` component).
+  - **Cancelled badge:** solid red, as on the Events page.
+  - **Fuller Registration card** (Anik: it looked empty): a countdown chip ("Starts in 2 days" / "Happening now" / "Ended 4 days ago" / "Cancelled"); date, time and length ("3 hours") and the place; "Free · open to all JnU students. Registration closes when the event starts." (both checked against the backend); **Add to calendar** downloads an `.ics` file (checked: 3:00 PM Dhaka is written as 09:00 UTC, so calendars show the right time).
+  - **Checks:** lint and build; journeys 26/26 (register, cancel, rate); responsive visitor and student 72 screens, 0 findings; hover 12/12.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

@@ -124,8 +124,8 @@ export default function StarRating({
       >
         {[1, 2, 3, 4, 5].map((star) => {
           // Fraction handling for aggregate scores
-          const isFull = displayScore >= star;
-          const isPartial = displayScore > star - 1 && displayScore < star;
+          // How much of this star is filled: 1, 0, or a part (4.5 → the 5th star is half filled)
+          const fill = Math.max(0, Math.min(1, displayScore - (star - 1)));
 
           return (
             <span
@@ -133,17 +133,26 @@ export default function StarRating({
               className={`inline-flex items-center justify-center ${sizeClasses.btn}`}
               aria-hidden="true"
             >
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className={`${sizeClasses.svg} transition-colors duration-150 ${
-                  isFull || isPartial
-                    ? "fill-primary-container text-primary-container opacity-100"
-                    : "fill-outline-variant/30 text-outline-variant/30 opacity-30"
-                }`}
-              >
-                <path d={STAR_PATH} />
-              </svg>
+              <span className={`relative inline-block ${sizeClasses.svg}`}>
+                <svg
+                  viewBox="0 0 24 24"
+                  aria-hidden="true"
+                  className={`absolute inset-0 ${sizeClasses.svg} fill-outline-variant/30 text-outline-variant/30 opacity-30`}
+                >
+                  <path d={STAR_PATH} />
+                </svg>
+                {fill > 0 && (
+                  <span className="absolute inset-y-0 left-0 overflow-hidden" style={{ width: `${fill * 100}%` }}>
+                    <svg
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                      className={`${sizeClasses.svg} max-w-none fill-primary-container text-primary-container`}
+                    >
+                      <path d={STAR_PATH} />
+                    </svg>
+                  </span>
+                )}
+              </span>
             </span>
           );
         })}
