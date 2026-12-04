@@ -343,6 +343,12 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Modern popups** (Anik's choice): Register ("Confirm Event Registration", with the date, time and place box) and Cancel ("Cancel Your Registration?") now use the same modern popup as unfollow: the event photo with a badge, centred text, two full-width buttons, a bottom sheet on a phone. The text stays as it was; the buttons now say "Register" and "Cancel registration" (Anik dropped "RSVP": the site says register everywhere else; the operator pages' "RSVP" wording is for screens 22 and 24).
   - **Not chosen:** toasts instead of the green bar, and the rating card wording.
   - **Checks:** lint and build; journeys 26/26 (register, cancel, rate); responsive student 36 screens, 0 findings; hover on the event page.
+- **Walkthrough screen 15: My Clubs** (tested as Anik: request → withdraw, leave popup, unfollow):
+  - **Hero banner with animation** (Anik's request): the home page's soft lavender style with the text centred and 13 club-type icons floating behind it across the whole banner, fainter near the text; on a phone only two faint corner icons stay. (A first version with the student's own club logos was replaced at Anik's request.) Anik: the icons now follow the mouse: near the cursor they are drawn toward it and grow slightly, and glide back when it leaves (tested with a real mouse: the nearest icon moved 30 px toward it and back to 0).
+  - **Useful second button:** "Details" opened the same page as "View Club"; it is now the membership action: **Leave club**, **Withdraw request** or **Request to join**.
+  - **Popups and toasts:** unfollow (as promised at screen 13), leave and withdraw ask first; every action shows the modern toast; errors no longer use the browser's `alert()`.
+  - **Consistency:** no "Verified" or "@handle"; "Member", "Request pending", "Memberships"; site footer; hover on every button (27/27, incl. the selected tab).
+  - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings. Nabil's step 3.6b added.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

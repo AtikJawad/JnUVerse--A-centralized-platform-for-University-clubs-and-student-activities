@@ -89,6 +89,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 3.3b | Sadia: hover over **Following**, then click it | It turns red and reads "Unfollow"; a popup asks "Unfollow …? Are you sure you want to unfollow?"; Cancel keeps following, Unfollow stops it. Same on Explore Clubs | |
 | 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request Membership | |
 | 3.5 | Nafis: Sports Club page | Note "You were removed from this club…" | |
+| 3.6b | Anik: **My Clubs** | A hero banner with the text centred and club-type icons floating behind it; cards without "Verified" or "@handle"; buttons View Club + Leave club / Withdraw request / Request to join; unfollow asks first; each action shows a toast | |
 | 3.6 | Anik: Photography Society → **Leave Club** | Popup "Leave Photography Society?"; after confirming: "You left Photography Society."; My Clubs no longer lists it as joined | |
 
 ## 4. Events (student)
