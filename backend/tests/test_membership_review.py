@@ -27,7 +27,7 @@ def test_lists_show_only_the_right_status(api, login, club, student):
     as_user(api, login, "op@example.com")
     req = api.get(f"{base(club)}/membership-requests/")
     assert req.status_code == 200 and [m["student_id"] for m in req.data["results"]] == ["B220305051"]
-    assert set(req.data["results"][0]) == {"id", "student_id", "name", "department", "batch",
+    assert set(req.data["results"][0]) == {"id", "student_id", "name", "department", "batch", "avatar",
                                             "status", "requested_at", "reviewed_at"}
     mem = api.get(f"{base(club)}/members/")
     assert [m["student_id"] for m in mem.data["results"]] == ["B220305050"]

@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { interestsAPI, extractErrorMessage } from "../services/api";
+import { interestIcon } from "../utils/interestIcons";
 
 /**
  * InterestPicker — Week 7 Stage 2 (reused for students in Stage 3)
@@ -63,18 +64,21 @@ export default function InterestPicker({ value, onChange, disabled = false, labe
             aria-pressed={isOn}
             disabled={disabled}
             onClick={() => toggle(interest.id)}
-            className={`inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-semibold border transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border transition-all focus:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 disabled:opacity-60 hover:-translate-y-0.5 hover:shadow-sm ${
               isOn
-                ? "bg-primary text-white border-primary"
+                ? "bg-primary text-white border-primary hover:bg-primary-hover"
                 : "bg-surface-white text-on-surface border-border-subtle hover:bg-surface-lavender"
             }`}
           >
+            <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
+              {interestIcon(interest.name)}
+            </span>
+            {interest.name}
             {isOn && (
-              <span className="material-symbols-outlined text-[14px]" aria-hidden="true">
+              <span className="material-symbols-outlined text-[14px] -mr-0.5" aria-hidden="true">
                 check
               </span>
             )}
-            {interest.name}
           </button>
         );
       })}

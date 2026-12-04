@@ -190,6 +190,43 @@ paths:
               schema:
                 $ref: '#/components/schemas/MeResponse'
           description: ''
+    patch:
+      operationId: api_auth_me_partial_update
+      description: Students change their picture and short bio (showcase Phase 6).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PatchedProfileUpdate'
+      security:
+      - jwtAuth: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+          description: ''
+  /api/auth/me/password/:
+    post:
+      operationId: api_auth_me_password_create
+      description: POST /api/auth/me/password/ — change your own password (any signed-in
+        account).
+      tags:
+      - api
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordChange'
+        required: true
+      security:
+      - jwtAuth: []
+      responses:
+        '204':
+          description: No response body
   /api/auth/me/interests/:
     get:
       operationId: api_auth_me_interests_retrieve
@@ -2500,6 +2537,12 @@ components:
           nullable: true
         role:
           type: string
+        avatar:
+          type: string
+          nullable: true
+        bio:
+          type: string
+          nullable: true
         club:
           $ref: '#/components/schemas/Club'
       required:
@@ -2528,6 +2571,9 @@ components:
           readOnly: true
         batch:
           type: integer
+          readOnly: true
+        avatar:
+          type: string
           readOnly: true
         status:
           $ref: '#/components/schemas/MembershipStatusEnum'
@@ -3452,13 +3498,81 @@ components:
           readOnly: true
         role:
           $ref: '#/components/schemas/RoleEnum'
+        avatar:
+          type: string
+          nullable: true
+          readOnly: true
+        bio:
+          type: string
+          nullable: true
+          readOnly: true
       required:
+      - avatar
       - batch
+      - bio
       - department
       - email
       - id
       - name
       - student_id
+    PatchedProfileUpdate:
+      type: object
+      description: 'PATCH /api/auth/me/ (students): the picture and the short bio. Name,
+        ID, department and batch stay locked.'
+      properties:
+        avatar:
+          oneOf:
+          - $ref: '#/components/schemas/AvatarEnum'
+          - $ref: '#/components/schemas/BlankEnum'
+        bio:
+          type: string
+          maxLength: 160
+    AvatarEnum:
+      enum:
+      - m1
+      - m2
+      - m3
+      - m4
+      - m5
+      - m6
+      - f1
+      - f2
+      - f3
+      - f4
+      - f5
+      - f6
+      type: string
+      description: |-
+        * `m1` - Male student 1
+        * `m2` - Male student 2
+        * `m3` - Male student 3
+        * `m4` - Male student 4
+        * `m5` - Male student 5
+        * `m6` - Male student 6
+        * `f1` - Female student 1
+        * `f2` - Female student 2
+        * `f3` - Female student 3
+        * `f4` - Female student 4
+        * `f5` - Female student 5
+        * `f6` - Female student 6
+    PasswordChange:
+      type: object
+      description: 'POST /api/auth/me/password/: the current password, then the new one
+        twice (same rules as registration).'
+      properties:
+        current_password:
+          type: string
+          writeOnly: true
+        password:
+          type: string
+          writeOnly: true
+        password_confirm:
+          type: string
+          writeOnly: true
+      required:
+      - current_password
+      - password
+      - password_confirm
   securitySchemes:
     jwtAuth:
       type: http

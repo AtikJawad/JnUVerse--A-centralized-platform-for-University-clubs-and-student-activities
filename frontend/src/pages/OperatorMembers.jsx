@@ -6,6 +6,7 @@ import Navbar from "../components/Navbar";
 import LoadingState from "../components/LoadingState";
 import ClubLogo from "../components/ClubLogo";
 import DialogA11y from "../components/DialogA11y";
+import { avatarUrl } from "../utils/avatars";
 
 export default function OperatorMembers() {
   const { user } = useAuth();
@@ -464,9 +465,14 @@ export default function OperatorMembers() {
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-4 items-center">
                       {/* Col 1: Student Information */}
                       <div className="col-span-4 flex items-center gap-3">
-                        <div className="w-9 h-9 rounded-full bg-surface-lavender text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/10">
-                          {initials}
-                        </div>
+                        {/* the student's chosen picture, or their initials (walkthrough screen 12) */}
+                        {avatarUrl(member.avatar) ? (
+                          <img src={avatarUrl(member.avatar)} alt="" className="w-9 h-9 rounded-full shrink-0" />
+                        ) : (
+                          <div className="w-9 h-9 rounded-full bg-surface-lavender text-primary font-bold text-xs flex items-center justify-center shrink-0 border border-primary/10">
+                            {initials}
+                          </div>
+                        )}
                         <div className="flex flex-col min-w-0">
                           <div className="flex items-center gap-2">
                             <span className="font-bold text-xs sm:text-sm text-on-surface group-hover:text-primary transition-colors truncate">
@@ -585,9 +591,13 @@ export default function OperatorMembers() {
 
             {/* Target Member Preview Card */}
             <div className="p-3 rounded-xl bg-[#F8F9FD] border border-border-subtle mb-5 flex items-center gap-3">
-              <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0">
-                {getInitials(memberToRemove.name)}
-              </div>
+              {avatarUrl(memberToRemove.avatar) ? (
+                <img src={avatarUrl(memberToRemove.avatar)} alt="" className="w-9 h-9 rounded-full shrink-0" />
+              ) : (
+                <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold text-xs flex items-center justify-center shrink-0">
+                  {getInitials(memberToRemove.name)}
+                </div>
+              )}
               <div className="flex flex-col min-w-0">
                 <span className="font-bold text-xs text-on-surface truncate">
                   {memberToRemove.name}

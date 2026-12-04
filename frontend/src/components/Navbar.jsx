@@ -3,6 +3,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
 import ClubLogo from "./ClubLogo";
+import Avatar from "./Avatar";
 
 /**
  * Navbar Component — JnUVerse Stitch Reference Design
@@ -307,7 +308,14 @@ export default function Navbar() {
 
               {/* User Details Stack & Profile Icon (operators: club profile; students: /profile) */}
               {(() => {
-                const identity = (
+                // students: just their picture (walkthrough screen 12); operators: club name + logo as before
+                const identity = !ownClubPath ? (
+                  <Avatar
+                    avatar={user?.avatar}
+                    name={getUserDisplayName()}
+                    className={`w-9 h-9 ${isProfilePage ? "ring-2 ring-primary/40" : ""}`}
+                  />
+                ) : (
                   <>
                     <div className={`flex lg:hidden ${ownClubPath ? "" : "xl:flex"} flex-col text-right`}>
                       <span className="text-xs font-bold text-on-surface leading-tight truncate max-w-[170px]">
@@ -336,8 +344,8 @@ export default function Navbar() {
                     title={ownClubPath ? `${getUserDisplayName()} — club profile` : "Your profile and interests"}
                     aria-label={ownClubPath ? `${getUserDisplayName()} — club profile` : `${getUserDisplayName()} — profile and interests`}
                     aria-current={isProfilePage ? "page" : undefined}
-                    className={`hidden md:flex items-center gap-2.5 pl-3 pr-1 py-1 rounded-full transition-colors ${
-                      isProfilePage ? "bg-surface-lavender" : "hover:bg-surface-lavender/70"
+                    className={`hidden md:flex items-center gap-2.5 ${ownClubPath ? "pl-3 pr-1" : "p-1"} py-1 rounded-full transition-all hover:shadow-md ${
+                      isProfilePage ? "bg-surface-lavender hover:bg-surface-variant" : "hover:bg-surface-lavender/70"
                     }`}
                   >
                     {identity}
@@ -573,9 +581,12 @@ export default function Navbar() {
 
           {isAuthenticated && (
             <div className="pt-3 border-t border-surface-lavender flex items-center justify-between">
-              <div className="flex flex-col">
-                <span className="text-xs font-bold text-on-surface">{getUserDisplayName()}</span>
-                <span className="text-[11px] text-text-muted">{getUserSecondaryText()}</span>
+              <div className="flex items-center gap-2.5">
+                {user?.role === "student" && <Avatar avatar={user?.avatar} name={getUserDisplayName()} className="w-9 h-9" />}
+                <div className="flex flex-col">
+                  <span className="text-xs font-bold text-on-surface">{getUserDisplayName()}</span>
+                  <span className="text-[11px] text-text-muted">{getUserSecondaryText()}</span>
+                </div>
               </div>
               <button
                 type="button"

@@ -325,6 +325,13 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Consistency:** no "Verified" or "@handle" on suggestion cards; plain words ("4 Active Subscriptions" and "campus radar" removed, "View Society Profile" → card link, "Approved Member" → "Member"); "6:00 PM" times; footer.
   - **Phone:** "Tap a star" sits under the stars instead of wrapping beside them.
   - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 40/40 (signed in; `walkthrough/hover-check.mjs` now accepts `LOGIN`).
+- **Walkthrough screen 12: profile and interests** (Anik kept the account details layout):
+  - **Profile picture** (Anik's request): 12 cartoon students drawn as SVG (6 male, 6 female incl. two with hijab; previews approved after one redraw in a more animated style). Students pick one on `/profile` (or keep their initials). It shows in the navbar (students: picture only, the name and batch were removed), the dashboard hero, the profile and the operator's Members page.
+  - **Profile edit** (Anik's request): a short bio ("About me", 160 characters) and **Change password** (current + new twice, same rules as registration). Name, student ID, department, batch and email stay locked (verified JnU records).
+  - **Backend (made by Anik, handoff `frontend/docs/backend-handoff/showcase/PHASE_6_PROFILE_EDIT.md`):** `StudentProfile.avatar` and `bio` (migration `accounts 0003`), `PATCH /api/auth/me/`, `POST /api/auth/me/password/` (rate limited), `avatar` on member lists; 21 new tests, suite 452; OpenAPI spec updated. With Anik's go-ahead: migration run on the shared database before the push, and the 19 showcase students got pictures (`students.csv` → `avatar`; `seed_showcase` sets them and keeps a student's own choice).
+  - **Interests:** an icon on every chip (shared with the club page), "You have unsaved changes." while not saved, a full-width Save on a phone.
+  - **Also:** hover on every button (selected chips, navbar picture, Back to Dashboard, campus activity), site footer.
+  - **Checks:** lint and build; journeys 26/26 (the profile check now ignores chip icons); `audit:api` every spec operation called; responsive student and operator, 0 findings.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

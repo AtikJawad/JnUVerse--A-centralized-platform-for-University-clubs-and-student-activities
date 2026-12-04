@@ -300,17 +300,24 @@ class Command(BaseCommand):
         joined = {s["email"].lower(): self.ago(days=110 - 2 * n) for n, s in registered}
         users = self.ensure_users(list(joined.items()), User.Role.STUDENT, password)
         existing = {p.user_id: p for p in StudentProfile.objects.filter(user__in=list(users.values()))}
-        new_profiles, profiles = [], {}
+        new_profiles, profiles, pictured = [], {}, []
         for _, s in registered:
             user = users[s["email"].lower()]
             profile = existing.get(user.pk)
+            avatar = (s.get("avatar") or "").strip()
             if profile is None:
                 profile = StudentProfile(
                     user=user, jnu_student_id=s["student_id"].strip().upper(), full_name=s["full_name"],
-                    department=s["department"], batch=int(s["batch"]), verified_at=joined[user.email])
+                    department=s["department"], batch=int(s["batch"]), verified_at=joined[user.email],
+                    avatar=avatar)
                 new_profiles.append(profile)
+            elif avatar and not profile.avatar:
+                profile.avatar = avatar  # a picture the student chose themselves is never replaced
+                pictured.append(profile)
             profiles[s["key"]] = profile
         StudentProfile.objects.bulk_create(new_profiles)
+        if pictured:
+            StudentProfile.objects.bulk_update(pictured, ["avatar"])
         self.set_interests(StudentProfile.interests, [p.pk for p in profiles.values()], {
             profiles[s["key"]].pk: pick_interests([i for i in s["interests"].split(";") if i.strip()])
             for _, s in registered})

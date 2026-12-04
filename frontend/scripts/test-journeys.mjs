@@ -145,7 +145,7 @@ try {
     const interests = (await apiGet("/api/auth/me/interests/", student.access)).interests.map((i) => i.name).sort();
     await open("/profile", "Your Interests");
     await waitFor(() => page.eval("document.querySelectorAll('[role=group] button').length > 0"));
-    const pressed = (await page.eval("[...document.querySelectorAll('[role=group] button[aria-pressed=true]')].map(b => b.textContent.replace('check','').trim())")).sort();
+    const pressed = (await page.eval("[...document.querySelectorAll('[role=group] button[aria-pressed=true]')].map(b => [...b.childNodes].filter(n => !(n.classList && n.classList.contains('material-symbols-outlined'))).map(n => n.textContent).join('').trim())")).sort();
     check(J, "Profile shows the saved interests as selected", JSON.stringify(pressed) === JSON.stringify(interests), interests.join(", "));
   }
 

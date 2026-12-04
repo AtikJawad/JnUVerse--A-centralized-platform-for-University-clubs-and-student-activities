@@ -75,6 +75,11 @@ class Interest(models.Model):
         return self.name
 
 
+# Profile pictures: 12 drawn student avatars shipped with the frontend (public/avatars/<key>.svg).
+AVATAR_CHOICES = [(f"m{i}", f"Male student {i}") for i in range(1, 7)] + [(f"f{i}", f"Female student {i}") for i in range(1, 7)]
+BIO_MAX_LENGTH = 160
+
+
 class StudentProfile(models.Model):
     id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
     user = models.OneToOneField(User, on_delete=models.CASCADE, related_name="student_profile")
@@ -84,6 +89,8 @@ class StudentProfile(models.Model):
     batch = models.PositiveSmallIntegerField(validators=[MinValueValidator(1)])
     interests = models.ManyToManyField(Interest, blank=True, related_name="students")
     verified_at = models.DateTimeField(default=timezone.now)
+    avatar = models.CharField(max_length=4, choices=AVATAR_CHOICES, blank=True)  # chosen by the student; "" = none
+    bio = models.CharField(max_length=BIO_MAX_LENGTH, blank=True)  # short "About me"
 
     def __str__(self):
         return f"{self.jnu_student_id} - {self.full_name}"

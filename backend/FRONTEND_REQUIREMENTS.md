@@ -61,6 +61,9 @@ The frontend keeps automated checks read-only. Known writes so far (all on `[DEM
   - **Images:** 26 images uploaded to the Supabase bucket. An earlier attempt the same day stalled on a dropped connection and was rolled back; its 26 unused uploads were deleted.
   - **Kept:** the second Atik Gmail account, `tes…@student.jnu.ac.bd` and the one older logo file from 10 Nov.
   - **Checks since then** (`audit:api`, `test:resilience`, `test:journeys`, `audit:roles` against the live site) were read-only; the demo states were checked unchanged afterwards.
+- **2026-12-04, showcase Phase 6, profile picture and bio (Anik's go-ahead):**
+  - **Migration:** `migrate accounts 0003` was run on the shared database **before** the code was pushed. It adds two empty columns, `accounts_studentprofile.avatar` and `bio`; the old code ignored them (live API and site checked: 200).
+  - **Pictures:** the 19 registered showcase students got the avatar from `students.csv` (a one-off update of `avatar` only, for profiles without a picture; nothing else changed). `seed_showcase` now sets them too, and never replaces a picture a student chose.
 - **2026-12-01, showcase Phase 6, club cover photo (Anik's go-ahead):**
   - **Migration:** `migrate clubs 0005` was run on the shared database **before** the code was pushed. It adds the empty column `clubs_club.cover_image`; the old code ignored it.
   - **Covers:** after Render deployed `71273ff`, `seed_showcase --allow-remote` (no reset) attached the 6 club cover photos (uploaded to the Supabase bucket). All other counts were unchanged.
@@ -207,6 +210,7 @@ The system supports **exactly two roles**:
     ```
 
 ### 4. Authenticated Session Retrieval
+- **Students (showcase Phase 6):** `avatar` (`"m1"`…`"f6"` or `null`) and `bio`; change them with `PATCH /api/auth/me/` `{avatar?, bio?}`. Anyone signed in: `POST /api/auth/me/password/` `{current_password, password, password_confirm}` → 204.
 - **Endpoint:** `GET /api/auth/me/`
 - **Headers:** `Authorization: Bearer <access_token>`
 - **Response:** Current user details. If user is a `club_operator`, includes nested `club` object:
@@ -219,6 +223,8 @@ The system supports **exactly two roles**:
     "department": null,
     "batch": null,
     "role": "club_operator",
+    "avatar": null,
+    "bio": null,
     "club": {
       "id": "uuid",
       "name": "JnU Research Society",
@@ -401,4 +407,5 @@ Current settings as used by the frontend (updated 2026-11-28):
 - **2026-12-01 (showcase Phase 4):** New command `seed_showcase` (`apps/accounts/management/commands/`) and `tests/test_seed_showcase.py` (6 tests; suite 418 passed). New files only. Tested on a local PostgreSQL; nothing written to the shared database. Note: `data/student_records_sample.csv` holds three team members' real student IDs, which may clash with the showcase records on the shared database (checked read-only in Phase 5). Details: `frontend/docs/backend-handoff/showcase/PHASE_4_SEED_COMMAND.md`.
 - **2026-12-01 (showcase Phase 5, live load):** The shared database now holds only the showcase data (see "Changes Made on the Shared Database"). `seed_showcase` was made faster for remote runs (batched writes: 376 database calls, about 3 minutes; connection keep-alives; progress lines) and gained `--skip-images`, a remote image-storage guard and older-account clean-up in `--remove-legacy` (suite 420 passed). Live checks: `audit:api` 64/64, `test:resilience` 9/9, `test:journeys` 26/26, `audit:roles` 120/120. Details: `frontend/docs/backend-handoff/showcase/PHASE_5_LIVE_LOAD.md`.
 - **2026-12-01 (showcase Phase 6, session 1):** Frontend fixes from the screen walkthrough (21 findings). The rate-limit response (429) now shows "Too many attempts. Please wait N seconds and try again."; the wait comes from `Retry-After`, or from the number in `detail` when the browser cannot read the header across origins. To use the header directly, add `Retry-After` to the CORS exposed headers (optional). Data: Anik's interests in `backend/data/showcase/students.csv` gained Sports and Environment. No API change.
+- **2026-12-04 (showcase Phase 6, profile edit):** **API addition:** students choose a profile picture (12 drawn avatars, keys `m1`–`f6`) and a short bio with `PATCH /api/auth/me/`; anyone signed in changes their password with `POST /api/auth/me/password/` (rate limited); `avatar` and `bio` on `/api/auth/me/`, `avatar` on the operator member lists (migration `accounts 0003`, 21 tests, suite 452; migration and the showcase students' pictures applied to the shared database with Anik's go-ahead). Made by Anik with notice to the backend; see `frontend/docs/backend-handoff/showcase/PHASE_6_PROFILE_EDIT.md`.
 - **2026-12-01 (showcase Phase 6, club cover photo):** **API addition:** `cover` on clubs, and `PUT`/`DELETE /api/clubs/{slug}/cover/` (migration `clubs 0005`, 8 tests, suite 431). Made by Anik with notice to the backend; see `frontend/docs/backend-handoff/showcase/PHASE_6_CLUB_COVER.md`. The frontend shows covers on the club page, the featured club on Explore Clubs and the home page, with upload, replace and remove in Edit Profile.

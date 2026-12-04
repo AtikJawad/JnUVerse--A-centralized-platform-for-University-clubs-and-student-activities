@@ -7,7 +7,7 @@ from apps.clubs.models import Club
 from config.images import club_logo_url
 
 from .constants import DEPARTMENTS
-from .models import StudentProfile, User, ValidStudentRecord, Interest
+from .models import StudentProfile, User, ValidStudentRecord, Interest, AVATAR_CHOICES, BIO_MAX_LENGTH
 
 
 def _check_passwords(attrs):
@@ -24,10 +24,12 @@ class UserSerializer(serializers.ModelSerializer):
     name = serializers.SerializerMethodField()
     department = serializers.SerializerMethodField()
     batch = serializers.SerializerMethodField()
+    avatar = serializers.SerializerMethodField()
+    bio = serializers.SerializerMethodField()
 
     class Meta:
         model = User
-        fields = ["id", "email", "student_id", "name", "department", "batch", "role"]
+        fields = ["id", "email", "student_id", "name", "department", "batch", "role", "avatar", "bio"]
 
     def get_student_id(self, obj) -> str | None:
         p = getattr(obj, "student_profile", None)
@@ -43,6 +45,14 @@ class UserSerializer(serializers.ModelSerializer):
     def get_department(self, obj) -> str | None:
         p = getattr(obj, "student_profile", None)
         return p.department if p else None
+
+    def get_avatar(self, obj) -> str | None:
+        p = getattr(obj, "student_profile", None)
+        return (p.avatar or None) if p else None
+
+    def get_bio(self, obj) -> str | None:
+        p = getattr(obj, "student_profile", None)
+        return p.bio if p else None
 
     def get_batch(self, obj) -> int | None:
         p = getattr(obj, "student_profile", None)
@@ -173,3 +183,31 @@ class InterestListSerializer(serializers.Serializer):
 
 class InterestIdsSerializer(serializers.Serializer):
     interests = serializers.PrimaryKeyRelatedField(many=True, queryset=Interest.objects.all())
+
+class ProfileUpdateSerializer(serializers.Serializer):
+    """PATCH /api/auth/me/ (students): the picture and the short bio. Name, ID, department and batch stay locked."""
+
+    avatar = serializers.ChoiceField(choices=AVATAR_CHOICES, allow_blank=True, required=False)
+    bio = serializers.CharField(max_length=BIO_MAX_LENGTH, allow_blank=True, required=False, trim_whitespace=True)
+
+    def validate(self, attrs):
+        if not attrs:
+            raise serializers.ValidationError("Send avatar and/or bio.")
+        return attrs
+
+
+class PasswordChangeSerializer(serializers.Serializer):
+    """POST /api/auth/me/password/: the current password, then the new one twice (same rules as registration)."""
+
+    current_password = serializers.CharField(write_only=True)
+    password = serializers.CharField(write_only=True)
+    password_confirm = serializers.CharField(write_only=True)
+
+    def validate(self, attrs):
+        user = self.context["request"].user
+        if not user.check_password(attrs["current_password"]):
+            raise serializers.ValidationError({"current_password": ["Your current password is not correct."]})
+        _check_passwords(attrs)
+        if attrs["password"] == attrs["current_password"]:
+            raise serializers.ValidationError({"password": ["Choose a password different from your current one."]})
+        return attrs

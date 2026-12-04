@@ -12,6 +12,7 @@ import {
 } from "../components/dashboard/StudentDashboardSections";
 import { dashboardAPI, extractErrorMessage } from "../services/api";
 import { HeroTileFlank } from "../components/HeroTiles";
+import Avatar from "../components/Avatar";
 
 /**
  * Dashboard — Week 7 Stage 4
@@ -147,6 +148,11 @@ export default function Dashboard() {
             <HeroTileFlank side="right" />
 
             <div className="relative z-20 max-w-2xl mx-auto flex flex-col items-center text-center">
+              {isStudent && (
+                <Link to="/profile" title="Your profile" className="mb-4 rounded-full ring-4 ring-white/80 shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                  <Avatar avatar={user?.avatar} name={user?.name} className="w-20 h-20" textClass="text-2xl" />
+                </Link>
+              )}
               {profileChip && (
                 <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-surface-white/80 text-primary-container shadow-sm mb-5 text-xs font-bold">
                   <span className="material-symbols-outlined text-[16px]">school</span>

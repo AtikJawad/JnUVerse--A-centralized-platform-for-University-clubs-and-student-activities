@@ -53,3 +53,15 @@ def test_registration_is_limited(api, monkeypatch):
 def test_junk_login_bodies_do_not_crash_the_throttle(api):
     for body in ([], "text", {"identifier": None}, {"identifier": ["a"]}, {}):
         assert api.post(LOGIN, body, format="json").status_code in (400, 429)
+
+
+def test_password_change_is_rate_limited(api, login, monkeypatch):
+    """Guessing the current password is limited per signed-in user (showcase Phase 6)."""
+    from tests.helpers import make_student
+
+    monkeypatch.setitem(SimpleRateThrottle.THROTTLE_RATES, "password_change", "2/hour")
+    make_student()
+    api.credentials(HTTP_AUTHORIZATION=f"Bearer {login('s1@example.com').data['access']}")
+    body = {"current_password": "wrong-pass-1", "password": "Another-Pass-789", "password_confirm": "Another-Pass-789"}
+    codes = [api.post("/api/auth/me/password/", body, format="json").status_code for _ in range(3)]
+    assert codes == [400, 400, 429]

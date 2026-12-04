@@ -206,3 +206,21 @@ def test_remote_run_refuses_local_image_storage(monkeypatch):
     seed(password=PW, skip_images=True)
     assert Club.objects.count() == len(CLUBS) and not Club.objects.exclude(logo_image="").exists()
     assert not Event.objects.exclude(banner="").exists()
+
+
+@pytest.mark.django_db
+def test_students_get_their_avatar_but_a_chosen_one_is_kept():
+    """Showcase Phase 6: every registered showcase student has a picture from students.csv."""
+    from apps.accounts.models import StudentProfile
+
+    seed(password=PW)
+    profiles = StudentProfile.objects.filter(jnu_student_id__startswith="B")
+    assert profiles.exists() and not profiles.filter(avatar="").exists()
+    anik = StudentProfile.objects.get(full_name="Anik Khondokar")
+    assert anik.avatar == "m1"
+    anik.avatar = "f5"  # the student picks another picture
+    anik.save()
+    StudentProfile.objects.filter(full_name="Atik Jawad").update(avatar="")
+    seed(password=PW)  # reload: the chosen picture stays, an empty one is filled in
+    assert StudentProfile.objects.get(full_name="Anik Khondokar").avatar == "f5"
+    assert StudentProfile.objects.get(full_name="Atik Jawad").avatar == "m2"

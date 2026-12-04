@@ -215,6 +215,7 @@ REST_FRAMEWORK = {
         "login": env("THROTTLE_LOGIN", "30/min"),                      # per IP
         "login_identifier": env("THROTTLE_LOGIN_IDENTIFIER", "10/min"),  # per account
         "register": env("THROTTLE_REGISTER", "20/hour"),               # per IP
+        "password_change": env("THROTTLE_PASSWORD_CHANGE", "10/hour"),  # per signed-in user
     },
     # Number of proxies in front of the app (leave unset unless you know it; see docs/SECURITY_REVIEW.md).
     "NUM_PROXIES": int(env("THROTTLE_NUM_PROXIES")) if env("THROTTLE_NUM_PROXIES") else None,

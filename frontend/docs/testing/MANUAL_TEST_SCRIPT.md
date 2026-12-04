@@ -75,7 +75,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 2.3 | Register with a mismatched ID/email | "Student ID and email do not match a valid JnU student record." | |
 | 2.4 | Log in as the new student | Dashboard with "Choose your interests" prompt | |
 | 2.5 | Pick 3 interests → Save | Confirmation; suggestions appear under "Find your community." | |
-| 2.6 | `/profile` → change interests → Discard, then Clear all → Save | Discard restores; Clear all saves empty; prompt returns on the dashboard | |
+| 2.6 | `/profile` → change interests → Discard, then Clear all → Save | "You have unsaved changes." while editing; Discard restores; Clear all saves empty; prompt returns on the dashboard | |
+| 2.7 | `/profile` → **Change picture** → pick one → Save picture; then **Add a bio** → Save bio | The picture appears on the profile, in the navbar (picture only) and in the dashboard hero; the bio shows under the name | |
+| 2.8 | `/profile` → Change password with a wrong current password, then with the right one (then change it back) | Wrong: "Your current password is not correct."; right: "Your password has been changed…"; signing in works with the new password | |
 | 2.7 | Log in as Nafis → Skip for now → reload | Prompt stays hidden for Nafis in this browser | |
 
 ## 3. Club engagement (student)

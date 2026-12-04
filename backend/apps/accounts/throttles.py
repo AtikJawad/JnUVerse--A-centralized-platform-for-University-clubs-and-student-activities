@@ -5,7 +5,7 @@ THROTTLE_LOGIN_IDENTIFIER, THROTTLE_REGISTER). Exceeding a limit returns 429 wit
 """
 import hashlib
 
-from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle
+from rest_framework.throttling import AnonRateThrottle, SimpleRateThrottle, UserRateThrottle
 
 
 class LoginIPThrottle(AnonRateThrottle):
@@ -28,3 +28,9 @@ class LoginIdentifierThrottle(SimpleRateThrottle):
 
 class RegistrationThrottle(AnonRateThrottle):
     scope = "register"
+
+
+class PasswordChangeThrottle(UserRateThrottle):
+    """Limits password-change attempts per signed-in user (guessing the current password)."""
+
+    scope = "password_change"

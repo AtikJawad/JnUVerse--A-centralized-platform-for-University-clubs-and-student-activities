@@ -11,6 +11,7 @@ import ImageUploadField from "../components/ImageUploadField";
 import ReportModal from "../components/ReportModal";
 import { getClubTheme } from "../utils/clubCategory";
 import { bannerStyle } from "../utils/banner";
+import { interestIcon } from "../utils/interestIcons";
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const COVER_MAX_BYTES = 5 * 1024 * 1024;
@@ -35,12 +36,6 @@ const splitLead = (text = "") => {
   const t = text.trim();
   const m = t.match(/^.+?[.!?](?=\s|$)/);
   return m ? [m[0], t.slice(m[0].length).trim()] : [t, ""];
-};
-const INTEREST_ICONS = {
-  Technology: "memory", Programming: "code", Robotics: "precision_manufacturing", Research: "biotech",
-  Debate: "record_voice_over", Cultural: "theater_comedy", Music: "music_note", Photography: "photo_camera",
-  Literature: "menu_book", Sports: "sports_soccer", "Social Service": "volunteer_activism",
-  Entrepreneurship: "business_center", Environment: "eco",
 };
 
 // Notice Board timeline: date block and "2 weeks ago" (walkthrough screen 7)
@@ -899,7 +894,7 @@ export default function ClubDetail() {
                                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold ${getClubTheme(club).iconBg}`}
                                 >
                                   <span className="material-symbols-outlined text-[16px]" aria-hidden="true">
-                                    {INTEREST_ICONS[interest.name] || "interests"}
+                                    {interestIcon(interest.name)}
                                   </span>
                                   {interest.name}
                                 </li>

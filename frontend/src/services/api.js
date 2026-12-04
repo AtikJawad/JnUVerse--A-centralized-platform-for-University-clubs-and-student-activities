@@ -501,6 +501,12 @@ export const authAPI = {
    * Endpoint: GET /api/auth/departments/
    */
   getDepartments: () => api.get("/api/auth/departments/"),
+
+  /** Students: change the profile picture and/or short bio. PATCH /api/auth/me/ {avatar?, bio?} */
+  updateProfile: (data) => api.patch("/api/auth/me/", data),
+
+  /** Change your own password. POST /api/auth/me/password/ {current_password, password, password_confirm} → 204 */
+  changePassword: (data) => api.post("/api/auth/me/password/", data),
 };
 
 /**

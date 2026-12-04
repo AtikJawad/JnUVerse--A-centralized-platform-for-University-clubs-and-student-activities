@@ -8,11 +8,11 @@ from rest_framework_simplejwt.tokens import RefreshToken
 from drf_spectacular.utils import extend_schema, inline_serializer
 from rest_framework import serializers
 
-from .serializers import ClubRegistrationSerializer, ClubSerializer, StudentRegistrationSerializer, UserSerializer, LoginSerializer, InterestIdsSerializer, InterestListSerializer
+from .serializers import ClubRegistrationSerializer, ClubSerializer, StudentRegistrationSerializer, UserSerializer, LoginSerializer, InterestIdsSerializer, InterestListSerializer, ProfileUpdateSerializer, PasswordChangeSerializer
 from .constants import DEPARTMENTS
 from .models import Interest
 from .permissions import IsStudent
-from .throttles import LoginIPThrottle, LoginIdentifierThrottle, RegistrationThrottle
+from .throttles import LoginIPThrottle, LoginIdentifierThrottle, PasswordChangeThrottle, RegistrationThrottle
 
 class StudentRegisterView(APIView):
     authentication_classes = []
@@ -83,13 +83,42 @@ class MeView(APIView):
         "student_id": serializers.CharField(allow_null=True), "name": serializers.CharField(),
         "department": serializers.CharField(allow_null=True),
         "batch": serializers.IntegerField(allow_null=True),
-        "role": serializers.CharField(), "club": ClubSerializer(required=False)}))
+        "role": serializers.CharField(), "avatar": serializers.CharField(allow_null=True),
+        "bio": serializers.CharField(allow_null=True), "club": ClubSerializer(required=False)}))
     
     def get(self, request):
         data = UserSerializer(request.user).data
         if hasattr(request.user, "club"):
             data["club"] = ClubSerializer(request.user.club).data
         return Response(data)
+
+    @extend_schema(request=ProfileUpdateSerializer, responses=UserSerializer)
+    def patch(self, request):
+        """Students change their picture and short bio (showcase Phase 6)."""
+        profile = getattr(request.user, "student_profile", None)
+        if profile is None:
+            return Response({"detail": "Only students have a profile picture and bio."}, status=status.HTTP_403_FORBIDDEN)
+        serializer = ProfileUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        for field, value in serializer.validated_data.items():
+            setattr(profile, field, value)
+        profile.save(update_fields=list(serializer.validated_data))
+        return Response(UserSerializer(request.user).data)
+
+
+class PasswordChangeView(APIView):
+    """POST /api/auth/me/password/ — change your own password (any signed-in account)."""
+
+    permission_classes = [IsAuthenticated]
+    throttle_classes = [PasswordChangeThrottle]
+
+    @extend_schema(request=PasswordChangeSerializer, responses={204: None})
+    def post(self, request):
+        serializer = PasswordChangeSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        request.user.set_password(serializer.validated_data["password"])
+        request.user.save(update_fields=["password"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 class DepartmentListView(APIView):
