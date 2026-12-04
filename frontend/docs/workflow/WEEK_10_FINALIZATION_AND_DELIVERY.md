@@ -349,6 +349,12 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Popups and toasts:** unfollow (as promised at screen 13), leave and withdraw ask first; every action shows the modern toast; errors no longer use the browser's `alert()`.
   - **Consistency:** no "Verified" or "@handle"; "Member", "Request pending", "Memberships"; site footer; hover on every button (27/27, incl. the selected tab).
   - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings. Nabil's step 3.6b added.
+- **Walkthrough screen 16: Notifications** (page and bell dropdown):
+  - **Grouped by date** like Stitch: Today, This week, Earlier.
+  - **Short times:** "3d ago" this week, "Nov 26" after (it showed "Nov 26, 2026 • 09:31 PM BST"); the exact time on hover, without "BST".
+  - **Where it opens:** "View notice →", "View event →" or "View My Clubs →" under each (clicking opens the club notice or the event, checked).
+  - **Club on its own line:** "Robotics & Automation Club: CSE students: ROS seminar starts soon" became a small club line plus the title, on the page and in the bell, so titles are no longer cut off. Helpers in `utils/notificationText.js`.
+  - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 26/26 (fixed the selected tab).
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

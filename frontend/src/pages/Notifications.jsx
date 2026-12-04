@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
+import { dateGroup, openLabel, shortTime, splitNotification } from "../utils/notificationText";
 import { notificationsAPI, noticesAPI, extractErrorMessage } from "../services/api";
 
 /**
@@ -22,40 +23,12 @@ function formatDhakaTimestamp(isoString) {
 
   const timePart = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     hour12: true,
   }).format(date);
 
-  return `${datePart} • ${timePart} BST`;
-}
-
-/**
- * Format ISO timestamps to relative time strings with Asia/Dhaka fallback.
- * e.g., "Just now", "5m ago", "2h ago", "3d ago", or "Nov 4, 2026"
- */
-function formatRelativeTime(isoString) {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return "";
-
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-
-  if (diffMs < 0) return "Just now";
-  const diffSec = Math.floor(diffMs / 1000);
-  if (diffSec < 60) return "Just now";
-
-  const diffMin = Math.floor(diffSec / 60);
-  if (diffMin < 60) return `${diffMin}m ago`;
-
-  const diffHours = Math.floor(diffMin / 60);
-  if (diffHours < 24) return `${diffHours}h ago`;
-
-  const diffDays = Math.floor(diffHours / 24);
-  if (diffDays < 7) return `${diffDays}d ago`;
-
-  return formatDhakaTimestamp(isoString);
+  return `${datePart} • ${timePart}`;
 }
 
 /**
@@ -611,7 +584,7 @@ export default function Notifications() {
                 onClick={() => handleFilterChange("all")}
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   activeFilter === "all"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-primary text-white shadow-xs hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface hover:text-primary"
                 }`}
               >
@@ -632,7 +605,7 @@ export default function Notifications() {
                 onClick={() => handleFilterChange("unread")}
                 className={`flex items-center gap-2 px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   activeFilter === "unread"
-                    ? "bg-primary text-white shadow-xs"
+                    ? "bg-primary text-white shadow-xs hover:bg-primary-hover hover:shadow-md"
                     : "text-on-surface hover:text-primary"
                 }`}
               >
@@ -722,11 +695,20 @@ export default function Notifications() {
               )}
             </div>
           ) : (
-            /* Notification Items List */
+            /* Notification items, grouped Today / This week / Earlier (walkthrough screen 16) */
+            <div className="flex flex-col gap-6">
+              {["Today", "This week", "Earlier"].map((group) => {
+                const items = notifications.filter((n) => dateGroup(n.created_at) === group);
+                if (items.length === 0) return null;
+                return (
+                  <section key={group} aria-label={group} className="flex flex-col gap-2.5">
+                    <h2 className="px-2 text-[11px] font-bold uppercase tracking-wider text-text-muted">{group}</h2>
             <div className="bg-surface-white rounded-3xl border border-border-subtle shadow-xs overflow-hidden divide-y divide-border-subtle/70">
-              {notifications.map((notif) => {
+              {items.map((notif) => {
                 const visuals = getNotificationVisuals(notif.type);
                 const isItemInFlight = inFlightIds.has(notif.id);
+                const { club, title } = splitNotification(notif);
+                const open = openLabel(notif.type, user?.role);
 
                 return (
                   <div
@@ -757,6 +739,7 @@ export default function Notifications() {
 
                     {/* Content Section */}
                     <div className="flex-1 min-w-0 space-y-1">
+                      {club && <p className="text-[11px] font-semibold text-primary truncate">{club}</p>}
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2 min-w-0">
                           <span
@@ -766,7 +749,7 @@ export default function Notifications() {
                                 : "font-semibold text-on-surface-variant"
                             }`}
                           >
-                            {notif.title}
+                            {title}
                           </span>
                           <span
                             className={`px-2 py-0.5 rounded-full text-[10px] font-bold border shrink-0 hidden sm:inline-block ${visuals.badgeClass}`}
@@ -780,7 +763,7 @@ export default function Notifications() {
                           className="text-[11px] text-text-muted shrink-0 font-medium"
                           title={formatDhakaTimestamp(notif.created_at)}
                         >
-                          {formatRelativeTime(notif.created_at)}
+                          {shortTime(notif.created_at)}
                         </span>
                       </div>
 
@@ -788,6 +771,12 @@ export default function Notifications() {
                       <p className="text-xs text-text-muted leading-relaxed line-clamp-2">
                         {notif.message}
                       </p>
+                      {open && (
+                        <span className="inline-flex items-center gap-1 pt-1 text-xs font-bold text-primary group-hover:underline">
+                          {open}
+                          <span className="material-symbols-outlined text-[15px] transition-transform group-hover:translate-x-0.5">arrow_forward</span>
+                        </span>
+                      )}
                     </div>
 
                     {/* Unread Indicator & Accessible Standalone Action */}
@@ -814,6 +803,10 @@ export default function Notifications() {
                       )}
                     </div>
                   </div>
+                );
+              })}
+            </div>
+                  </section>
                 );
               })}
             </div>

@@ -1,3 +1,4 @@
+import { splitNotification } from "../utils/notificationText";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
@@ -565,6 +566,9 @@ export default function NotificationBell() {
 
                       {/* Content */}
                       <div className="flex-1 min-w-0">
+                        {splitNotification(notif).club && (
+                          <p className="text-[10px] font-semibold text-primary truncate">{splitNotification(notif).club}</p>
+                        )}
                         <div className="flex items-center justify-between gap-1">
                           <span
                             className={`text-xs truncate ${
@@ -573,7 +577,7 @@ export default function NotificationBell() {
                                 : "font-semibold text-on-surface-variant"
                             }`}
                           >
-                            {notif.title}
+                            {splitNotification(notif).title}
                           </span>
                           <span className="text-[10px] text-text-muted shrink-0">
                             {formatRelativeTime(notif.created_at)}
