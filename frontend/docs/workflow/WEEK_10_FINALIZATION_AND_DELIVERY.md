@@ -360,6 +360,7 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Activity level and a tip:** "Getting started" (0–4), "Active" (5–9) or "Very active" (10+), a bar showing how many points to the next level, and one tip chosen from the student's own numbers.
   - **"Rate recent events" goes to the ratings:** it opens the dashboard's "Rate your recent events" section (it used to open the top of the dashboard). It is hidden when there is nothing to rate.
   - **Footer** like the other student pages.
+  - **No report number:** the small line above the heading says "Your activity report" (it said "Report 4 · Your activity report"; Anik: a student never sees Reports 1–3 and 5, so the number meant nothing to them).
   - **Checks:** lint and build; journeys 26/26 (the score check now reads the number in the ring); responsive student 36 screens, 0 findings; hover 19/19; "Rate now" lands on the ratings section (checked).
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.

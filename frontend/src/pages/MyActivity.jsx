@@ -202,7 +202,7 @@ export default function MyActivity() {
             <div>
               <div className="flex items-center gap-2 mb-1">
                 <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
-                <span className="text-[11px] uppercase tracking-wider text-primary font-bold">Report 4 · Your activity report</span>
+                <span className="text-[11px] uppercase tracking-wider text-primary font-bold">Your activity report</span>
               </div>
               <h1 className="text-[32px] leading-10 sm:text-[44px] sm:leading-[52px] font-bold text-on-surface tracking-tight">
                 Your campus activity.
