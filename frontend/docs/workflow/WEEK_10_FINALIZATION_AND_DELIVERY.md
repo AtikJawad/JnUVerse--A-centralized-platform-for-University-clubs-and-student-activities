@@ -332,6 +332,13 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Interests:** an icon on every chip (shared with the club page), "You have unsaved changes." while not saved, a full-width Save on a phone.
   - **Also:** hover on every button (selected chips, navbar picture, Back to Dashboard, campus activity), site footer.
   - **Checks:** lint and build; journeys 26/26 (the profile check now ignores chip icons); `audit:api` every spec operation called; responsive student and operator, 0 findings.
+- **Walkthrough screen 13: club page as a student** (follow, unfollow, request, withdraw, leave and report tested as Anik; the report form checks "Choose a reason."):
+  - **"Are you sure?" popups** (Anik also asked for one on unfollow): a JnUVerse-styled `ConfirmDialog` for Unfollow, Withdraw request and Leave club, each with its own words. It replaces the browser's plain confirm box, which used one message for both. Explore Clubs asks before unfollowing too.
+  - **Unfollow on hover:** the "Following" button turns red and reads "Unfollow" (Anik kept this button as it is).
+  - **Modern popup and toasts** (Anik): the confirm popup is a centred card that pops in over a blurred backdrop (a bottom sheet on a phone), with the club's logo and an action badge and two full-width buttons. Follow, unfollow, request, withdraw and leave show a new toast: club logo with a status badge, a bold title ("You're following Sports Club") and a short line, a close button and a 4-second countdown; it closes itself. Explore Clubs uses the same toasts.
+  - **Clear messages:** "Request sent. Sports Club will review it." (was "…submitted to the executive committee!"), "Your request was withdrawn." / "You left Robotics & Automation Club." (was "Your membership status with this society has been updated.").
+  - **Same words as the dashboard:** "Member", "Request pending", "Withdraw request".
+  - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 19/19. Nabil's steps 3.2, 3.3, 3.3b and 3.6 updated.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

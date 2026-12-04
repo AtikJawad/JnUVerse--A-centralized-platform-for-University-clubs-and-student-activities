@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import api, { extractErrorMessage } from "../services/api";
 import Navbar from "../components/Navbar";
 import ClubLogo from "../components/ClubLogo";
+import ConfirmDialog from "../components/ConfirmDialog";
+import Toast from "../components/Toast";
 import InterestTags from "../components/InterestTags";
 import { HERO_TILES_LEFT, HERO_TILES_RIGHT, HeroTile } from "../components/HeroTiles";
 import { getClubTheme, interestNames } from "../utils/clubCategory";
@@ -93,7 +95,17 @@ export default function ExploreClubs() {
   };
 
   // Follow / Unfollow Toggle
-  const handleFollowToggle = async (club) => {
+  // Unfollow asks first (walkthrough screen 13); following stays one click
+  const [unfollowTarget, setUnfollowTarget] = useState(null);
+  const handleFollowToggle = (club) => {
+    if (isAuthenticated && user?.role === "student" && club.is_following) {
+      setUnfollowTarget(club);
+      return;
+    }
+    runFollowToggle(club);
+  };
+
+  const runFollowToggle = async (club) => {
     if (!isAuthenticated) {
       navigate("/login", { state: { from: { pathname: "/clubs" } } });
       return;
@@ -104,7 +116,6 @@ export default function ExploreClubs() {
         type: "info",
         text: "Club operators cannot follow societies. Please log in with a Student account.",
       });
-      setTimeout(() => setFeedbackMessage(null), 4000);
       return;
     }
 
@@ -125,6 +136,7 @@ export default function ExploreClubs() {
               : c
           )
         );
+        setFeedbackMessage({ type: "info", title: `Unfollowed ${club.name}`, text: "You won't get its updates any more.", image: club.logo });
       } else {
         const res = await api.post(`/api/clubs/${slug}/follow/`);
         const updatedCount = res.data?.follower_count ?? (club.follower_count || 0) + 1;
@@ -139,13 +151,13 @@ export default function ExploreClubs() {
               : c
           )
         );
+        setFeedbackMessage({ type: "success", title: `You're following ${club.name}`, text: "You'll get its updates and follower notices.", image: club.logo });
       }
     } catch (err) {
       setFeedbackMessage({
         type: "error",
         text: extractErrorMessage(err, "Failed to update follow status."),
       });
-      setTimeout(() => setFeedbackMessage(null), 4000);
     } finally {
       setFollowLoading((prev) => ({ ...prev, [slug]: false }));
     }
@@ -196,33 +208,33 @@ export default function ExploreClubs() {
   return (
     <div className="min-h-screen bg-canvas-base text-on-surface antialiased flex flex-col justify-between selection:bg-surface-variant selection:text-primary">
       <Navbar />
+      {unfollowTarget && (
+        <ConfirmDialog
+          icon="notifications_off"
+          image={unfollowTarget.logo}
+          title={`Unfollow ${unfollowTarget.name}?`}
+          body="Are you sure you want to unfollow? You will stop getting this club's updates and follower notices. You can follow again at any time."
+          confirmLabel="Unfollow"
+          busy={Boolean(followLoading[unfollowTarget.slug])}
+          onConfirm={async () => {
+            await runFollowToggle(unfollowTarget);
+            setUnfollowTarget(null);
+          }}
+          onCancel={() => setUnfollowTarget(null)}
+        />
+      )}
 
       <main className="w-full pt-20 bg-canvas-base flex-1">
         {/* Floating Feedback Notification */}
         {feedbackMessage && (
-          <div className="fixed top-24 right-6 z-50 max-w-md animate-fadeIn">
-            <div
-              className={`p-4 rounded-2xl shadow-lg border flex items-center gap-3 ${
-                feedbackMessage.type === "error"
-                  ? "bg-error-container text-on-error-container border-error/30"
-                  : "bg-surface-white text-on-surface border-border-subtle"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {feedbackMessage.type === "error" ? "error" : "info"}
-              </span>
-              <p className="text-xs font-semibold leading-relaxed flex-1">
-                {feedbackMessage.text}
-              </p>
-              <button
-                type="button"
-                onClick={() => setFeedbackMessage(null)}
-                className="text-text-muted hover:text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[16px]">close</span>
-              </button>
-            </div>
-          </div>
+          <Toast
+            key={feedbackMessage.text}
+            type={feedbackMessage.type === "error" ? "error" : feedbackMessage.type === "success" ? "success" : "info"}
+            title={feedbackMessage.title}
+            message={feedbackMessage.text}
+            image={feedbackMessage.image}
+            onClose={() => setFeedbackMessage(null)}
+          />
         )}
 
         {/* Top Atmospheric Gradient Canvas with Ambient Blobs */}

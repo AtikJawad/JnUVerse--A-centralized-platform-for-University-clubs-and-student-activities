@@ -84,11 +84,12 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
 | 3.1 | Sadia: Follow the suggested club (Photography Society) on the dashboard | Button becomes "Following"; after reloading, the club appears in "Your communities." as a card with a "Following" chip and its next event | |
-| 3.2 | Sadia: **Join** Photography Society | "Pending"; operator of that club sees the request | |
-| 3.3 | Sadia: club page → Withdraw request (confirm) | Back to "Request Membership" | |
+| 3.2 | Sadia: **Join** Photography Society | "Request sent. Photography Society will review it."; the card shows "Request pending"; the operator of that club sees the request | |
+| 3.3 | Sadia: club page → **Withdraw request** | A JnUVerse popup "Withdraw your request?" (Cancel closes it); after confirming: "Your request was withdrawn." and back to "Request Membership" | |
+| 3.3b | Sadia: hover over **Following**, then click it | It turns red and reads "Unfollow"; a popup asks "Unfollow …? Are you sure you want to unfollow?"; Cancel keeps following, Unfollow stops it. Same on Explore Clubs | |
 | 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request Membership | |
 | 3.5 | Nafis: Sports Club page | Note "You were removed from this club…" | |
-| 3.6 | Anik: Photography Society → Leave Club (confirm) | Membership ends; My Clubs no longer lists it as joined | |
+| 3.6 | Anik: Photography Society → **Leave Club** | Popup "Leave Photography Society?"; after confirming: "You left Photography Society."; My Clubs no longer lists it as joined | |
 
 ## 4. Events (student)
 | # | Step | Expected | Result |

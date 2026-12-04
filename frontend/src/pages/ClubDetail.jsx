@@ -9,6 +9,8 @@ import ClubLogo from "../components/ClubLogo";
 import InterestPicker from "../components/InterestPicker";
 import ImageUploadField from "../components/ImageUploadField";
 import ReportModal from "../components/ReportModal";
+import ConfirmDialog from "../components/ConfirmDialog";
+import Toast from "../components/Toast";
 import { getClubTheme } from "../utils/clubCategory";
 import { bannerStyle } from "../utils/banner";
 import { interestIcon } from "../utils/interestIcons";
@@ -166,6 +168,7 @@ export default function ClubDetail() {
   // Operator Edit State
   const [isEditing, setIsEditing] = useState(false);
   const [showReport, setShowReport] = useState(false);
+  const [confirmAction, setConfirmAction] = useState(null); // "unfollow" | "leave" | "withdraw" (walkthrough screen 13)
   const [upcomingEvents, setUpcomingEvents] = useState(null); // null = loading
   const [expandedNotices, setExpandedNotices] = useState(() => new Set()); // "Read more"
 
@@ -425,26 +428,21 @@ export default function ClubDetail() {
       return;
     }
 
+    if (club.is_following) {
+      setConfirmAction("unfollow");
+      return;
+    }
+
     setFollowLoading(true);
     try {
-      if (club.is_following) {
-        await api.delete(`/api/clubs/${slug}/follow/`);
-        setClub((prev) => ({
-          ...prev,
-          is_following: false,
-          follower_count: Math.max(0, (prev.follower_count || 1) - 1),
-        }));
-        setFeedback({ type: "success", text: `You unfollowed ${club.name}.` });
-      } else {
-        const res = await api.post(`/api/clubs/${slug}/follow/`);
-        const count = res.data?.follower_count ?? (club.follower_count || 0) + 1;
-        setClub((prev) => ({
-          ...prev,
-          is_following: true,
-          follower_count: count,
-        }));
-        setFeedback({ type: "success", text: `You are now following ${club.name}!` });
-      }
+      const res = await api.post(`/api/clubs/${slug}/follow/`);
+      const count = res.data?.follower_count ?? (club.follower_count || 0) + 1;
+      setClub((prev) => ({
+        ...prev,
+        is_following: true,
+        follower_count: count,
+      }));
+      setFeedback({ type: "success", title: `You're following ${club.name}`, text: "You'll get its updates and follower notices.", image: club.logo });
     } catch (err) {
       setFeedback({
         type: "error",
@@ -452,6 +450,25 @@ export default function ClubDetail() {
       });
     } finally {
       setFollowLoading(false);
+    }
+  };
+
+  // Unfollow after "Are you sure?" (walkthrough screen 13)
+  const doUnfollow = async () => {
+    setFollowLoading(true);
+    try {
+      await api.delete(`/api/clubs/${slug}/follow/`);
+      setClub((prev) => ({
+        ...prev,
+        is_following: false,
+        follower_count: Math.max(0, (prev.follower_count || 1) - 1),
+      }));
+      setFeedback({ type: "info", title: `Unfollowed ${club.name}`, text: "You won't get its updates any more.", image: club.logo });
+    } catch (err) {
+      setFeedback({ type: "error", text: extractErrorMessage(err, "Failed to update follow status.") });
+    } finally {
+      setFollowLoading(false);
+      setConfirmAction(null);
     }
   };
 
@@ -474,10 +491,7 @@ export default function ClubDetail() {
     try {
       const res = await api.post(`/api/clubs/${slug}/membership/`);
       setMembershipStatus(res.data?.status || "pending");
-      setFeedback({
-        type: "success",
-        text: "Your membership application has been submitted to the executive committee!",
-      });
+      setFeedback({ type: "success", title: "Request sent", text: `${club.name} will review it.`, image: club.logo });
     } catch (err) {
       setFeedback({
         type: "error",
@@ -489,19 +503,21 @@ export default function ClubDetail() {
   };
 
   // Handle Cancel / Leave Membership
-  const handleCancelMembership = async () => {
-    if (!window.confirm("Are you sure you want to withdraw your membership or application?")) {
-      return;
-    }
+  const handleCancelMembership = () => {
+    setConfirmAction(membershipStatus === "approved" ? "leave" : "withdraw");
+  };
 
+  const doCancelMembership = async () => {
+    const wasMember = membershipStatus === "approved";
     setMembershipLoading(true);
     try {
       await api.delete(`/api/clubs/${slug}/membership/`);
       setMembershipStatus("left");
-      setFeedback({
-        type: "info",
-        text: "Your membership status with this society has been updated.",
-      });
+      setFeedback(
+        wasMember
+          ? { type: "info", title: `You left ${club.name}`, text: "You can ask to join again at any time.", image: club.logo }
+          : { type: "info", title: "Request withdrawn", text: `Your request to join ${club.name} was cancelled.`, image: club.logo }
+      );
     } catch (err) {
       setFeedback({
         type: "error",
@@ -509,6 +525,7 @@ export default function ClubDetail() {
       });
     } finally {
       setMembershipLoading(false);
+      setConfirmAction(null);
     }
   };
 
@@ -581,33 +598,16 @@ export default function ClubDetail() {
       <Navbar />
 
       <main className="w-full pt-20 bg-canvas-base flex-1">
-        {/* Floating Notification Banner */}
+        {/* Toast (walkthrough screen 13) */}
         {feedback && (
-          <div className="fixed top-24 right-6 z-50 max-w-md animate-fadeIn">
-            <div
-              className={`p-4 rounded-2xl shadow-lg border flex items-center gap-3 ${
-                feedback.type === "error"
-                  ? "bg-error-container text-on-error-container border-error/30"
-                  : feedback.type === "success"
-                  ? "bg-emerald-50 text-emerald-800 border-emerald-200"
-                  : "bg-surface-white text-on-surface border-border-subtle"
-              }`}
-            >
-              <span className="material-symbols-outlined text-[20px]">
-                {feedback.type === "error" ? "error" : feedback.type === "success" ? "check_circle" : "info"}
-              </span>
-              <p className="text-xs font-semibold leading-relaxed flex-1">
-                {feedback.text}
-              </p>
-              <button
-                type="button"
-                onClick={() => setFeedback(null)}
-                className="text-text-muted hover:text-on-surface"
-              >
-                <span className="material-symbols-outlined text-[16px]">close</span>
-              </button>
-            </div>
-          </div>
+          <Toast
+            key={`${feedback.title || ""}${feedback.text}`}
+            type={feedback.type === "error" ? "error" : feedback.type === "success" ? "success" : "info"}
+            title={feedback.title}
+            message={feedback.text}
+            image={feedback.image}
+            onClose={() => setFeedback(null)}
+          />
         )}
 
         <div className="max-w-[1360px] w-full mx-auto px-4 sm:px-6 lg:px-12 py-8 flex flex-col gap-8">
@@ -666,6 +666,43 @@ export default function ClubDetail() {
                   </Link>
                 </div>
               </header>
+
+              {confirmAction === "unfollow" && (
+                <ConfirmDialog
+                  icon="notifications_off"
+                  image={club.logo}
+                  title={`Unfollow ${club.name}?`}
+                  body="Are you sure you want to unfollow? You will stop getting this club's updates and follower notices. You can follow again at any time."
+                  confirmLabel="Unfollow"
+                  busy={followLoading}
+                  onConfirm={doUnfollow}
+                  onCancel={() => setConfirmAction(null)}
+                />
+              )}
+              {confirmAction === "leave" && (
+                <ConfirmDialog
+                  icon="logout"
+                  image={club.logo}
+                  title={`Leave ${club.name}?`}
+                  body="You will stop getting member-only notices, and you will need to ask again if you want to rejoin."
+                  confirmLabel="Leave club"
+                  busy={membershipLoading}
+                  onConfirm={doCancelMembership}
+                  onCancel={() => setConfirmAction(null)}
+                />
+              )}
+              {confirmAction === "withdraw" && (
+                <ConfirmDialog
+                  icon="undo"
+                  image={club.logo}
+                  title="Withdraw your request?"
+                  body={`Your request to join ${club.name} will be cancelled. You can ask again later.`}
+                  confirmLabel="Withdraw request"
+                  busy={membershipLoading}
+                  onConfirm={doCancelMembership}
+                  onCancel={() => setConfirmAction(null)}
+                />
+              )}
 
               {showReport && (
                 <ReportModal
@@ -1278,16 +1315,26 @@ export default function ClubDetail() {
                           type="button"
                           onClick={handleFollowToggle}
                           disabled={followLoading}
-                          className={`w-full py-2.5 px-4 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 shadow-xs ${
+                          aria-label={club.is_following ? `Following ${club.name}. Click to unfollow` : `Follow ${club.name}`}
+                          className={`group/follow w-full py-2.5 px-4 rounded-full text-xs font-semibold transition-all flex items-center justify-center gap-1.5 shadow-xs hover:shadow-md ${
                             club.is_following
-                              ? "bg-surface-lavender hover:bg-surface-variant text-primary"
+                              ? "bg-surface-lavender text-primary hover:bg-rose-50 hover:text-rose-600"
                               : "bg-surface-white hover:bg-surface-lavender text-on-surface border border-border-subtle"
                           }`}
                         >
-                          <span className="material-symbols-outlined text-[16px]">
-                            {club.is_following ? "check" : "add"}
-                          </span>
-                          <span>{club.is_following ? "Following" : "Follow club"}</span>
+                          {club.is_following ? (
+                            <>
+                              <span className="material-symbols-outlined text-[16px] group-hover/follow:hidden">check</span>
+                              <span className="material-symbols-outlined text-[16px] hidden group-hover/follow:inline">close</span>
+                              <span className="group-hover/follow:hidden">Following</span>
+                              <span className="hidden group-hover/follow:inline">Unfollow</span>
+                            </>
+                          ) : (
+                            <>
+                              <span className="material-symbols-outlined text-[16px]">add</span>
+                              <span>Follow club</span>
+                            </>
+                          )}
                         </button>
 
                         {/* Membership Action Controls */}
@@ -1295,13 +1342,13 @@ export default function ClubDetail() {
                           <div className="flex items-center justify-between p-3 rounded-xl bg-emerald-50 border border-emerald-200">
                             <span className="text-xs font-bold text-emerald-800 flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[16px]">check_circle</span>
-                              Enrolled Member
+                              Member
                             </span>
                             <button
                               type="button"
                               onClick={handleCancelMembership}
                               disabled={membershipLoading}
-                              className="min-h-6 px-2 py-1 rounded-full text-[11px] font-semibold text-rose-600 hover:underline"
+                              className="min-h-6 px-2 py-1 rounded-full text-[11px] font-semibold text-rose-600 hover:bg-rose-50 transition-colors"
                             >
                               Leave Club
                             </button>
@@ -1310,15 +1357,15 @@ export default function ClubDetail() {
                           <div className="flex items-center justify-between p-3 rounded-xl bg-amber-50 border border-amber-200">
                             <span className="text-xs font-bold text-amber-800 flex items-center gap-1.5">
                               <span className="material-symbols-outlined text-[16px]">hourglass_top</span>
-                              Application Pending
+                              Request pending
                             </span>
                             <button
                               type="button"
                               onClick={handleCancelMembership}
                               disabled={membershipLoading}
-                              className="text-[11px] font-semibold text-text-muted hover:text-rose-600"
+                              className="min-h-6 px-2 py-1 rounded-full text-[11px] font-semibold text-text-muted hover:text-rose-600 hover:bg-rose-50 transition-colors"
                             >
-                              Withdraw
+                              Withdraw request
                             </button>
                           </div>
                         ) : (
