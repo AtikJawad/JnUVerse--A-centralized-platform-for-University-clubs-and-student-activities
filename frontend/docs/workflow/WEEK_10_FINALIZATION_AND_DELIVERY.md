@@ -318,6 +318,13 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Words:** "We couldn't find that page." and "The link may be old or mistyped. Here's where you can go instead:".
   - **Hover and footer:** the faint "Explore clubs" hover now lifts like the other pages (9/9); the page has the same footer as Home.
   - **Checks:** lint and build; resilience 9/9 (updated for the new heading); responsive visitor 36 screens, 0 findings. Nabil's step 1.3 updated.
+- **Walkthrough screen 11: student dashboard** (signed in as Anik):
+  - **Hero:** personal and calm, in the home page style: "Welcome back, Anik." with a "Batch 18 · CSE" chip, "Your events, clubs and notices, all in one place.", Explore clubs / My Clubs. The old long pill ("Welcome back, Anik (Batch 18 • Computer Science and Engineering (CSE))") wrapped badly. Anik: the hero was too short → now as tall as the home hero, with **personal shortcut pills**: "Next: Annual Cultural Night · Mon, Dec 21" (or "Find an event to join"), "2 events to rate", "1 join request pending", "2 new notifications"; each opens its place and is hidden when there is nothing to show.
+  - **Order:** most useful first: your next events → rate your recent events → your communities → suggestions.
+  - **Your communities redesigned:** cover-photo cards like the home page, with a status chip (Member, Request pending, Following) and the club's next event ("Next: Robo Soccer Challenge · Mon, Dec 7"); the whole card opens the club.
+  - **Consistency:** no "Verified" or "@handle" on suggestion cards; plain words ("4 Active Subscriptions" and "campus radar" removed, "View Society Profile" → card link, "Approved Member" → "Member"); "6:00 PM" times; footer.
+  - **Phone:** "Tap a star" sits under the stars instead of wrapping beside them.
+  - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 40/40 (signed in; `walkthrough/hover-check.mjs` now accepts `LOGIN`).
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

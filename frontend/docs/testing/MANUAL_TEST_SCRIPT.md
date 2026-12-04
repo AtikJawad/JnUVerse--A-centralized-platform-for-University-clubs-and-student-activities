@@ -81,7 +81,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 3. Club engagement (student)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 3.1 | Sadia: Follow the suggested club (Photography Society) on the dashboard | Button becomes "Following"; club appears in "Your communities." | |
+| 3.1 | Sadia: Follow the suggested club (Photography Society) on the dashboard | Button becomes "Following"; after reloading, the club appears in "Your communities." as a card with a "Following" chip and its next event | |
 | 3.2 | Sadia: **Join** Photography Society | "Pending"; operator of that club sees the request | |
 | 3.3 | Sadia: club page → Withdraw request (confirm) | Back to "Request Membership" | |
 | 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request Membership | |

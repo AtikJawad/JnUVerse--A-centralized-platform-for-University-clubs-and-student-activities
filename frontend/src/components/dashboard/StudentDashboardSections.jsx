@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import api, { ratingsAPI, extractErrorMessage, fetchAllPages } from "../../services/api";
+import api, { eventsAPI, ratingsAPI, extractErrorMessage, fetchAllPages } from "../../services/api";
 import StarRating, { RATING_LABELS } from "../StarRating";
 import ClubLogo from "../ClubLogo";
 import InterestTags from "../InterestTags";
@@ -21,7 +21,7 @@ const CARD_SHADOW = "shadow-[0_4px_24px_rgba(43,52,185,0.04)]";
 const dhakaDate = (iso, options) =>
   iso ? new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", ...options }).format(new Date(iso)) : "";
 const formatDay = (iso) => dhakaDate(iso, { weekday: "short", month: "short", day: "numeric" });
-const formatTime = (iso) => dhakaDate(iso, { hour: "2-digit", minute: "2-digit", hour12: true });
+const formatTime = (iso) => dhakaDate(iso, { hour: "numeric", minute: "2-digit", hour12: true });
 
 /** Stitch section header: eyebrow dot, headline, optional count pill, description, meta action. */
 function SectionHeader({ id, eyebrow, title, badge, description, action }) {
@@ -114,7 +114,7 @@ function RatingPromptCard({ event, onRated }) {
           Ended {formatDay(event.ends_at)} · Rating closes {formatDay(closesAt)}
         </span>
       </div>
-      <div className="flex items-center gap-3 py-2 px-3 rounded-xl bg-canvas-base">
+      <div className="flex flex-col items-start sm:flex-row sm:items-center gap-1 sm:gap-3 py-2 px-3 rounded-xl bg-canvas-base">
         <StarRating
           value={rating}
           onChange={(val) => {
@@ -124,7 +124,7 @@ function RatingPromptCard({ event, onRated }) {
           disabled={submitting}
           size="md"
         />
-        <span className="text-xs font-semibold text-on-surface">
+        <span className="text-xs font-semibold text-on-surface pl-1 sm:pl-0">
           {rating > 0 ? RATING_LABELS[rating] : "Tap a star"}
         </span>
       </div>
@@ -226,15 +226,10 @@ function SuggestedClubCard({ club }) {
           >
             <span className="material-symbols-outlined text-[26px]">{theme.icon}</span>
           </ClubLogo>
-          <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full ${theme.pill} text-[11px] font-bold`}>
-            <span className="material-symbols-outlined text-[14px]">verified</span>
-            <span>Verified</span>
-          </span>
         </div>
         <Link to={`/clubs/${club.slug}`}>
-          <h3 className="text-xl font-bold text-on-surface group-hover:text-primary transition-colors">{club.name}</h3>
+          <h3 className="text-xl font-bold text-on-surface group-hover:text-primary transition-colors mb-2">{club.name}</h3>
         </Link>
-        <span className="text-[11px] font-bold tracking-wide text-text-muted block mb-2">@{club.slug}</span>
         <p className="text-[13px] leading-5 text-on-surface-variant line-clamp-3 mb-3">
           {club.description || "No description yet."}
         </p>
@@ -308,7 +303,7 @@ export function SuggestedClubs({ clubs, hasInterests }) {
         id="discovery-heading"
         eyebrow="Curated for your profile"
         title="Find your community."
-        description="Verified student clubs that match your interests and that you have not joined or followed yet."
+        description="Clubs that match your interests and that you have not joined or followed yet."
         action={<HeaderLink to="/clubs">View all clubs</HeaderLink>}
       />
 
@@ -349,14 +344,18 @@ export function SuggestedClubs({ clubs, hasInterests }) {
 /* 3. Your communities (joined, pending, followed clubs)               */
 /* ------------------------------------------------------------------ */
 
-const STATUS_PILL = {
-  approved: { label: "Approved Member", pill: "bg-emerald-50 text-emerald-800", dot: "bg-emerald-600" },
-  pending: { label: "Membership Pending", pill: "bg-amber-50 text-amber-800", dot: "bg-amber-500" },
-  following: { label: "Following Updates", pill: "bg-surface-lavender text-primary", dot: "bg-primary" },
-};
+// status chip: "Member", "Request pending" or "Following" (walkthrough screen 11)
+function communityStatus(club) {
+  if (club.my_membership === "approved")
+    return { label: club.is_following ? "Member · Following" : "Member", icon: "how_to_reg", pill: "bg-emerald-50 text-emerald-800" };
+  if (club.my_membership === "pending")
+    return { label: "Request pending", icon: "hourglass_top", pill: "bg-amber-50 text-amber-800" };
+  return { label: "Following", icon: "notifications_active", pill: "bg-surface-lavender text-primary" };
+}
 
 export function YourCommunities() {
   const [clubs, setClubs] = useState([]);
+  const [nextEvent, setNextEvent] = useState({}); // club slug -> its next published event
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -374,21 +373,36 @@ export function YourCommunities() {
       })
       .catch((err) => active && setError(extractErrorMessage(err, "Failed to load your communities.")))
       .finally(() => active && setLoading(false));
+    // one request for every club's next event (upcoming = not ended yet, soonest first)
+    eventsAPI
+      .getAll({ upcoming: "true", page_size: 50 })
+      .then((res) => {
+        if (!active) return;
+        const map = {};
+        (res.data?.results || [])
+          .filter((e) => e.status === "published")
+          .sort((a, b) => new Date(a.starts_at) - new Date(b.starts_at))
+          .forEach((e) => {
+            const slug = e.club?.slug;
+            if (slug && !map[slug]) map[slug] = e;
+          });
+        setNextEvent(map);
+      })
+      .catch(() => {});
     return () => {
       active = false;
     };
   }, []);
 
-  const visible = clubs.slice(0, 5);
+  const visible = clubs.slice(0, 6);
 
   return (
     <section id="my-clubs-section" aria-labelledby="communities-heading" className="flex flex-col gap-4 scroll-mt-24">
       <SectionHeader
         id="communities-heading"
         title="Your communities."
-        badge={!loading && !error && clubs.length > 0 ? `${clubs.length} Active Subscription${clubs.length === 1 ? "" : "s"}` : null}
-        description="Societies you actively participate in and clubs currently on your campus radar."
-        action={clubs.length > visible.length ? <HeaderLink to="/my-clubs">View all in My Clubs</HeaderLink> : null}
+        description="Clubs you joined or follow."
+        action={<HeaderLink to="/my-clubs">{clubs.length > visible.length ? "View all in My Clubs" : "My Clubs"}</HeaderLink>}
       />
 
       {loading && <p className="text-xs text-text-muted">Loading your communities...</p>}
@@ -412,46 +426,50 @@ export function YourCommunities() {
       )}
 
       {!loading && !error && visible.length > 0 && (
-        <div className="flex flex-col gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
           {visible.map((club) => {
             const theme = getClubTheme(club);
-            const status =
-              STATUS_PILL[club.my_membership === "approved" || club.my_membership === "pending" ? club.my_membership : "following"];
+            const status = communityStatus(club);
+            const next = nextEvent[club.slug];
+            const live = next && new Date(next.starts_at) <= new Date();
             return (
-              <div
+              <Link
                 key={club.slug}
-                className="bg-surface-white rounded-2xl p-5 shadow-[0_2px_12px_rgba(43,52,185,0.03)] hover:shadow-[0_8px_24px_rgba(43,52,185,0.06)] transition-all flex flex-col md:flex-row md:items-center justify-between gap-4"
+                to={`/clubs/${club.slug}`}
+                className={`group rounded-3xl bg-surface-white overflow-hidden ${CARD_SHADOW} hover:shadow-[0_16px_36px_rgba(43,52,185,0.1)] hover:-translate-y-1 transition-all flex flex-col`}
               >
-                <div className="flex items-start gap-4 min-w-0">
+                <div className="h-24 w-full bg-gradient-to-r from-primary to-primary-hover">
+                  {club.cover && <img src={club.cover} alt="" className="w-full h-full object-cover" loading="lazy" />}
+                </div>
+                <div className="px-5 pb-5 flex flex-col gap-3 flex-1">
                   <ClubLogo
                     src={club.logo}
                     name={club.name}
-                    className={`w-12 h-12 rounded-xl ${theme.iconBg} flex items-center justify-center flex-shrink-0 shadow-sm mt-0.5`}
+                    className={`-mt-7 w-14 h-14 shrink-0 rounded-2xl border-4 border-surface-white shadow-sm flex items-center justify-center ${theme.iconBg}`}
                   >
                     <span className="material-symbols-outlined text-[24px]">{theme.icon}</span>
                   </ClubLogo>
-                  <div className="flex flex-col min-w-0">
-                    <div className="flex flex-wrap items-center gap-2 mb-1">
-                      <span className="text-lg font-bold text-on-surface">{club.name}</span>
-                      <span className={`px-2.5 py-0.5 rounded-full ${status.pill} text-[11px] font-semibold flex items-center gap-1`}>
-                        <span className={`w-1.5 h-1.5 rounded-full ${status.dot}`} />
-                        {status.label}
-                        {club.my_membership && club.is_following ? " • Following" : ""}
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-base font-bold text-on-surface group-hover:text-primary truncate">{club.name}</h3>
+                    <span className={`self-start inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold ${status.pill}`}>
+                      <span className="material-symbols-outlined text-[14px]">{status.icon}</span>
+                      {status.label}
+                    </span>
+                  </div>
+                  <div className="mt-auto pt-3 border-t border-border-subtle text-xs flex items-start gap-2">
+                    <span className="material-symbols-outlined text-[16px] text-primary">event</span>
+                    {next ? (
+                      <span className="text-on-surface min-w-0">
+                        <span className="text-text-muted">{live ? "Happening now: " : "Next: "}</span>
+                        <span className="font-semibold">{next.title}</span>
+                        {!live && <span className="text-text-muted"> · {formatDay(next.starts_at)}</span>}
                       </span>
-                    </div>
-                    <p className="text-[13px] leading-5 text-text-muted max-w-2xl line-clamp-1">
-                      {club.description || "No description yet."}
-                    </p>
+                    ) : (
+                      <span className="text-text-muted">No upcoming events</span>
+                    )}
                   </div>
                 </div>
-                <Link
-                  to={`/clubs/${club.slug}`}
-                  className="self-end md:self-center flex-shrink-0 px-4 py-2 rounded-full text-primary text-xs font-bold hover:bg-surface-lavender transition-colors inline-flex items-center gap-1"
-                >
-                  <span>View Society Profile</span>
-                  <span className="material-symbols-outlined text-[16px]">chevron_right</span>
-                </Link>
-              </div>
+              </Link>
             );
           })}
         </div>

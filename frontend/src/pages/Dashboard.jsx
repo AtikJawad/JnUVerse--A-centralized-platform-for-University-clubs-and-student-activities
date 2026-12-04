@@ -17,16 +17,18 @@ import { HeroTileFlank } from "../components/HeroTiles";
  * Dashboard — Week 7 Stage 4
  *
  * Students: data from GET /api/dashboard/student/, laid out like Stitch
- * `jnuverse_student_dashboard_living_campus_experience`: hero → rating prompts (when any) →
- * "Find your community." → "Your communities." → upcoming events, plus the Stage 3 interests prompt.
+ * `jnuverse_student_dashboard_living_campus_experience`. Walkthrough screen 11 order: personal hero →
+ * your next events → rating prompts (when any) → "Your communities." → "Find your community.",
+ * plus the Stage 3 interests prompt.
  * Club operators are routed to OperatorDashboard (Stage 5) by RoleDashboard in App.jsx.
  */
 export default function Dashboard() {
   const { user } = useAuth();
   const isStudent = user?.role === "student";
   const firstName = user?.name ? user.name.split(" ")[0] : "Student";
-  const welcomeName =
-    isStudent && user?.batch ? `${firstName} (Batch ${user.batch}${user?.department ? ` • ${user.department}` : ""})` : user?.name || "Student";
+  // "Batch 18 · CSE": the department's short form when it has one in brackets
+  const deptShort = user?.department ? (user.department.match(/\(([^)]+)\)/)?.[1] || user.department) : "";
+  const profileChip = [user?.batch && `Batch ${user.batch}`, deptShort].filter(Boolean).join(" · ");
 
   const [dashboard, setDashboard] = useState(null);
   const [loading, setLoading] = useState(isStudent);
@@ -56,6 +58,34 @@ export default function Dashboard() {
   useEffect(() => {
     setPromptDismissed(isInterestsPromptDismissed(user?.id));
   }, [user?.id]);
+
+  // Personal shortcuts under the hero buttons (walkthrough screen 11); a pill with nothing to show is hidden
+  const nextEvent = dashboard?.next_events?.[0];
+  const counts = dashboard?.counts || {};
+  const shortcutDay = (iso) =>
+    new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", weekday: "short", month: "short", day: "numeric" }).format(new Date(iso));
+  const shortcuts = dashboard
+    ? [
+        nextEvent
+          ? { to: `/events/${nextEvent.id}`, icon: "event", text: `Next: ${nextEvent.title} · ${shortcutDay(nextEvent.starts_at)}` }
+          : { to: "/events", icon: "event", text: "Find an event to join" },
+        counts.events_to_rate > 0 && {
+          href: "#rate-events",
+          icon: "star",
+          text: `${counts.events_to_rate} ${counts.events_to_rate === 1 ? "event" : "events"} to rate`,
+        },
+        counts.pending_membership_requests > 0 && {
+          to: "/my-clubs",
+          icon: "hourglass_top",
+          text: `${counts.pending_membership_requests} join ${counts.pending_membership_requests === 1 ? "request" : "requests"} pending`,
+        },
+        counts.unread_notifications > 0 && {
+          to: "/notifications",
+          icon: "notifications",
+          text: `${counts.unread_notifications} new ${counts.unread_notifications === 1 ? "notification" : "notifications"}`,
+        },
+      ].filter(Boolean)
+    : [];
 
   const showInterestsPrompt = Boolean(dashboard) && dashboard.has_interests === false && !promptDismissed;
 
@@ -109,78 +139,69 @@ export default function Dashboard() {
             </div>
           )}
 
-          {/* 1. HERO SECTION — Stitch jnuverse_student_dashboard_living_campus_experience */}
-          <section className="relative w-full rounded-3xl bg-gradient-to-b from-surface-white via-surface-container-low/40 to-canvas-base p-6 sm:p-10 lg:p-12 overflow-hidden shadow-[0_4px_30px_rgba(43,52,185,0.04)]">
-            {/* Ambient Glow Behind Hero */}
-            <div className="absolute -top-24 left-1/2 -translate-x-1/2 w-[620px] h-[280px] bg-gradient-to-r from-secondary-fixed/40 via-surface-lavender to-transparent rounded-full blur-3xl pointer-events-none -z-0" />
-
-            {/* Left Flank Constellation Tiles (never overlaps center content) */}
+          {/* 1. HERO: personal and calm, same style as the public home page (walkthrough screen 11) */}
+          <section className="relative isolate w-full rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-b from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 px-6 py-10 sm:px-10 sm:py-14 lg:py-20 overflow-hidden shadow-elevated">
+            <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none -z-10" />
+            <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-secondary/15 blur-3xl pointer-events-none -z-10" />
             <HeroTileFlank side="left" />
-
-            {/* Right Flank Constellation Tiles (never overlaps center content) */}
             <HeroTileFlank side="right" />
 
-            {/* Hero Center Core Content */}
             <div className="relative z-20 max-w-2xl mx-auto flex flex-col items-center text-center">
-              {/* Eyebrow Pill */}
-              <div className="inline-flex flex-wrap justify-center items-center gap-2 px-4 py-1.5 rounded-full bg-surface-lavender text-primary-container shadow-sm mb-4">
-                <span className="w-2 h-2 rounded-full bg-primary-container animate-pulse" />
-                <span className="text-[11px] uppercase tracking-wider font-bold">Your Campus, Your Community</span>
-                <span className="text-text-muted">|</span>
-                <span className="text-[11px] font-semibold text-on-surface">✦ Welcome back, {welcomeName}</span>
-              </div>
-
-              {/* Main Headline (headline-lg) */}
-              <h1 className="text-[32px] leading-10 sm:text-[44px] sm:leading-[52px] font-bold text-on-surface tracking-tight mb-3">
-                Your campus life,{" "}
+              {profileChip && (
+                <span className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-surface-white/80 text-primary-container shadow-sm mb-5 text-xs font-bold">
+                  <span className="material-symbols-outlined text-[16px]">school</span>
+                  {profileChip}
+                </span>
+              )}
+              <h1 className="text-[32px] leading-10 sm:text-[44px] sm:leading-[52px] lg:text-[54px] lg:leading-[62px] font-bold text-on-surface tracking-tight mb-4">
+                Welcome back,{" "}
                 <span className="bg-gradient-to-r from-primary via-primary-container to-secondary-container bg-clip-text text-transparent">
-                  all in one place.
+                  {firstName}.
                 </span>
               </h1>
-
-              {/* Supporting Editorial Copy (body-lg) */}
-              <p className="text-[17px] leading-7 text-text-muted max-w-xl mx-auto mb-7">
-                Discover student clubs, connect with like-minded peers, and find the communities that make university life unforgettable.
+              <p className="text-[17px] leading-7 text-text-muted max-w-xl mx-auto mb-8">
+                Your events, clubs and notices, all in one place.
               </p>
-
-              {/* CTA Action Hub */}
               <div className="flex flex-wrap items-center justify-center gap-3.5">
-                {isStudent ? (
-                  <a
-                    href="#discovery-section"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-primary-container to-primary-hover text-on-primary text-sm font-bold shadow-[0_8px_20px_-4px_rgba(43,52,185,0.35)] hover:shadow-[0_12px_28px_-4px_rgba(43,52,185,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                  >
-                    <span>Explore Clubs</span>
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                  </a>
-                ) : (
-                  <Link
-                    to="/clubs"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-primary-container to-primary-hover text-on-primary text-sm font-bold shadow-[0_8px_20px_-4px_rgba(43,52,185,0.35)] hover:shadow-[0_12px_28px_-4px_rgba(43,52,185,0.45)] hover:-translate-y-0.5 active:translate-y-0 transition-all"
-                  >
-                    <span>Explore Clubs</span>
-                    <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
-                  </Link>
-                )}
-
-                {isStudent ? (
-                  <a
-                    href="#my-clubs-section"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-white text-on-surface text-sm font-semibold shadow-sm hover:shadow-md hover:bg-surface-lavender/50 transition-all"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-primary-container">groups</span>
-                    <span>My Communities</span>
-                  </a>
-                ) : user?.role === "club_operator" ? (
-                  <Link
-                    to="/operator/members"
-                    className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-white text-on-surface text-sm font-semibold shadow-sm hover:shadow-md hover:bg-surface-lavender/50 transition-all"
-                  >
-                    <span className="material-symbols-outlined text-[18px] text-primary-container">group</span>
-                    <span>Manage Members</span>
-                  </Link>
-                ) : null}
+                <Link
+                  to="/clubs"
+                  className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-primary-container to-primary-hover text-on-primary text-sm font-bold shadow-[0_8px_20px_-4px_rgba(43,52,185,0.35)] hover:shadow-[0_12px_28px_-4px_rgba(43,52,185,0.5)] hover:-translate-y-0.5 transition-all"
+                >
+                  <span>Explore clubs</span>
+                  <span className="material-symbols-outlined text-[18px]">arrow_forward</span>
+                </Link>
+                <Link
+                  to="/my-clubs"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-surface-white text-on-surface text-sm font-semibold shadow-sm hover:text-primary hover:shadow-md hover:-translate-y-0.5 transition-all"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-primary-container">groups</span>
+                  <span>My Clubs</span>
+                </Link>
               </div>
+
+              {shortcuts.length > 0 && (
+                <ul className="mt-8 flex flex-wrap items-center justify-center gap-2" aria-label="Your shortcuts">
+                  {shortcuts.map((item) => {
+                    const cls =
+                      "inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-surface-white/90 border border-white shadow-xs text-xs font-semibold text-on-surface hover:text-primary hover:shadow-md hover:-translate-y-0.5 transition-all max-w-full";
+                    const inner = (
+                      <>
+                        <span className="material-symbols-outlined text-[16px] text-primary shrink-0">{item.icon}</span>
+                        <span className="truncate">{item.text}</span>
+                      </>
+                    );
+                    return (
+                      <li key={item.text} className="max-w-full">
+                        {item.href ? (
+                          <a href={item.href} className={cls}>{inner}</a>
+                        ) : (
+                          <Link to={item.to} className={cls}>{inner}</Link>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              )}
             </div>
           </section>
 
@@ -202,23 +223,33 @@ export default function Dashboard() {
 
           {isStudent && !loading && !error && dashboard && (
             <>
+              {/* most useful first: your next events, ratings, your clubs, then suggestions */}
+              <UpcomingEvents
+                events={dashboard.next_events}
+                total={dashboard.counts?.events_registered_upcoming || 0}
+              />
               <RatingPrompts
                 events={dashboard.rating_prompts}
                 total={dashboard.counts?.events_to_rate || 0}
                 onRated={handleRated}
                 ratedMessage={ratedMessage}
               />
-              <SuggestedClubs clubs={dashboard.suggested_clubs} hasInterests={dashboard.has_interests} />
               <YourCommunities />
-              <UpcomingEvents
-                events={dashboard.next_events}
-                total={dashboard.counts?.events_registered_upcoming || 0}
-              />
+              <SuggestedClubs clubs={dashboard.suggested_clubs} hasInterests={dashboard.has_interests} />
             </>
           )}
 
         </div>
       </main>
+
+      <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
+            <p>Centralized Student &amp; Club Portal</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
