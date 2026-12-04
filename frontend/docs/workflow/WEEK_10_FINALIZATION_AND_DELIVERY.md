@@ -296,6 +296,15 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
     - **About this club:** a soft wash of the club's colour with a faded club icon as a watermark (Anik did not want a top border); the first sentence as a large lead line; interests as coloured chips with icons; an "Email the club" button.
     - **Notice Board:** a timeline with a calendar-style date block per notice ("22 / OCT"), the audience pill, "2 weeks ago", and "Read more" for long notices (tested with a temporary local notice, then deleted).
   - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings; operator 48 screens, 1 finding on `/operator/members` at 1024 px (not touched here; for screen 21); hover 13/13; operator edit preview checked.
+- **Walkthrough screen 8: Events** (tabs, search and pagination tested; Anik kept the card layout):
+  - **Seats in plain words:** "28 seats left (4/32)" became "28 of 32 seats left"; full events "Full · 12 registered"; no limit "No seat limit"; ended events "6 registered" (they used to show seats left); cancelled events show no seats line.
+  - **Times:** no "BST" (often read as British Summer Time; all times are Dhaka time) and "1:00 PM" instead of "01:00 PM".
+  - **Cancelled badge:** solid red with white text (it was red text on a pale pill over the photo).
+  - **Whole card clickable:** clicking anywhere on a card opens the event; the card lifts on hover.
+  - **No count:** the "Showing 12 of 19 campus events" line is gone; the search hint shows only while searching.
+  - **Ongoing tab:** when nothing is running, "Nothing is happening right now" with "See upcoming events" (instead of a generic "No campus events found").
+  - **Hover:** 25/25 (fixed the selected tab).
+  - **Checks:** lint and build; journeys 26/26; responsive visitor and student 72 screens, 0 findings.
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

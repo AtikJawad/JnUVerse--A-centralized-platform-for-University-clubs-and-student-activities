@@ -29,7 +29,7 @@ function formatDhakaTime(isoString) {
   if (isNaN(date.getTime())) return "";
   return new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
-    hour: "2-digit",
+    hour: "numeric",
     minute: "2-digit",
     hour12: true,
   }).format(date);
@@ -39,15 +39,28 @@ function formatDhakaSchedule(startsAt, endsAt) {
   if (!startsAt) return "";
   const startDate = formatDhakaDate(startsAt);
   const startTime = formatDhakaTime(startsAt);
-  if (!endsAt) return `${startDate} • ${startTime} BST`;
+  if (!endsAt) return `${startDate} • ${startTime}`;
 
   const endDate = formatDhakaDate(endsAt);
   const endTime = formatDhakaTime(endsAt);
 
   if (startDate === endDate) {
-    return `${startDate} • ${startTime} – ${endTime} BST`;
+    return `${startDate} • ${startTime} – ${endTime}`;
   }
-  return `${startDate}, ${startTime} – ${endDate}, ${endTime} BST`;
+  return `${startDate}, ${startTime} – ${endDate}, ${endTime}`;
+}
+
+/**
+ * Seats line in plain words, by state (walkthrough screen 8). null = no line (cancelled).
+ */
+function seatsText(event) {
+  if (event.status === "cancelled") return null;
+  const registered = event.registered_count || 0;
+  const ended = event.is_completed || (event.ends_at && new Date(event.ends_at) <= new Date());
+  if (ended) return `${registered} registered`;
+  if (event.capacity === null || event.capacity === undefined) return "No seat limit";
+  if ((event.remaining_capacity ?? 0) === 0) return `Full · ${registered} registered`;
+  return `${event.remaining_capacity} of ${event.capacity} ${event.capacity === 1 ? "seat" : "seats"} left`;
 }
 
 /**
@@ -57,7 +70,7 @@ function getEventStatus(event) {
   if (event.status === "cancelled") {
     return {
       label: "Cancelled",
-      color: "text-error bg-error-container/40 border border-error/20",
+      color: "text-white bg-error border border-error",
       pulse: false,
     };
   }
@@ -508,16 +521,14 @@ export default function ExploreEvents() {
                         </Link>
 
                         <div className="flex items-center gap-3 flex-wrap">
+                          {seatsText(featuredEvent) && (
                           <span className="text-xs text-text-muted flex items-center gap-1.5 font-medium">
                             <span className="material-symbols-outlined text-[16px] text-primary">
                               confirmation_number
                             </span>
-                            {featuredEvent.capacity !== null
-                              ? `${featuredEvent.remaining_capacity ?? 0} ${featuredEvent.remaining_capacity === 1 ? "seat" : "seats"} left (${
-                                  featuredEvent.registered_count || 0
-                                } registered)`
-                              : "Unlimited Capacity"}
+                            {seatsText(featuredEvent)}
                           </span>
+                          )}
 
                           {Number.isInteger(featuredEvent.rating_count) &&
                             featuredEvent.rating_count > 0 &&
@@ -621,7 +632,7 @@ export default function ExploreEvents() {
                           onClick={() => handleFilterChange(tab.key)}
                           className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
                             isActive
-                              ? "bg-primary text-white shadow-xs"
+                              ? "bg-primary text-white shadow-xs hover:bg-primary-hover hover:shadow-md"
                               : "text-on-surface-variant hover:text-on-surface hover:bg-surface-lavender/50"
                           }`}
                         >
@@ -633,14 +644,9 @@ export default function ExploreEvents() {
                 </div>
               </div>
 
-              {/* Status Header Bar */}
+              {/* Search hint (the "Showing N of M" count was removed, walkthrough screen 8) */}
+              {searchQuery && (
               <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-text-muted pt-2 border-b border-border-subtle/50 pb-2">
-                <span>
-                  Showing{" "}
-                  <strong className="text-on-surface">{events.length}</strong> of{" "}
-                  <strong className="text-on-surface">{totalCount}</strong> campus events
-                </span>
-                {searchQuery && (
                   <span className="flex items-center gap-1">
                     Matching &ldquo;<span className="text-primary font-medium">{searchQuery}</span>&rdquo;
                     <button
@@ -651,8 +657,8 @@ export default function ExploreEvents() {
                       Clear
                     </button>
                   </span>
-                )}
               </div>
+              )}
             </section>
 
             {/* ============================================================ */}
@@ -717,22 +723,37 @@ export default function ExploreEvents() {
                     <h3 className="text-lg sm:text-xl font-bold text-on-surface">
                       {activeFilter === "registered"
                         ? "You haven't registered for any events yet"
+                        : activeFilter === "ongoing" && !searchQuery
+                        ? "Nothing is happening right now"
                         : "No campus events found"}
                     </h3>
                     <p className="text-xs sm:text-sm text-text-muted">
                       {activeFilter === "registered"
                         ? "Events you register for will appear here. Browse all events to find one you like."
+                        : activeFilter === "ongoing" && !searchQuery
+                        ? "No event is running at the moment. See what's coming up next."
                         : "No events match your current filter or search criteria. Explore other categories or check back later!"}
                     </p>
                   </div>
+                  {activeFilter === "ongoing" && !searchQuery ? (
+                    <button
+                      type="button"
+                      onClick={() => handleFilterChange("upcoming")}
+                      className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all"
+                    >
+                      <span>See upcoming events</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </button>
+                  ) : (
                   <button
                     type="button"
                     onClick={handleResetFilters}
-                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-xs transition-colors"
+                    className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold shadow-xs hover:shadow-md hover:-translate-y-0.5 transition-all"
                   >
                     <span>Reset Filters</span>
                     <span className="material-symbols-outlined text-[16px]">restart_alt</span>
                   </button>
+                  )}
                 </div>
               </section>
             )}
@@ -747,7 +768,7 @@ export default function ExploreEvents() {
                     return (
                       <article
                         key={event.id}
-                        className="bg-surface-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md transition-all duration-300 flex flex-col justify-between border border-border-subtle group"
+                        className="relative bg-surface-white rounded-3xl overflow-hidden shadow-xs hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between border border-border-subtle group"
                       >
                         <div>
                           {/* Card Top Banner Plate */}
@@ -826,18 +847,14 @@ export default function ExploreEvents() {
                                 <span className="truncate">{event.venue}</span>
                               </div>
 
-                              <div className="flex items-center gap-2 text-text-muted pt-0.5">
-                                <span className="material-symbols-outlined text-[17px] text-primary shrink-0">
-                                  confirmation_number
-                                </span>
-                                <span className="truncate">
-                                  {event.capacity !== null
-                                    ? `${event.remaining_capacity ?? 0} ${event.remaining_capacity === 1 ? "seat" : "seats"} left (${
-                                        event.registered_count || 0
-                                      }/${event.capacity})`
-                                    : "Unlimited Capacity"}
-                                </span>
-                              </div>
+                              {seatsText(event) && (
+                                <div className="flex items-center gap-2 text-text-muted pt-0.5">
+                                  <span className="material-symbols-outlined text-[17px] text-primary shrink-0">
+                                    confirmation_number
+                                  </span>
+                                  <span className="truncate">{seatsText(event)}</span>
+                                </div>
+                              )}
                             </div>
                           </div>
                         </div>
@@ -846,7 +863,7 @@ export default function ExploreEvents() {
                         <div className="px-5 pb-5 sm:px-6 sm:pb-6 pt-1">
                           <Link
                             to={`/events/${event.id}`}
-                            className="w-full py-2.5 rounded-full bg-surface-lavender hover:bg-primary hover:text-white text-primary text-xs font-semibold transition-all flex items-center justify-center gap-1.5"
+                            className="w-full py-2.5 rounded-full bg-surface-lavender group-hover:bg-primary group-hover:text-white text-primary text-xs font-semibold transition-all flex items-center justify-center gap-1.5 after:content-[''] after:absolute after:inset-0 after:rounded-3xl"
                           >
                             <span>View Details</span>
                             <span className="material-symbols-outlined text-[16px]">
