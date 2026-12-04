@@ -355,6 +355,12 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Where it opens:** "View notice →", "View event →" or "View My Clubs →" under each (clicking opens the club notice or the event, checked).
   - **Club on its own line:** "Robotics & Automation Club: CSE students: ROS seminar starts soon" became a small club line plus the title, on the page and in the bell, so titles are no longer cut off. Helpers in `utils/notificationText.js`.
   - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 26/26 (fixed the selected tab).
+- **Walkthrough screen 17: My Activity:**
+  - **A more modern graph** (Anik's request): the score's segmented bar became an animated ring with the score in the middle. The legend beside it prints each part's amount and share, so nobody has to judge angles. Hover or focus a part to lift it and see its numbers in the middle.
+  - **Activity level and a tip:** "Getting started" (0–4), "Active" (5–9) or "Very active" (10+), a bar showing how many points to the next level, and one tip chosen from the student's own numbers.
+  - **"Rate recent events" goes to the ratings:** it opens the dashboard's "Rate your recent events" section (it used to open the top of the dashboard). It is hidden when there is nothing to rate.
+  - **Footer** like the other student pages.
+  - **Checks:** lint and build; journeys 26/26 (the score check now reads the number in the ring); responsive student 36 screens, 0 findings; hover 19/19; "Rate now" lands on the ratings section (checked).
 - **Nabil's `MANUAL_TEST_SCRIPT.md`** now uses the showcase accounts and data, and runs on the live site, which Anik reloads afterwards.
 - **Next:** Anik's own walkthrough of every screen; then Phase 7.
 

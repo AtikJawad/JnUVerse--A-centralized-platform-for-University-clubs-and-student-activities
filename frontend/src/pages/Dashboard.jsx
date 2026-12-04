@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import LoadingState from "../components/LoadingState";
@@ -87,6 +87,16 @@ export default function Dashboard() {
         },
       ].filter(Boolean)
     : [];
+
+  // Links like /dashboard#rate-events (from My Activity) land on that section once it has loaded
+  const location = useLocation();
+  useEffect(() => {
+    if (!dashboard || !location.hash) return;
+    const id = requestAnimationFrame(() => {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    return () => cancelAnimationFrame(id);
+  }, [dashboard, location.hash]);
 
   const showInterestsPrompt = Boolean(dashboard) && dashboard.has_interests === false && !promptDismissed;
 

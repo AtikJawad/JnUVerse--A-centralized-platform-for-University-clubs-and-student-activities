@@ -167,7 +167,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 12.1 | Robotics operator → Analytics → presets and a custom range; From later than To | Both reports update; error for reversed dates; page dims while loading | |
 | 12.2 | After step 8.5, check My Club attendance and the Arduino Basics Bootcamp event report | Attendance figures and response rate changed accordingly | |
 | 12.3 | Chart / Table switch, hover and Tab through bars | Same numbers in both views; tooltips on hover and focus | |
-| 12.4 | Anik → Activity | Score = clubs joined + events attended + ratings given; attendance rate ≤ 100 % | |
+| 12.4 | Anik → Activity | Score in the middle of the ring = clubs joined + events attended + ratings given; attendance rate ≤ 100 % | |
+| 12.4b | Anik → Activity: hover each part of the ring and each legend row | The part lifts, the others fade, its number, name and share show in the middle; the level card shows the level and "N more points to …" | |
+| 12.4c | Anik → Activity → "Rate now" (or "Rate recent events") | Opens the dashboard scrolled to "Rate your recent events" (hidden when nothing is waiting for a rating) | |
 
 ## 13. Cross-cutting
 | # | Step | Expected | Result |

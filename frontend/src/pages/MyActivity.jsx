@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
-import { analyticsAPI, extractErrorMessage } from "../services/api";
-import { HeroFigure, SegmentedBar, SERIES } from "../components/charts";
+import { analyticsAPI, dashboardAPI, extractErrorMessage } from "../services/api";
+import { ActivityRing, SERIES } from "../components/charts";
 import { formatCount, formatPercent } from "../utils/format";
 
 /**
@@ -10,12 +10,123 @@ import { formatCount, formatPercent } from "../utils/format";
  *
  * Report 4: the student's own activity (GET /api/analytics/student-activity/).
  * No Stitch screen exists; the page uses the Stitch student-dashboard patterns (eyebrow-dot section
- * header, white rounded-3xl cards with tinted icon squircles, 4rem section rhythm). Per the data-viz
- * method the activity score is the single hero figure, its parts a tall segmented bar with a legend,
- * and the remaining numbers are stat tiles (the tiles double as the table view of the bar).
+ * header, white rounded-3xl cards with tinted icon squircles, 4rem section rhythm).
+ * Walkthrough screen 17: the score is an animated ring with the score in the middle and a legend that
+ * prints each part's amount and share; beside it the activity level, a meter to the next level and one
+ * tip picked from the student's own numbers. The stat tiles below double as the table view.
  */
 
 const CARD = "bg-surface-white rounded-3xl p-6 shadow-[0_4px_24px_rgba(43,52,185,0.04)]";
+const RATE_LINK = "/dashboard#rate-events";
+
+// Activity levels by score: 0-4, 5-9, 10 and up
+const LEVELS = [
+  { min: 0, name: "Getting started", icon: "eco", chip: "bg-emerald-100 text-emerald-800" },
+  { min: 5, name: "Active", icon: "bolt", chip: "bg-sky-100 text-primary-container" },
+  { min: 10, name: "Very active", icon: "local_fire_department", chip: "bg-orange-100 text-orange-700" },
+];
+
+function levelFor(score) {
+  const index = LEVELS.reduce((found, level, i) => (score >= level.min ? i : found), 0);
+  const next = LEVELS[index + 1] || null;
+  const from = LEVELS[index].min;
+  return {
+    ...LEVELS[index],
+    next,
+    toNext: next ? next.min - score : 0,
+    progress: next ? (score - from) / (next.min - from) : 1,
+  };
+}
+
+// One tip, picked from the student's own numbers (first match wins)
+function tipFor(a, toRate) {
+  if (!a.clubs_joined) {
+    return { icon: "groups", text: "Join your first club. Every club you join adds a point.", to: "/clubs", cta: "Explore clubs" };
+  }
+  if (toRate > 0) {
+    return {
+      icon: "star",
+      text: `You have ${toRate} ${toRate === 1 ? "event" : "events"} to rate. Every rating adds a point.`,
+      to: RATE_LINK,
+      cta: "Rate now",
+    };
+  }
+  if (!a.events_registered) {
+    return {
+      icon: "event",
+      text: "Register for an event. When the club marks you present, you earn a point.",
+      to: "/events",
+      cta: "Find events",
+    };
+  }
+  if (typeof a.attendance_rate === "number" && a.attendance_rate < 50) {
+    return {
+      icon: "how_to_reg",
+      text: "You missed some events you registered for. Going to them adds points.",
+      to: "/events?tab=registered",
+      cta: "My registrations",
+    };
+  }
+  return { icon: "explore", text: "Nice work. Try a club outside your usual interests.", to: "/clubs", cta: "Explore clubs" };
+}
+
+function LevelPanel({ score, tip }) {
+  const level = levelFor(score);
+  return (
+    <div className="h-full rounded-3xl bg-surface-lavender/60 p-6 flex flex-col gap-5">
+      <div className="flex flex-col gap-2">
+        <span className="text-[11px] uppercase tracking-wider font-bold text-text-muted">Your level</span>
+        <span className={`self-start inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[15px] font-bold ${level.chip}`}>
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            {level.icon}
+          </span>
+          {level.name}
+        </span>
+      </div>
+
+      {/* meter: progress inside the current level, same-hue track */}
+      <div className="flex flex-col gap-2">
+        <div
+          className="h-2.5 rounded-full bg-[#D9DBF7] overflow-hidden"
+          role="meter"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(level.progress * 100)}
+          aria-label={level.next ? `Progress to ${level.next.name}` : "Top level reached"}
+        >
+          <div
+            className="h-full rounded-full transition-[width] duration-700 motion-reduce:transition-none"
+            style={{ width: `${Math.max(level.progress * 100, 4)}%`, backgroundColor: SERIES[0] }}
+          />
+        </div>
+        <p className="text-[13px] text-text-muted">
+          {level.next
+            ? `${level.toNext} more ${level.toNext === 1 ? "point" : "points"} to ${level.next.name}`
+            : "You reached the top level"}
+        </p>
+      </div>
+
+      <div className="mt-auto rounded-2xl bg-surface-white p-4 flex gap-3">
+        <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
+          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
+            {tip.icon}
+          </span>
+        </span>
+        <div className="flex flex-col gap-1.5">
+          <span className="text-[11px] uppercase tracking-wider font-bold text-text-muted">Tip</span>
+          <p className="text-[14px] leading-5 text-on-surface">{tip.text}</p>
+          <Link
+            to={tip.to}
+            className="self-start inline-flex items-center gap-1 min-h-6 py-1 text-xs font-bold text-primary hover:text-primary-hover hover:gap-1.5 transition-all"
+          >
+            {tip.cta}
+            <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function StatCard({ icon, iconClass, label, value, caption, to, cta }) {
   return (
@@ -35,7 +146,7 @@ function StatCard({ icon, iconClass, label, value, caption, to, cta }) {
       {to && (
         <Link
           to={to}
-          className="self-start inline-flex items-center gap-1 min-h-6 py-1 text-xs font-bold text-primary hover:text-primary-hover"
+          className="self-start inline-flex items-center gap-1 min-h-6 py-1 text-xs font-bold text-primary hover:text-primary-hover hover:gap-1.5 transition-all"
         >
           {cta}
           <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
@@ -49,10 +160,16 @@ export default function MyActivity() {
   const [activity, setActivity] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [toRate, setToRate] = useState(0);
 
   const load = useCallback(async () => {
     setLoading(true);
     setError("");
+    // events waiting for a rating come from the dashboard; if that call fails the page still works
+    dashboardAPI
+      .student()
+      .then((res) => setToRate(res.data?.counts?.events_to_rate || 0))
+      .catch(() => setToRate(0));
     try {
       const res = await analyticsAPI.studentActivity();
       setActivity(res.data);
@@ -130,26 +247,27 @@ export default function MyActivity() {
 
           {activity && (
             <>
-              {/* Hero: the one number this view leads with, and its parts */}
-              <section className={`${CARD} sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center`} aria-label="Activity score">
-                <div className="lg:col-span-4">
-                  <HeroFigure
-                    label="Activity score"
-                    value={formatCount(a.activity_score)}
-                    caption="Clubs joined + events attended + ratings given"
-                  />
-                </div>
-                <div className="lg:col-span-8 flex flex-col gap-3">
-                  <span className="text-[13px] font-semibold text-on-surface">Where your score comes from</span>
-                  <SegmentedBar
+              {/* Score ring + level and tip (walkthrough screen 17) */}
+              <section
+                className={`${CARD} sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch`}
+                aria-label="Activity score"
+              >
+                <div className="lg:col-span-7 flex flex-col gap-5">
+                  <div>
+                    <h2 className="text-[20px] leading-7 font-bold text-on-surface">Where your score comes from</h2>
+                    <p className="text-[13px] text-text-muted mt-0.5">
+                      Each club joined, event attended and rating given adds one point.
+                    </p>
+                  </div>
+                  <ActivityRing
                     parts={parts}
+                    total={a.activity_score || 0}
+                    totalLabel="Activity score"
                     ariaLabel={`Activity score ${a.activity_score}: ${parts.map((p) => `${p.label} ${p.value}`).join(", ")}`}
                   />
-                  {a.activity_score === 0 && (
-                    <p className="text-[13px] text-text-muted">
-                      Join a club, attend an event or rate one you went to — each adds a point.
-                    </p>
-                  )}
+                </div>
+                <div className="lg:col-span-5">
+                  <LevelPanel score={a.activity_score || 0} tip={tipFor(a, toRate)} />
                 </div>
               </section>
 
@@ -201,8 +319,8 @@ export default function MyActivity() {
                   iconClass="bg-amber-100 text-amber-800"
                   label="Ratings given"
                   value={formatCount(a.ratings_given)}
-                  caption="Ratings stay anonymous"
-                  to="/dashboard"
+                  caption={toRate > 0 ? "Ratings stay anonymous" : "Ratings stay anonymous · nothing to rate right now"}
+                  to={toRate > 0 ? RATE_LINK : undefined}
                   cta="Rate recent events"
                 />
               </section>
@@ -210,6 +328,15 @@ export default function MyActivity() {
           )}
         </div>
       </main>
+
+      <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
+            <p>Centralized Student &amp; Club Portal</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

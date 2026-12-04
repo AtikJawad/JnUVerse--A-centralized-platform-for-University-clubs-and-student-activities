@@ -64,6 +64,12 @@ async function numberAfter(label) {
   const m = t.match(new RegExp(label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "\\s*\\n?\\s*★?\\s*([\\d.,]+)", "i"));
   return m ? m[1].replace(/,/g, "") : null;
 }
+// Number shown right before a label (the score in the middle of the My Activity ring)
+async function numberBefore(label) {
+  const t = await text();
+  const m = t.match(new RegExp("([\\d.,]+)\\s*\\n?\\s*" + label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "i"));
+  return m ? m[1].replace(/,/g, "") : null;
+}
 async function loginThroughForm(path, identifier) {
   await page.goto(`${APP}${path}`, 500);
   await page.clearStorage();
@@ -130,7 +136,7 @@ try {
 
     const activity = await apiGet("/api/analytics/student-activity/", student.access);
     await open("/my-activity", "Activity score"); // the heading renders before the data; wait for the figure
-    check(J, "My Activity shows the API activity score", (await numberAfter("Activity score")) === String(activity.activity_score), `${activity.activity_score}`);
+    check(J, "My Activity shows the API activity score", (await numberBefore("Activity score")) === String(activity.activity_score), `${activity.activity_score}`);
 
     const regs = await apiGet("/api/events/?registered=true&page_size=12", student.access);
     await open("/events?tab=registered", regs.results[0]?.title || "My Registrations");
