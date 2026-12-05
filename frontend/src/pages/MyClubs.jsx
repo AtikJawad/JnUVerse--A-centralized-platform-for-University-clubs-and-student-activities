@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link } from "react-router-dom";
 import api, { extractErrorMessage, fetchAllPages } from "../services/api";
 import Navbar from "../components/Navbar";
@@ -7,6 +7,7 @@ import LoadingState from "../components/LoadingState";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
 import { getClubTheme } from "../utils/clubCategory";
+import useMagnetic from "../hooks/useMagnetic";
 
 // Floating club-type icons behind the My Clubs hero (walkthrough screen 15): spread over the whole banner,
 // fainter near the centred text; on a phone only the top corners stay, faded.
@@ -26,51 +27,6 @@ const HERO_ICONS = [
   { icon: "mic", pos: "top-[4%] left-[48%]", color: "text-purple-600", anim: "anim-float-2", opacity: 0.3, delay: "-3.6s", hide: "hidden lg:flex" },
 ];
 
-/**
- * Magnetic hero icons (walkthrough screen 15, Anik): icons near the mouse are pulled toward it and grow a little;
- * when the mouse leaves they glide back. Moves an outer wrapper, so the gentle float on the bubble keeps running.
- * Off on touch screens and for "reduce motion".
- */
-function useMagneticIcons(count) {
-  const heroRef = useRef(null);
-  const iconRefs = useRef([]);
-  const frame = useRef(0);
-
-  const reset = useCallback(() => {
-    cancelAnimationFrame(frame.current);
-    iconRefs.current.forEach((el) => {
-      if (el) el.style.transform = "translate3d(0, 0, 0) scale(1)";
-    });
-  }, []);
-
-  const onMouseMove = useCallback((e) => {
-    if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return;
-    const { clientX, clientY } = e;
-    cancelAnimationFrame(frame.current);
-    frame.current = requestAnimationFrame(() => {
-      const RADIUS = 320; // px: how far the pull reaches
-      const MAX = 56; // px: the most an icon moves
-      iconRefs.current.slice(0, count).forEach((el) => {
-        if (!el || el.offsetParent === null) return; // hidden on this screen size
-        const r = el.getBoundingClientRect();
-        // measure from the icon's resting place (undo the current pull)
-        const m = /translate3d\(([-\d.]+)px, ([-\d.]+)px/.exec(el.style.transform || "");
-        const cx = r.left + r.width / 2 - (m ? parseFloat(m[1]) : 0);
-        const cy = r.top + r.height / 2 - (m ? parseFloat(m[2]) : 0);
-        const dx = clientX - cx;
-        const dy = clientY - cy;
-        const pull = Math.max(0, 1 - Math.hypot(dx, dy) / RADIUS);
-        const tx = Math.max(-MAX, Math.min(MAX, dx * pull * 0.45));
-        const ty = Math.max(-MAX, Math.min(MAX, dy * pull * 0.45));
-        el.style.transform = `translate3d(${tx.toFixed(1)}px, ${ty.toFixed(1)}px, 0) scale(${(1 + pull * 0.25).toFixed(3)})`;
-      });
-    });
-  }, [count]);
-
-  useEffect(() => () => cancelAnimationFrame(frame.current), []);
-  return { heroRef, iconRefs, onMouseMove, onMouseLeave: reset };
-}
-
 /** Icon for a club, from its category (same as Explore Clubs). */
 const getClubIcon = (club) => (club ? getClubTheme(club).icon : "groups");
 
@@ -84,7 +40,7 @@ export default function MyClubs() {
   const [toast, setToast] = useState(null); // {type, title, text, image}
   const [confirm, setConfirm] = useState(null); // {kind: "unfollow" | "leave" | "withdraw", club}
   const [busy, setBusy] = useState(false);
-  const magnet = useMagneticIcons(HERO_ICONS.length);
+  const magnet = useMagnetic(HERO_ICONS.length); // magnetic hero icons (walkthrough screen 15)
 
   const fetchMyClubs = useCallback(async () => {
     setLoading(true);
@@ -245,7 +201,6 @@ export default function MyClubs() {
         <div className="w-full max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-12 py-8 flex flex-col gap-8">
           {/* HERO BANNER: centred text, club-type icons floating behind it (walkthrough screen 15, Anik) */}
           <section
-            ref={magnet.heroRef}
             onMouseMove={magnet.onMouseMove}
             onMouseLeave={magnet.onMouseLeave}
             className="relative isolate overflow-hidden rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-br from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 shadow-elevated px-6 py-14 sm:px-10 lg:py-20"
@@ -257,7 +212,7 @@ export default function MyClubs() {
                 // outer: position + the mouse pull; inner: the gentle float
                 <span
                   key={it.icon}
-                  ref={(el) => (magnet.iconRefs.current[i] = el)}
+                  ref={(el) => (magnet.itemRefs.current[i] = el)}
                   className={`absolute ${it.pos} ${it.hide || "flex"} transition-transform duration-500 ease-out will-change-transform`}
                 >
                   <span

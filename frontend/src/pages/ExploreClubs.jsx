@@ -1,7 +1,7 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
-import api, { extractErrorMessage } from "../services/api";
+import api, { extractErrorMessage, interestsAPI } from "../services/api";
 import Navbar from "../components/Navbar";
 import ClubLogo from "../components/ClubLogo";
 import ConfirmDialog from "../components/ConfirmDialog";
@@ -9,6 +9,7 @@ import Toast from "../components/Toast";
 import InterestTags from "../components/InterestTags";
 import { HERO_TILES_LEFT, HERO_TILES_RIGHT, HeroTile } from "../components/HeroTiles";
 import { getClubTheme, interestNames } from "../utils/clubCategory";
+import useMagnetic from "../hooks/useMagnetic";
 
 // Stitch Explore Clubs Filter Categories (Exact order from Reference Image)
 const CATEGORIES = [
@@ -19,6 +20,15 @@ const CATEGORIES = [
   { id: "social", label: "Social & Volunteering" },
   { id: "technology", label: "Technology" },
 ];
+
+// Student "Show" switch above the grid (walkthrough 6b)
+const SHOW_OPTIONS = [
+  { id: "all", label: "All" },
+  { id: "following", label: "Following" },
+  { id: "member", label: "My clubs" },
+];
+
+const HERO_TILES = [...HERO_TILES_LEFT, ...HERO_TILES_RIGHT];
 
 /** Up to two of the club's interests for the small tag on a card, e.g. "Robotics · Technology". */
 const clubTagLabel = (club) => interestNames(club).slice(0, 2).join(" · ");
@@ -39,6 +49,29 @@ export default function ExploreClubs() {
   const [error, setError] = useState("");
   const [followLoading, setFollowLoading] = useState({});
   const [feedbackMessage, setFeedbackMessage] = useState(null);
+  const [showFilter, setShowFilter] = useState("all"); // students: "all" | "following" | "member"
+  const [myInterests, setMyInterests] = useState([]); // the student's interest names, lower case
+  const [joinTarget, setJoinTarget] = useState(null); // club for the "Request to join" popup
+  const isStudent = isAuthenticated && user?.role === "student";
+  const magnet = useMagnetic(HERO_TILES.length, { radius: 260, max: 22, strength: 0.3, grow: 0.06 });
+
+  // The student's interests, for "Picked for you" and the "Matches your interests" tag
+  useEffect(() => {
+    if (!isStudent) {
+      setMyInterests([]);
+      return;
+    }
+    interestsAPI
+      .getMine()
+      .then((res) => setMyInterests((res.data?.interests || []).map((i) => String(i.name).toLowerCase())))
+      .catch(() => setMyInterests([]));
+  }, [isStudent]);
+
+  /** Names of the club's interests the student shares, e.g. ["Debate", "Literature"]. */
+  const sharedInterests = useCallback(
+    (club) => interestNames(club).filter((n) => myInterests.includes(n.toLowerCase())),
+    [myInterests]
+  );
 
   // Fetch clubs from DRF backend
   const fetchClubs = useCallback(
@@ -163,6 +196,28 @@ export default function ExploreClubs() {
     }
   };
 
+  // "Request to join" on the featured club: asks first, then sends the request (walkthrough 6b)
+  const requestToJoin = async (club) => {
+    setFollowLoading((prev) => ({ ...prev, [club.slug]: true }));
+    try {
+      const res = await api.post(`/api/clubs/${club.slug}/membership/`);
+      setClubs((prev) => prev.map((c) => (c.slug === club.slug ? { ...c, my_membership: res.data?.status || "pending" } : c)));
+      setFeedbackMessage({ type: "success", title: "Request sent", text: `${club.name} will review it.`, image: club.logo });
+    } catch (err) {
+      setFeedbackMessage({ type: "error", title: "Couldn't send the request", text: extractErrorMessage(err, "Failed to submit membership request.") });
+    } finally {
+      setFollowLoading((prev) => ({ ...prev, [club.slug]: false }));
+    }
+  };
+
+  const askToJoin = (club) => {
+    if (!isAuthenticated) {
+      navigate("/login", { state: { from: { pathname: "/clubs" } } });
+      return;
+    }
+    setJoinTarget(club);
+  };
+
   // Client-side category filtering and sorting against verified API attributes
   const filteredClubs = useMemo(() => {
     let result = [...clubs];
@@ -181,6 +236,10 @@ export default function ExploreClubs() {
       result = result.filter((c) => getClubTheme(c).filter === activeCategory);
     }
 
+    // Student "Show" switch: clubs they follow, or clubs they are a member of
+    if (showFilter === "following") result = result.filter((c) => c.is_following);
+    if (showFilter === "member") result = result.filter((c) => c.my_membership === "approved");
+
     // Sorting according to Stitch sort options
     if (sortBy === "popularity") {
       result.sort((a, b) => (b.follower_count || 0) - (a.follower_count || 0));
@@ -191,13 +250,22 @@ export default function ExploreClubs() {
     }
 
     return result;
-  }, [clubs, searchQuery, searchInput, activeCategory, sortBy]);
+  }, [clubs, searchQuery, searchInput, activeCategory, sortBy, showFilter]);
 
-  // Featured club selection: highest follower count or first club
-  const featuredClub = useMemo(() => {
-    if (!clubs || clubs.length === 0) return null;
-    return [...clubs].sort((a, b) => (b.follower_count || 0) - (a.follower_count || 0))[0];
-  }, [clubs]);
+  // Featured club. Visitors: the most-followed club. Students (walkthrough 6b): "Picked for you", a club
+  // they don't follow or belong to that shares the most of their interests; else the most-followed one
+  // they're not in; if they're in every club, the most-followed club as for visitors.
+  const { featuredClub, pickedForYou } = useMemo(() => {
+    if (!clubs || clubs.length === 0) return { featuredClub: null, pickedForYou: false };
+    const byFollowers = (a, b) => (b.follower_count || 0) - (a.follower_count || 0);
+    if (isStudent) {
+      const notMine = clubs.filter((c) => !c.is_following && !c.my_membership);
+      const ranked = [...notMine].sort((a, b) => sharedInterests(b).length - sharedInterests(a).length || byFollowers(a, b));
+      if (ranked.length > 0) return { featuredClub: ranked[0], pickedForYou: true };
+    }
+    return { featuredClub: [...clubs].sort(byFollowers)[0], pickedForYou: false };
+  }, [clubs, isStudent, sharedInterests]);
+  const featuredShared = featuredClub && pickedForYou ? sharedInterests(featuredClub) : [];
 
   const featuredTheme = useMemo(() => {
     return featuredClub ? getClubTheme(featuredClub) : null;
@@ -224,6 +292,23 @@ export default function ExploreClubs() {
         />
       )}
 
+      {joinTarget && (
+        <ConfirmDialog
+          icon="group_add"
+          image={joinTarget.logo}
+          title={`Ask to join ${joinTarget.name}?`}
+          body="The club's operator will review your request. You'll get a notification when they decide, and you can withdraw it from My Clubs."
+          confirmLabel="Send request"
+          busy={Boolean(followLoading[joinTarget.slug])}
+          danger={false}
+          onConfirm={async () => {
+            await requestToJoin(joinTarget);
+            setJoinTarget(null);
+          }}
+          onCancel={() => setJoinTarget(null)}
+        />
+      )}
+
       <main className="w-full pt-20 bg-canvas-base flex-1">
         {/* Floating Feedback Notification */}
         {feedbackMessage && (
@@ -243,42 +328,57 @@ export default function ExploreClubs() {
           <div className="absolute top-20 -left-20 w-80 h-80 rounded-full bg-tertiary-fixed-dim/25 blur-3xl pointer-events-none -z-10" />
 
           <div className="max-w-[1360px] 2xl:max-w-[1840px] mx-auto px-5 md:px-10 lg:px-16 2xl:px-[100px] pt-8 lg:pt-10 2xl:pt-[65px] flex flex-col gap-10 2xl:gap-14">
-            {/* Two-Column Hero: Left Context (~60%) + Right Floating Community Icons (~40%) */}
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-8 2xl:gap-14 items-center w-full">
-              {/* Left Column (~60%: Col 1-7 on desktop) */}
-              <div className="xl:col-span-7 flex flex-col gap-3.5 2xl:gap-5 w-full">
-                <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-widest uppercase">
-                  <span className="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full bg-primary animate-pulse" />
-                  FIND YOUR COMMUNITY
-                </div>
-                <h1 className="text-3xl sm:text-5xl lg:text-[46px] xl:text-[54px] 2xl:text-[68px] text-on-surface tracking-tight 2xl:tracking-[-0.03em] font-extrabold leading-tight lg:leading-[1.18] 2xl:leading-[1.2] w-full">
-                  Find your people.{" "}
-                  <span className="bg-gradient-to-r from-[#2028C8] via-[#424BD6] to-[#6668E8] bg-clip-text text-transparent">
-                    Follow
-                  </span>
-                  <span className="lg:hidden"> </span>
-                  <br className="hidden lg:block" />
-                  <span className="inline lg:inline-block lg:mt-1 2xl:mt-2 bg-gradient-to-r from-[#2028C8] via-[#424BD6] to-[#6668E8] bg-clip-text text-transparent">
-                    your passion.
-                  </span>
-                </h1>
-                <p className="text-base sm:text-lg lg:text-xl 2xl:text-[24px] text-text-muted 2xl:leading-[38px] max-w-xl 2xl:max-w-2xl font-normal">
-                  Discover the clubs, communities, and opportunities that make campus life more meaningful at Jagannath University.
-                </p>
-              </div>
+            {/* Hero banner (walkthrough 6b, Anik): a soft lavender banner like My Clubs, about the same height;
+                the six category tiles on the right are drawn toward the mouse */}
+            <section
+              onMouseMove={magnet.onMouseMove}
+              onMouseLeave={magnet.onMouseLeave}
+              className="relative isolate overflow-hidden rounded-3xl lg:rounded-[2.5rem] bg-gradient-to-br from-[#e8ecff] via-[#f0f3ff] to-[#e4e9fc] border border-white/80 shadow-elevated px-6 py-10 sm:px-10 sm:py-14 lg:px-14 lg:py-20 xl:px-12 xl:py-24"
+            >
+              <div className="absolute -top-24 -right-24 w-80 h-80 rounded-full bg-primary/10 blur-3xl pointer-events-none -z-10" />
+              <div className="absolute -bottom-24 -left-24 w-80 h-80 rounded-full bg-secondary/15 blur-3xl pointer-events-none -z-10" />
 
-              {/* Right: the same 6 category tiles as the home page, in two columns (wide screens only; walkthrough screen 6) */}
-              <div className="hidden xl:grid xl:col-span-5 grid-cols-2 gap-4 relative" aria-hidden="true">
-                <div className="absolute inset-0 m-auto w-80 h-48 rounded-full bg-gradient-to-tr from-[#3B45D6]/20 via-[#5E67EE]/25 to-[#8A90F5]/15 blur-3xl -z-10 pointer-events-none" />
-                {[HERO_TILES_LEFT, HERO_TILES_RIGHT].map((column, i) => (
-                  <div key={i} className="flex flex-col gap-4">
-                    {column.map((tile) => (
-                      <HeroTile key={tile.title} tile={tile} className="w-full" />
-                    ))}
+              <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_480px] gap-10 2xl:gap-14 items-center w-full">
+                <div className="flex flex-col gap-3.5 2xl:gap-5 w-full min-w-0">
+                  <div className="inline-flex items-center gap-2 self-start px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-white/85 shadow-xs text-primary font-bold text-[11px] 2xl:text-xs tracking-widest uppercase">
+                    <span className="w-1.5 h-1.5 2xl:w-2 2xl:h-2 rounded-full bg-primary animate-pulse" />
+                    Find your community
                   </div>
-                ))}
+                  <h1 className="text-3xl sm:text-5xl lg:text-[46px] xl:text-[50px] 2xl:text-[64px] text-on-surface tracking-tight 2xl:tracking-[-0.03em] font-extrabold leading-tight lg:leading-[1.18] 2xl:leading-[1.2] w-full">
+                    Find your people.{" "}
+                    <span className="bg-gradient-to-r from-[#2028C8] via-[#424BD6] to-[#6668E8] bg-clip-text text-transparent">
+                      Follow
+                    </span>
+                    <span className="lg:hidden"> </span>
+                    <br className="hidden lg:block" />
+                    <span className="inline lg:inline-block lg:mt-1 2xl:mt-2 bg-gradient-to-r from-[#2028C8] via-[#424BD6] to-[#6668E8] bg-clip-text text-transparent">
+                      your passion.
+                    </span>
+                  </h1>
+                  <p className="text-base sm:text-lg lg:text-xl 2xl:text-[24px] text-text-muted 2xl:leading-[38px] max-w-xl 2xl:max-w-2xl font-normal">
+                    Discover the clubs, communities, and opportunities that make campus life more meaningful at Jagannath University.
+                  </p>
+                </div>
+
+                {/* the same 6 category tiles as the home page, in two columns (wide screens only), magnetic */}
+                <div className="hidden xl:grid grid-cols-2 gap-5 relative" aria-hidden="true">
+                  <div className="absolute inset-0 m-auto w-80 h-48 rounded-full bg-gradient-to-tr from-[#3B45D6]/20 via-[#5E67EE]/25 to-[#8A90F5]/15 blur-3xl -z-10 pointer-events-none" />
+                  {[HERO_TILES_LEFT, HERO_TILES_RIGHT].map((column, col) => (
+                    <div key={col} className="flex flex-col gap-5">
+                      {column.map((tile, i) => (
+                        <span
+                          key={tile.title}
+                          ref={(el) => (magnet.itemRefs.current[col * HERO_TILES_LEFT.length + i] = el)}
+                          className="block transition-transform duration-500 ease-out will-change-transform"
+                        >
+                          <HeroTile tile={tile} className="w-full" />
+                        </span>
+                      ))}
+                    </div>
+                  ))}
+                </div>
               </div>
-            </div>
+            </section>
 
             {/* Integrated Search & Category Filters (Scaled to 102px Target Height on 2K Desktop) */}
             <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 2xl:gap-6 p-2.5 sm:p-3 2xl:p-[14px] 2xl:min-h-[102px] rounded-2xl 2xl:rounded-[26px] bg-surface-white shadow-[0_4px_24px_-4px_rgba(43,52,185,0.06)]">
@@ -333,7 +433,7 @@ export default function ExploreClubs() {
             </div>
 
             {/* Asymmetrical Featured Club Showcase Banner (Exact Reference Match) */}
-            {featuredClub && !searchQuery && activeCategory === "all" && !loading && (
+            {featuredClub && !searchQuery && activeCategory === "all" && showFilter === "all" && !loading && (
               <section className="relative w-full rounded-[28px] sm:rounded-[36px] 2xl:rounded-[40px] bg-gradient-to-br from-[#FAFAFE] via-[#F3F4FD] to-[#ECEEFC] p-6 sm:p-10 lg:p-12 2xl:p-14 shadow-[0_4px_32px_-8px_rgba(43,52,185,0.05)] border border-[#E8EAFF]/60 overflow-hidden">
                 {/* Club cover photo behind the panel, faded so the text stays readable (showcase Phase 6) */}
                 {featuredClub.cover && (
@@ -354,9 +454,23 @@ export default function ExploreClubs() {
                   <div className="lg:col-span-12 flex flex-col gap-4 2xl:gap-5">
                     {/* Featured Labels */}
                     <div className="flex flex-wrap items-center gap-2.5">
-                      <span className="px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-wider uppercase">
-                        FEATURED COMMUNITY
-                      </span>
+                      {pickedForYou ? (
+                        <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-gradient-to-r from-primary-container to-secondary text-white font-bold text-[11px] 2xl:text-xs tracking-wider uppercase shadow-sm">
+                          <span className="material-symbols-outlined text-[15px]" aria-hidden="true">
+                            auto_awesome
+                          </span>
+                          Picked for you
+                        </span>
+                      ) : (
+                        <span className="px-3.5 py-1.5 2xl:px-4 2xl:py-2 rounded-full bg-surface-lavender text-primary font-bold text-[11px] 2xl:text-xs tracking-wider uppercase">
+                          Featured community
+                        </span>
+                      )}
+                      {featuredShared.length > 0 && (
+                        <span className="text-[12px] font-semibold text-text-muted">
+                          Shares your interests: {featuredShared.slice(0, 3).join(", ")}
+                        </span>
+                      )}
                     </div>
 
                     {/* Club Identity & Metadata Row */}
@@ -395,8 +509,7 @@ export default function ExploreClubs() {
 
                     {/* Description */}
                     <p className="text-sm 2xl:text-base text-text-muted leading-relaxed max-w-2xl 2xl:max-w-3xl font-normal">
-                      {featuredClub.description ||
-                        "The premier technological innovation society of Jagannath University, empowering students through competitive programming, AI research labs, hackathons, and high-impact software engineering mentorship across Bangladesh."}
+                      {featuredClub.description || "No description yet."}
                     </p>
 
                     {/* Spotlight CTAs */}
@@ -405,7 +518,7 @@ export default function ExploreClubs() {
                         to={`/clubs/${featuredClub.slug}`}
                         className="px-6 py-2.5 2xl:px-7 2xl:py-3 rounded-full bg-primary hover:bg-primary-hover text-white text-xs 2xl:text-sm font-bold shadow-sm hover:shadow-md transition-all flex items-center gap-2"
                       >
-                        <span>Explore Club</span>
+                        <span>View club</span>
                         <span className="material-symbols-outlined text-[18px] 2xl:text-[20px]">arrow_forward</span>
                       </Link>
 
@@ -424,21 +537,30 @@ export default function ExploreClubs() {
                         <span>{featuredClub.is_following ? "Following" : "Follow"}</span>
                       </button>
 
-                      <Link
-                        to={`/clubs/${featuredClub.slug}`}
-                        className="px-5 py-2.5 2xl:px-6 2xl:py-3 rounded-full bg-surface-lavender hover:bg-secondary-container/40 text-on-surface text-xs 2xl:text-sm font-semibold transition-all flex items-center gap-1.5"
-                      >
-                        <span className="material-symbols-outlined text-[18px] 2xl:text-[20px] text-on-surface-variant">
-                          badge
+                      {/* Membership: a status chip, or a real "Request to join" (walkthrough 6b) */}
+                      {featuredClub.my_membership === "approved" ? (
+                        <span className="px-5 py-2.5 2xl:px-6 2xl:py-3 rounded-full bg-secondary-fixed/50 text-on-secondary-fixed text-xs 2xl:text-sm font-semibold flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-[18px]" style={{ fontVariationSettings: "'FILL' 1" }}>
+                            check_circle
+                          </span>
+                          Member
                         </span>
-                        <span>
-                          {featuredClub.my_membership === "approved"
-                            ? "Active Member"
-                            : featuredClub.my_membership === "pending"
-                            ? "Pending Request"
-                            : "Request Membership"}
+                      ) : featuredClub.my_membership === "pending" ? (
+                        <span className="px-5 py-2.5 2xl:px-6 2xl:py-3 rounded-full bg-amber-100 text-amber-800 text-xs 2xl:text-sm font-semibold flex items-center gap-1.5">
+                          <span className="material-symbols-outlined text-[18px]">hourglass_top</span>
+                          Request pending
                         </span>
-                      </Link>
+                      ) : user?.role !== "club_operator" ? (
+                        <button
+                          type="button"
+                          onClick={() => askToJoin(featuredClub)}
+                          disabled={followLoading[featuredClub.slug]}
+                          className="px-5 py-2.5 2xl:px-6 2xl:py-3 rounded-full bg-surface-lavender hover:bg-secondary-container/40 text-on-surface hover:text-primary text-xs 2xl:text-sm font-semibold transition-all flex items-center gap-1.5 disabled:opacity-60"
+                        >
+                          <span className="material-symbols-outlined text-[18px] 2xl:text-[20px]">group_add</span>
+                          <span>Request to join</span>
+                        </button>
+                      ) : null}
                     </div>
                   </div>
 
@@ -459,8 +581,30 @@ export default function ExploreClubs() {
                   </p>
                 </div>
 
+                <div className="flex flex-wrap items-center gap-3 self-start sm:self-auto">
+                {/* Students: show all clubs, the ones they follow, or their clubs (walkthrough 6b) */}
+                {isStudent && (
+                  <div role="group" aria-label="Show clubs" className="flex items-center p-1 rounded-full bg-surface-white shadow-sm">
+                    {SHOW_OPTIONS.map((opt) => (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        aria-pressed={showFilter === opt.id}
+                        onClick={() => setShowFilter(opt.id)}
+                        className={`px-3.5 py-1.5 rounded-full text-xs font-semibold transition-all ${
+                          showFilter === opt.id
+                            ? "bg-primary text-white shadow-sm hover:bg-primary-hover"
+                            : "text-text-muted hover:text-primary hover:bg-surface-lavender"
+                        }`}
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                )}
+
                 {/* Sort dropdown */}
-                <div className="flex items-center gap-2 self-start sm:self-auto">
+                <div className="flex items-center gap-2">
                   <span className="text-xs text-text-muted font-medium">Sort by:</span>
                   <select
                     aria-label="Sort clubs"
@@ -472,6 +616,7 @@ export default function ExploreClubs() {
                     <option value="name">Alphabetical (A-Z)</option>
                     <option value="recent">Newest</option>
                   </select>
+                </div>
                 </div>
               </div>
 
@@ -525,17 +670,28 @@ export default function ExploreClubs() {
                   <div className="w-16 h-16 rounded-full bg-surface-lavender text-primary flex items-center justify-center mb-4">
                     <span className="material-symbols-outlined text-[32px]">manage_search</span>
                   </div>
-                  <h3 className="text-xl font-bold text-on-surface">No clubs found</h3>
+                  <h3 className="text-xl font-bold text-on-surface">
+                    {showFilter === "following" && !searchQuery && activeCategory === "all"
+                      ? "You don't follow any clubs yet"
+                      : showFilter === "member" && !searchQuery && activeCategory === "all"
+                      ? "You're not a member of any club yet"
+                      : "No clubs found"}
+                  </h3>
                   <p className="text-xs text-text-muted mt-2 max-w-sm leading-relaxed">
-                    We couldn't find any communities matching your criteria. Try adjusting your search keywords or clearing active filters.
+                    {showFilter !== "all" && !searchQuery && activeCategory === "all"
+                      ? "Browse all clubs to follow one or ask to join."
+                      : "No club matches your search or filters. Try other words or clear the filters."}
                   </p>
                   <button
                     type="button"
-                    onClick={handleResetFilters}
+                    onClick={() => {
+                      handleResetFilters();
+                      setShowFilter("all");
+                    }}
                     className="mt-6 px-6 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-all flex items-center gap-2"
                   >
                     <span className="material-symbols-outlined text-[18px]">restart_alt</span>
-                    Clear Filters
+                    Show all clubs
                   </button>
                 </div>
               )}
@@ -579,11 +735,23 @@ export default function ExploreClubs() {
                                 </span>
                               )}
                               {club.my_membership === "pending" && (
-                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-error-container/40 text-error text-[11px] font-bold">
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
                                   <span className="material-symbols-outlined text-[12px]">
                                     hourglass_top
                                   </span>
-                                  Pending Request
+                                  Request pending
+                                </span>
+                              )}
+                              {/* Shares one of the student's interests (walkthrough 6b) */}
+                              {isStudent && sharedInterests(club).length > 0 && (
+                                <span
+                                  className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-gradient-to-r from-[#E4E7FF] to-[#F1E8FF] text-primary text-[11px] font-bold"
+                                  title={`Shares your interests: ${sharedInterests(club).join(", ")}`}
+                                >
+                                  <span className="material-symbols-outlined text-[12px]" aria-hidden="true">
+                                    auto_awesome
+                                  </span>
+                                  Matches your interests
                                 </span>
                               )}
                             </div>
@@ -653,7 +821,7 @@ export default function ExploreClubs() {
                               to={`/clubs/${club.slug}`}
                               className="py-1.5 px-4 rounded-full bg-surface-white hover:bg-surface-lavender text-on-surface hover:text-primary text-xs font-medium transition-colors shadow-sm"
                             >
-                              View Details
+                              View club
                             </Link>
                           </div>
                         </div>
@@ -689,7 +857,8 @@ export default function ExploreClubs() {
               )}
             </section>
 
-            {/* Club operator call-to-action strip (Stitch layout) */}
+            {/* Club operator call-to-action strip (Stitch layout); visitors only (walkthrough 6b) */}
+            {!isAuthenticated && (
             <section className="mt-8 p-6 md:p-8 rounded-3xl bg-surface-lavender/50 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
                 <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -717,9 +886,19 @@ export default function ExploreClubs() {
                 </Link>
               </div>
             </section>
+            )}
           </div>
         </div>
       </main>
+
+      <footer className="w-full bg-surface-container-low border-t border-border-subtle">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
+            <p>Centralized Student &amp; Club Portal</p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }

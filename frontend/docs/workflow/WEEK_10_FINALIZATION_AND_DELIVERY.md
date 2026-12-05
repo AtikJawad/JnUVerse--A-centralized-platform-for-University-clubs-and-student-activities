@@ -355,6 +355,13 @@ Anik asked to try every screen himself, remove all placeholder text, and fill th
   - **Where it opens:** "View notice →", "View event →" or "View My Clubs →" under each (clicking opens the club notice or the event, checked).
   - **Club on its own line:** "Robotics & Automation Club: CSE students: ROS seminar starts soon" became a small club line plus the title, on the page and in the bell, so titles are no longer cut off. Helpers in `utils/notificationText.js`.
   - **Checks:** lint and build; journeys 26/26; responsive student 36 screens, 0 findings; hover 26/26 (fixed the selected tab).
+- **Walkthrough 6b: Explore Clubs as a student** (Anik asked for it before the operator pages; screen 6 was the visitor view):
+  - **Hero:** checked the height: 244 px of text without a banner, against 498 px for My Clubs and 558 px for the dashboard. It is now a lavender banner (about 430 px on desktop) with the category tiles inside, drawn toward the mouse like the My Clubs icons (one shared hook).
+  - **Picked for you:** the featured club for a student is one they don't follow or belong to that shares their interests (Anik saw Robotics, a club he is already in; now Green Earth Club, "Shares your interests: Environment").
+  - **New:** a Show switch (All / Following / My clubs) and a "Matches your interests" tag on cards.
+  - **Real "Request to join"** on the featured club (popup, toast, then "Request pending"); it used to only open the club page.
+  - **Same words:** "Member", amber "Request pending", "View club". The "Running a club at JnU?" strip is hidden for signed-in users; site footer. Fixed a made-up description shown when a featured club has none.
+  - **Checks:** lint and build; journeys 26/26; responsive student, visitor and operator 0 findings; hover 40/40 (student), 36/36 (visitor), My Clubs 27/27; magnetic tiles and My Clubs icons tested with a real mouse; request sent and withdrawn (local data restored).
 - **Walkthrough screen 17: My Activity:**
   - **A more modern graph** (Anik's request): the score's segmented bar became an animated ring with the score in the middle. The legend beside it prints each part's amount and share, so nobody has to judge angles. Hover or focus a part to lift it and see its numbers in the middle.
   - **Activity level and a tip:** "Getting started" (0–4), "Active" (5–9) or "Very active" (10+), a bar showing how many points to the next level, and one tip chosen from the student's own numbers.

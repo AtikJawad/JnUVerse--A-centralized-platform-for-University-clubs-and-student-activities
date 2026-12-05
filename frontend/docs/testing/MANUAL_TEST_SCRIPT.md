@@ -87,6 +87,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 3.2 | Sadia: **Join** Photography Society | "Request sent. Photography Society will review it."; the card shows "Request pending"; the operator of that club sees the request | |
 | 3.3 | Sadia: club page → **Withdraw request** | A JnUVerse popup "Withdraw your request?" (Cancel closes it); after confirming: "Your request was withdrawn." and back to "Request Membership" | |
 | 3.3b | Sadia: hover over **Following**, then click it | It turns red and reads "Unfollow"; a popup asks "Unfollow …? Are you sure you want to unfollow?"; Cancel keeps following, Unfollow stops it. Same on Explore Clubs | |
+| 3.3c | Sadia → Explore Clubs | A banner hero; moving the mouse near the category tiles pulls them toward it (wide screen). "Picked for you" shows a club she doesn't follow or belong to, with "Shares your interests: …"; cards that share an interest say "Matches your interests"; no "Running a club at JnU?" strip; footer at the bottom | |
+| 3.3d | Sadia → Explore Clubs: Show **Following**, then **My clubs**, then **All** | Only followed clubs, then only clubs she's a member of (or a friendly "You don't follow any clubs yet" / "You're not a member of any club yet"), then all again | |
+| 3.3e | Sadia → the picked club's **Request to join** → Send request | Popup "Ask to join …?"; toast "Request sent"; the button becomes "Request pending" and My Clubs lists the request (withdraw it there) | |
 | 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request Membership | |
 | 3.5 | Nafis: Sports Club page | Note "You were removed from this club…" | |
 | 3.6b | Anik: **My Clubs** | A hero banner with the text centred and club-type icons floating behind it; cards without "Verified" or "@handle"; buttons View Club + Leave club / Withdraw request / Request to join; unfollow asks first; each action shows a toast | |
