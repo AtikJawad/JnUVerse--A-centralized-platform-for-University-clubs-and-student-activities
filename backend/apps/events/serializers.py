@@ -82,10 +82,12 @@ class RegistrationSerializer(serializers.ModelSerializer):
     name = serializers.CharField(source="student.full_name", read_only=True)
     department = serializers.CharField(source="student.department", read_only=True)
     batch = serializers.IntegerField(source="student.batch", read_only=True)
+    avatar = serializers.CharField(source="student.avatar", read_only=True)  # "" when not chosen
 
     class Meta:
         model = EventRegistration
-        fields = ["id", "student_id", "name", "department", "batch", "status", "attended", "registered_at"]
+        fields = ["id", "student_id", "name", "department", "batch", "avatar", "status", "attended",
+                  "registered_at"]
 
 class EventBannerUploadSerializer(serializers.Serializer):
     banner = UploadImageField()

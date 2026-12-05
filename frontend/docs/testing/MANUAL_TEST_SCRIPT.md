@@ -142,10 +142,13 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 8.2 | Upload a 6 MB image / a renamed text file as banner | Size message / server error message; nothing saved | |
 | 8.3 | Publish the draft; edit venue; then cancel it (More → Cancel event; Escape closes popups first) | Publish and Cancel ask in the modern popup with the event photo; toasts after each; Published → editable → Cancelled (final); registered students notified | |
 | 8.3b | Manage events: each event shows one main button (Publish for a draft, Edit for an upcoming event, Attendees after it ends), View and More | More lists the rest (Edit, Attendees, Report, Ratings, Cancel event); times like "Mon, Dec 7, 2026 · 4:00 – 7:00 PM" with no BST; no "Locked" pill or Refresh button; tabs wrap on a phone | |
-| 8.4 | Ended event (Arduino Basics Bootcamp) → Attendees | "N of M attended"; checkboxes enabled | |
-| 8.5 | Untick one student → "Unsaved changes" → Save Attendance → reload | Saved count shown; ticks persist | |
+| 8.4 | Ended event (Arduino Basics Bootcamp) → Attendees | Cards Registered 6 / Attended "5 of 6 · 83% came" / Seats left; each student with their picture; ticks enabled; times like "2:00 – 5:00 PM" with no BST or RSVP | |
+| 8.5 | Untick one student → the "Unsaved changes" bar at the bottom → **Save attendance** → reload | A toast "Attendance saved: N of 6 …"; the Attended card changes; ticks persist | |
+| 8.5b | Untick one student, then click the sidebar or the back link; try closing the tab | "Leave without saving?" (Stay and save / Leave); the browser warns; **Undo** in the bar puts the ticks back | |
+| 8.5d | Sign in **without** "Remember me"; Attendees → **View event**; then the browser Back button | The event page opens in the same tab, still signed in; Back returns to Attendees | |
+| 8.5c | Search "Nusrat"; chips All / Attended / Absent; **Download CSV** | The list filters; the CSV has name, student ID, department, batch, registered date and attended, no emails | |
 | 8.6 | Mark all / Clear all / Discard | Affect every registration (all pages) | |
-| 8.7 | Attendees of an upcoming or cancelled event | Checkboxes locked with the reason | |
+| 8.7 | Attendees of an upcoming or cancelled event | No Attended column or chips; one line "You can mark attendance from Mon, Dec 7, 2026 · 4:00 PM." (or the cancelled reason); the Attended card shows "–" | |
 
 ## 9. Club profile (operator)
 | # | Step | Expected | Result |
