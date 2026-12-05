@@ -44,15 +44,15 @@ The 6 club covers (`covers/*.jpg`, 1600×600, added 2026-12-01) are also free Un
 
 ## Club logos
 
-The 6 club logos (`logos/*.png`, 512×512 PNG) are simple original designs: one white icon and the club's short name on the club colour. They use:
+The 6 club logos (`logos/*.png`, 512×512 PNG) are hand-drawn style designs made for JnUVerse (walkthrough screen 20): a white background, a hand-drawn ring and a picture in the club colour. They use:
 
 | Material | Licence | Source |
 |---|---|---|
-| Material Symbols Outlined (icon) | Apache License 2.0 | Google Fonts, https://fonts.google.com/icons |
-| Plus Jakarta Sans (lettering) | SIL Open Font License 1.1 | Google Fonts, https://fonts.google.com/specimen/Plus+Jakarta+Sans |
+| "Freehand free icons" by Streamline: conversation-chat (Debate), vintage-camera-polaroid (Photography), show-theater-drama (Cultural), business-coaching-whistle (Sports) | Creative Commons Attribution 4.0 (CC BY 4.0), credit "Icons by Streamline" | https://www.streamlinehq.com, via the npm package `@iconify-json/streamline-freehand` |
+| Robot head (Robotics) and sprout (Green Earth) | Original drawings made for JnUVerse | `frontend/scripts/showcase-images.mjs` |
 
-The JnUVerse frontend already uses both fonts.
+The ring is drawn by the same script. The JnUVerse site credits Streamline in its footers.
 
 ## Making them again
 
-Run `node scripts/showcase-images.mjs` from `frontend/`. It needs an internet connection, and Google Chrome for the logos. The lists of photos are `BANNER_PHOTOS` and `COVER_PHOTOS` in that script.
+Run `node scripts/showcase-images.mjs` from `frontend/` (`--logos-only` for just the logos). Photos need an internet connection; the logos need Google Chrome. The lists of photos are `BANNER_PHOTOS` and `COVER_PHOTOS` in that script.
