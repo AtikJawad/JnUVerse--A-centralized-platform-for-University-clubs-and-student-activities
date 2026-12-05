@@ -4,6 +4,8 @@ import Navbar from "../components/Navbar";
 import { analyticsAPI, dashboardAPI, extractErrorMessage } from "../services/api";
 import { ActivityRing, SERIES } from "../components/charts";
 import { formatCount, formatPercent } from "../utils/format";
+import HandIcon from "../components/HandIcon";
+import { WHITE_TILE, textOnly } from "../utils/iconTile";
 
 /**
  * MyActivity — Week 8 Stage 6 (`/my-activity`, students only)
@@ -107,10 +109,8 @@ function LevelPanel({ score, tip }) {
       </div>
 
       <div className="mt-auto rounded-2xl bg-surface-white p-4 flex gap-3">
-        <span className="w-9 h-9 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0">
-          <span className="material-symbols-outlined text-[20px]" aria-hidden="true">
-            {tip.icon}
-          </span>
+        <span className="w-9 h-9 rounded-xl text-amber-800 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+          <HandIcon name={tip.icon} className="w-[26px] h-[26px] text-[20px]" />
         </span>
         <div className="flex flex-col gap-1.5">
           <span className="text-[11px] uppercase tracking-wider font-bold text-text-muted">Tip</span>
@@ -137,10 +137,8 @@ function StatCard({ icon, iconClass, label, value, caption, to, cta }) {
           <span className="text-[32px] leading-10 font-extrabold tracking-tight text-on-surface">{value}</span>
           {caption && <span className="text-[13px] text-text-muted">{caption}</span>}
         </div>
-        <div className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 ${iconClass}`}>
-          <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
-            {icon}
-          </span>
+        <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${WHITE_TILE} ${textOnly(iconClass)}`}>
+          <HandIcon name={icon} className="w-9 h-9 text-[22px]" />
         </div>
       </div>
       {to && (
@@ -333,7 +331,9 @@ export default function MyActivity() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

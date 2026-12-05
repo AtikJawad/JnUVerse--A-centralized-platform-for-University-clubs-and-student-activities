@@ -123,7 +123,11 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 7. Membership review (operator)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 7.1 | Robotics operator dashboard → Membership Requests → **Approve** Sumaiya Rahman | Toast; Approved Members +1, Pending −1 | |
+| 7.0 | Robotics operator: sign in → dashboard | Hero banner with the cover photo, a gently floating logo and "Welcome back, Robotics & Automation Club."; a "Club life" lane at the bottom where events, notices and ratings drift sideways and stop while the mouse is on them (a card opens its page); to-do pills (requests to review, collaboration to answer, next event, draft); four cards Members / Followers / Upcoming events / Club rating; no "Verified" badge or "@handle"; footer | |
+| 7.0a | Robotics operator, wide screen: the top bar shows only Overview, Explore Clubs, Events; the left side navbar has Members, Manage events, Notices, Collaborations, Analytics. Click **Collapse**, hover an icon, open another page, then expand | Icons only with the name on hover; stays collapsed on the next page; expands again. On a phone, ☰ opens the same links as a drawer from the left | |
+| 7.0b | Dashboard: click **Edit profile** (hero or the green tile) | The club page opens with the edit form already open | |
+| 7.1 | Robotics operator dashboard → Membership requests → **Approve** Sumaiya Rahman | Toast "Request approved"; Members card +1, "to review" −1 | |
+| 7.1b | Dashboard → **Reject** on a request → Cancel | Popup "Reject …'s request?"; Cancel keeps the request (rejecting is tested in 7.2) | |
 | 7.2 | **Reject** Nusrat Jahan from the Members page | Request leaves the queue; Nusrat sees the rejected note | |
 | 7.3 | Members → Remove a member (dialog; try Escape first) | Member removed; student sees "removed" note | |
 | 7.4 | Members page search "Rahman" | List filters; student emails never shown | |

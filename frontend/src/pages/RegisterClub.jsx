@@ -5,6 +5,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import ErrorAlert from "../components/ErrorAlert";
 import JnUHubMark from "../components/JnUHubMark";
+import HandIcon from "../components/HandIcon";
 
 const HIGHLIGHT_DESCRIPTIONS = [
   "Publish events, manage members and see who registered, all from one dashboard.",
@@ -210,9 +211,7 @@ export default function RegisterClub() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Technology clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#2b34b9]">
-                            terminal
-                          </span>
+                          <HandIcon name="terminal" className="w-[26px] h-[26px] text-[20px] text-[#2b34b9]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Technology
@@ -229,9 +228,7 @@ export default function RegisterClub() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Debate clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#4285F4]">
-                            record_voice_over
-                          </span>
+                          <HandIcon name="record_voice_over" className="w-[26px] h-[26px] text-[20px] text-[#4285F4]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Debate
@@ -248,9 +245,7 @@ export default function RegisterClub() {
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Photography clubs"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-[#EA4335]">
-                            photo_camera
-                          </span>
+                          <HandIcon name="photo_camera" className="w-[23px] h-[23px] text-[18px] text-[#EA4335]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Photography
@@ -267,9 +262,7 @@ export default function RegisterClub() {
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Cultural clubs"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-[#9333ea]">
-                            theater_comedy
-                          </span>
+                          <HandIcon name="theater_comedy" className="w-[23px] h-[23px] text-[18px] text-[#9333ea]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Culture
@@ -286,9 +279,7 @@ export default function RegisterClub() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Sports clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#d97706]">
-                            sports_soccer
-                          </span>
+                          <HandIcon name="sports_soccer" className="w-[26px] h-[26px] text-[20px] text-[#d97706]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Sports
@@ -346,10 +337,8 @@ export default function RegisterClub() {
             {/* Registration Success State */}
             {registrationSuccess ? (
               <div className="bg-surface-white border border-border-subtle rounded-3xl p-8 text-center shadow-resting space-y-5">
-                <div className="w-14 h-14 mx-auto rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-xs">
-                  <span className="material-symbols-outlined text-[30px]">
-                    check_circle
-                  </span>
+                <div className="w-14 h-14 mx-auto rounded-full text-emerald-600 flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="check_circle" className="w-[39px] h-[39px] text-[30px]" />
                 </div>
                 <div>
                   <h3 className="text-2xl font-bold text-on-surface">
@@ -648,6 +637,7 @@ export default function RegisterClub() {
           <span>&copy; 2026 JnUVerse · A student project for Jagannath University</span>
           <div className="flex items-center gap-6">
             <span>Centralized Student &amp; Club Portal</span>
+            <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
           </div>
         </div>
       </footer>

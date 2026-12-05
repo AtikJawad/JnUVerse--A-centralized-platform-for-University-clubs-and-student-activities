@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import DialogA11y from "../components/DialogA11y";
 import { noticesAPI, authAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Format ISO timestamps to Asia/Dhaka (+06:00 BST).
@@ -802,8 +803,8 @@ export default function OperatorNotices() {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 divide-y sm:divide-y-0 sm:divide-x divide-border-subtle/70 items-center">
               {/* Metric 1: Total / Loaded Notices */}
               <div className="flex items-center gap-3 sm:px-2">
-                <div className="w-10 h-10 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">campaign</span>
+                <div className="w-10 h-10 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="campaign" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <div className="flex items-baseline gap-1.5">
@@ -827,8 +828,8 @@ export default function OperatorNotices() {
 
               {/* Metric 2: Public Notices */}
               <div className="flex items-center gap-3 pt-3 sm:pt-0 sm:px-3">
-                <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">public</span>
+                <div className="w-10 h-10 rounded-xl text-emerald-700 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="public" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-xl sm:text-2xl font-extrabold text-emerald-700 tracking-tight leading-tight">
@@ -842,8 +843,8 @@ export default function OperatorNotices() {
 
               {/* Metric 3: Members & Followers */}
               <div className="flex items-center gap-3 pt-3 sm:pt-0 sm:px-3">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">groups</span>
+                <div className="w-10 h-10 rounded-xl text-blue-700 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="groups" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-xl sm:text-2xl font-extrabold text-blue-700 tracking-tight leading-tight">
@@ -857,8 +858,8 @@ export default function OperatorNotices() {
 
               {/* Metric 4: Department Targeted */}
               <div className="flex items-center gap-3 pt-3 sm:pt-0 sm:px-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">school</span>
+                <div className="w-10 h-10 rounded-xl text-amber-700 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="school" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div className="flex flex-col min-w-0">
                   <span className="text-xl sm:text-2xl font-extrabold text-amber-700 tracking-tight leading-tight">
@@ -1239,8 +1240,8 @@ export default function OperatorNotices() {
             {/* Modal Header */}
             <div className="flex items-start justify-between pb-3 border-b border-border-subtle">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">campaign</span>
+                <div className="w-9 h-9 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="campaign" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-on-surface">Publish New Notice</h2>
@@ -1470,8 +1471,8 @@ export default function OperatorNotices() {
             {/* Modal Header */}
             <div className="flex items-start justify-between pb-3 border-b border-border-subtle">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[20px]">edit_note</span>
+                <div className="w-9 h-9 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="edit_note" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <div>
                   <h2 className="text-base font-bold text-on-surface">Edit Announcement</h2>
@@ -1604,8 +1605,8 @@ export default function OperatorNotices() {
           <div className="bg-surface-white rounded-2xl p-6 max-w-md w-full border border-border-subtle shadow-2xl flex flex-col gap-4">
             <DialogA11y onClose={() => { if (!deleteLoading) setDeletingNotice(null); }} />
             <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[20px]">delete_forever</span>
+              <div className="w-9 h-9 rounded-xl text-error flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name="delete_forever" className="w-[26px] h-[26px] text-[20px]" />
               </div>
               <div>
                 <h2 className="text-base font-bold text-on-surface">Delete Announcement?</h2>

@@ -1,3 +1,5 @@
+import HandIcon from "./HandIcon";
+import { WHITE_TILE, textOnly } from "../utils/iconTile";
 /**
  * Floating category tiles around the campus hero (Stitch
  * `jnuverse_student_dashboard_living_campus_experience`, anim-float-1/2/3 in index.css).
@@ -22,8 +24,8 @@ export function HeroTile({ tile, className = "w-[232px]" }) {
     <div
       className={`pointer-events-auto ${tile.anim} ${className} flex items-center gap-3 bg-surface-white/95 backdrop-blur-md px-3.5 py-2.5 rounded-2xl shadow-[0_10px_25px_-5px_rgba(43,52,185,0.08)]`}
     >
-      <div className={`w-9 h-9 rounded-xl ${tile.iconClass} flex items-center justify-center hover:scale-105 transition-transform duration-300`}>
-        <span className="material-symbols-outlined text-[20px]">{tile.icon}</span>
+      <div className={`w-10 h-10 rounded-xl ${WHITE_TILE} ${textOnly(tile.iconClass)} flex items-center justify-center hover:scale-105 transition-transform duration-300`}>
+        <HandIcon name={tile.icon} className="w-[27px] h-[27px] text-[20px]" />
       </div>
       <div className="flex flex-col pr-2">
         <span className="text-xs text-on-surface font-bold">{tile.title}</span>

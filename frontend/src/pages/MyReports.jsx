@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import Navbar from "../components/Navbar";
 import { fetchAllPages, extractErrorMessage, REPORT_REASONS, REPORT_STATUS_LABELS } from "../services/api";
+import HandIcon from "../components/HandIcon";
 
 /**
  * MyReports — Week 7 Stage 6 (students and club operators)
@@ -339,8 +340,8 @@ export default function MyReports() {
 
               {!loading && error && (
                 <div className={`${CARD} p-10 sm:p-14 flex flex-col items-center text-center`}>
-                  <div className="w-16 h-16 rounded-full bg-error-container text-error flex items-center justify-center mb-4">
-                    <span className="material-symbols-outlined text-[32px]">warning</span>
+                  <div className="w-16 h-16 rounded-full text-error flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="warning" className="w-[42px] h-[42px] text-[32px]" />
                   </div>
                   <h2 className="text-2xl font-bold tracking-tight text-on-surface">Couldn&apos;t load your reports</h2>
                   <p className="text-[15px] leading-6 text-text-muted max-w-md mt-2">{error}</p>
@@ -357,8 +358,8 @@ export default function MyReports() {
 
               {!loading && !error && reports.length === 0 && (
                 <div className={`${CARD} p-10 sm:p-14 flex flex-col items-center text-center`}>
-                  <div className="w-20 h-20 rounded-full bg-surface-lavender flex items-center justify-center text-primary mb-4">
-                    <span className="material-symbols-outlined text-[36px]">shield</span>
+                  <div className="w-20 h-20 rounded-full flex items-center justify-center text-primary mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="shield" className="w-[47px] h-[47px] text-[36px]" />
                   </div>
                   <h2 className="text-2xl font-bold tracking-tight text-on-surface">You haven&apos;t reported anything</h2>
                   <p className="text-[15px] leading-6 text-text-muted max-w-md mt-2">
@@ -407,7 +408,9 @@ export default function MyReports() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

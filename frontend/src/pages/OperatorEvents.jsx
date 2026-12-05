@@ -8,6 +8,7 @@ import LoadingState from "../components/LoadingState";
 import ErrorAlert from "../components/ErrorAlert";
 import Badge from "../components/Badge";
 import EventRatingBreakdown from "../components/EventRatingBreakdown";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Format timestamps strictly in Asia/Dhaka (+06:00 BST).
@@ -538,8 +539,8 @@ export default function OperatorEvents() {
               </div>
             ) : filteredEvents.length === 0 ? (
               <div className="bg-surface-white rounded-3xl p-12 text-center border border-border-subtle shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-full bg-surface-lavender text-primary flex items-center justify-center mx-auto shadow-xs">
-                  <span className="material-symbols-outlined text-[28px]">event_busy</span>
+                <div className="w-14 h-14 rounded-full text-primary flex items-center justify-center mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="event_busy" className="w-[36px] h-[36px] text-[28px]" />
                 </div>
                 <div className="space-y-1">
                   <h3 className="text-base font-bold text-on-surface">No Events Found</h3>
@@ -889,8 +890,8 @@ export default function OperatorEvents() {
             <DialogA11y onClose={() => {
             if (!actionLoading) setEventToPublish(null);
           }} />
-            <div className="w-12 h-12 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-[26px]">rocket_launch</span>
+            <div className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="rocket_launch" className="w-[34px] h-[34px] text-[26px]" />
             </div>
 
             <div className="space-y-2">
@@ -976,8 +977,8 @@ export default function OperatorEvents() {
             <DialogA11y onClose={() => {
             if (!actionLoading) setEventToCancel(null);
           }} />
-            <div className="w-12 h-12 rounded-2xl bg-error-container/60 text-error flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-[26px]">cancel</span>
+            <div className="w-12 h-12 rounded-2xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="cancel" className="w-[34px] h-[34px] text-[26px]" />
             </div>
 
             <div className="space-y-2">

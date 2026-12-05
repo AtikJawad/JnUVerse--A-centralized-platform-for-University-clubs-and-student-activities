@@ -1,6 +1,7 @@
 import { Navigate, useLocation, Outlet } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import LoadingState from "./LoadingState";
+import HandIcon from "./HandIcon";
 
 /**
  * ProtectedRoute: Restricts access to authenticated users and optionally checks roles.
@@ -25,8 +26,8 @@ export default function ProtectedRoute({ allowedRoles, children }) {
     return (
       <div className="min-h-screen bg-canvas-base flex items-center justify-center p-6">
         <div className="max-w-md w-full bg-surface-white rounded-2xl shadow-resting border border-border-subtle p-8 text-center">
-          <div className="w-12 h-12 mx-auto mb-4 rounded-full bg-error-container/60 text-error flex items-center justify-center font-bold text-xl">
-            <span className="material-symbols-outlined text-[24px]">block</span>
+          <div className="w-12 h-12 mx-auto mb-4 rounded-full text-error flex items-center justify-center font-bold text-xl bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="block" className="w-[31px] h-[31px] text-[24px]" />
           </div>
           <h2 className="text-xl font-bold text-on-surface mb-2">Access Restricted</h2>
           <p className="text-sm text-text-muted mb-6 leading-relaxed">

@@ -3,6 +3,7 @@ import { useState, useEffect, useRef, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { notificationsAPI, noticesAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "./HandIcon";
 
 /**
  * Format ISO timestamps to relative time strings or localized Dhaka dates.
@@ -515,8 +516,8 @@ export default function NotificationBell() {
             ) : error ? (
               /* Error State */
               <div className="py-8 px-4 flex flex-col items-center text-center">
-                <div className="w-10 h-10 rounded-full bg-error-container text-on-error-container flex items-center justify-center mb-2">
-                  <span className="material-symbols-outlined text-[20px]">error_outline</span>
+                <div className="w-10 h-10 rounded-full text-error flex items-center justify-center mb-2 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="error_outline" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <p className="text-xs font-semibold text-on-surface">Could not load notifications</p>
                 <p className="text-[11px] text-text-muted mt-1 max-w-[220px] leading-relaxed">
@@ -533,8 +534,8 @@ export default function NotificationBell() {
             ) : notifications.length === 0 ? (
               /* Empty State */
               <div className="py-8 px-4 flex flex-col items-center text-center">
-                <div className="w-10 h-10 rounded-full bg-surface-lavender text-primary flex items-center justify-center mb-2">
-                  <span className="material-symbols-outlined text-[20px]">check_circle</span>
+                <div className="w-10 h-10 rounded-full text-primary flex items-center justify-center mb-2 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="check_circle" className="w-[26px] h-[26px] text-[20px]" />
                 </div>
                 <p className="text-xs font-bold text-on-surface">You're all caught up!</p>
                 <p className="text-[11px] text-text-muted mt-1 max-w-[240px] leading-relaxed">

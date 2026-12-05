@@ -14,6 +14,8 @@ import Toast from "../components/Toast";
 import { getClubTheme } from "../utils/clubCategory";
 import { bannerStyle } from "../utils/banner";
 import { interestIcon } from "../utils/interestIcons";
+import HandIcon from "../components/HandIcon";
+import { WHITE_TILE, textOnly } from "../utils/iconTile";
 
 const LOGO_MAX_BYTES = 2 * 1024 * 1024;
 const COVER_MAX_BYTES = 5 * 1024 * 1024;
@@ -593,6 +595,12 @@ export default function ClubDetail() {
   const isOperatorOfThisClub =
     user?.role === "club_operator" && Boolean(club?.slug) && user?.club?.slug === club.slug;
 
+  // "Edit profile" on the operator dashboard opens this page straight in edit mode (walkthrough screen 19)
+  const openEditFromLink = Boolean(location.state?.edit);
+  useEffect(() => {
+    if (openEditFromLink && isOperatorOfThisClub) setIsEditing(true);
+  }, [openEditFromLink, isOperatorOfThisClub]);
+
   return (
     <div className="min-h-screen bg-canvas-base text-on-surface antialiased flex flex-col justify-between selection:bg-surface-variant selection:text-primary">
       <Navbar />
@@ -720,8 +728,8 @@ export default function ClubDetail() {
                   {/* Verification Status Banner (Direct from Stitch): only for this club's own operator */}
                   {isOperatorOfThisClub && (
                   <div className="p-4 rounded-2xl bg-surface-lavender/60 border border-border-subtle flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl bg-primary text-white flex items-center justify-center shrink-0 shadow-xs mt-0.5">
-                      <span className="material-symbols-outlined text-[20px]">verified</span>
+                    <div className="w-9 h-9 rounded-xl text-primary-container flex items-center justify-center shrink-0 mt-0.5 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                      <HandIcon name="verified" className="w-[26px] h-[26px] text-[20px]" />
                     </div>
                     <div className="flex flex-col gap-1 flex-1">
                       <div className="flex items-center justify-between flex-wrap gap-2">
@@ -762,8 +770,8 @@ export default function ClubDetail() {
                     {/* Header Row */}
                     <div className="flex items-center justify-between pb-4 border-b border-border-subtle">
                       <div className="flex items-center gap-3">
-                        <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${getClubTheme(club).iconBg}`}>
-                          <span className="material-symbols-outlined text-[22px]">{isEditing ? "edit" : "info"}</span>
+                        <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${WHITE_TILE} ${textOnly(getClubTheme(club).iconBg)}`}>
+                          <HandIcon name={isEditing ? "edit" : "info"} className="w-7 h-7 text-[22px]" />
                         </div>
                         <div>
                         <h2 className="text-base font-bold text-on-surface">
@@ -984,8 +992,8 @@ export default function ClubDetail() {
                     <div className="bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-5">
                       <div className="flex items-center justify-between gap-3 pb-4 border-b border-border-subtle">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs">
-                            <span className="material-symbols-outlined text-[22px]">event</span>
+                          <div className="w-10 h-10 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                            <HandIcon name="event" className="w-[29px] h-[29px] text-[22px]" />
                           </div>
                           <div>
                             <h2 className="text-base font-bold text-on-surface">Upcoming events</h2>
@@ -1058,8 +1066,8 @@ export default function ClubDetail() {
                     {/* Section Header */}
                     <div className="flex items-center justify-between pb-4 border-b border-border-subtle flex-wrap gap-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs">
-                          <span className="material-symbols-outlined text-[22px]">campaign</span>
+                        <div className="w-10 h-10 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                          <HandIcon name="campaign" className="w-[29px] h-[29px] text-[22px]" />
                         </div>
                         <div>
                           <div className="flex items-center gap-2">
@@ -1083,8 +1091,8 @@ export default function ClubDetail() {
                     {/* Error State with Retry Button */}
                     {!noticesLoading && noticesError && (
                       <div className="p-6 rounded-2xl bg-error-container/30 border border-error/20 text-center flex flex-col items-center justify-center gap-3">
-                        <div className="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center">
-                          <span className="material-symbols-outlined text-[20px]">error</span>
+                        <div className="w-10 h-10 rounded-xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                          <HandIcon name="error" className="w-[26px] h-[26px] text-[20px]" />
                         </div>
                         <div className="flex flex-col gap-1 max-w-md">
                           <h3 className="text-sm font-bold text-on-surface">Unable to load announcements</h3>
@@ -1104,8 +1112,8 @@ export default function ClubDetail() {
                     {/* Empty State */}
                     {!noticesLoading && !noticesError && notices.length === 0 && (
                       <div className="py-12 px-6 rounded-2xl bg-canvas-base/60 border border-border-subtle text-center flex flex-col items-center justify-center">
-                        <div className="w-12 h-12 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-3 shadow-xs">
-                          <span className="material-symbols-outlined text-[26px]">campaign</span>
+                        <div className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center mb-3 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                          <HandIcon name="campaign" className="w-[34px] h-[34px] text-[26px]" />
                         </div>
                         <h3 className="text-sm font-bold text-on-surface">No announcements yet</h3>
                         <p className="text-xs text-text-muted max-w-sm mt-1 leading-relaxed">

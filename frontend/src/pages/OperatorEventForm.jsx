@@ -9,6 +9,7 @@ import Input from "../components/Input";
 import Button from "../components/Button";
 import Badge from "../components/Badge";
 import ImageUploadField from "../components/ImageUploadField";
+import HandIcon from "../components/HandIcon";
 
 const BANNER_MAX_BYTES = 5 * 1024 * 1024;
 
@@ -944,9 +945,7 @@ export default function OperatorEventForm() {
                       <div className="flex items-center justify-between relative z-10">
                         <div className="flex items-center gap-2">
                           <div className="w-8 h-8 rounded-xl bg-surface-white flex items-center justify-center text-primary font-bold shadow-xs">
-                            <span className="material-symbols-outlined text-[18px]">
-                              campaign
-                            </span>
+                            <HandIcon name="campaign" className="w-[23px] h-[23px] text-[18px]" />
                           </div>
                           <span className="text-xs font-bold text-on-surface truncate max-w-[180px]">
                             {clubName}

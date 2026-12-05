@@ -5,6 +5,7 @@ import Navbar from "../components/Navbar";
 import DialogA11y from "../components/DialogA11y";
 import ProposeCollaborationModal from "../components/ProposeCollaborationModal";
 import { collaborationsAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Format ISO datetime string to Asia/Dhaka (+06:00 BST).
@@ -868,8 +869,8 @@ export default function OperatorCollaborations() {
             {/* Error Alert */}
             {!loading && error && (
               <div className="p-8 rounded-3xl bg-error-container/20 border border-error/20 text-center flex flex-col items-center justify-center gap-3 max-w-xl mx-auto my-6">
-                <div className="w-12 h-12 rounded-full bg-error-container text-error flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[24px]">cloud_off</span>
+                <div className="w-12 h-12 rounded-full text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="cloud_off" className="w-[31px] h-[31px] text-[24px]" />
                 </div>
                 <h3 className="text-base font-bold text-on-surface">Unable to load collaborations</h3>
                 <p className="text-xs text-text-muted max-w-sm">{error}</p>
@@ -887,10 +888,8 @@ export default function OperatorCollaborations() {
             {/* Empty State */}
             {!loading && !error && filteredCollaborations.length === 0 && (
               <div className="py-16 px-6 rounded-3xl bg-surface-white border border-border-subtle text-center flex flex-col items-center justify-center max-w-xl mx-auto my-6 shadow-xs">
-                <div className="w-14 h-14 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-3 shadow-xs">
-                  <span className="material-symbols-outlined text-[30px]">
-                    {activeBox === "received" ? "inbox" : "send"}
-                  </span>
+                <div className="w-14 h-14 rounded-2xl text-primary flex items-center justify-center mb-3 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name={activeBox === "received" ? "inbox" : "send"} className="w-[39px] h-[39px] text-[30px]" />
                 </div>
                 <h3 className="text-base font-bold text-on-surface">
                   {searchQuery
@@ -1172,10 +1171,8 @@ export default function OperatorCollaborations() {
             }} />
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[24px]">
-                      handshake
-                    </span>
+                  <div className="w-10 h-10 rounded-2xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="handshake" className="w-[31px] h-[31px] text-[24px]" />
                   </div>
                   <div>
                     <h3 id="accept-modal-title" className="text-base font-bold text-on-surface">
@@ -1274,8 +1271,8 @@ export default function OperatorCollaborations() {
             }} />
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-error-container text-error flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[24px]">cancel</span>
+                  <div className="w-10 h-10 rounded-2xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="cancel" className="w-[31px] h-[31px] text-[24px]" />
                   </div>
                   <div>
                     <h3 id="decline-modal-title" className="text-base font-bold text-on-surface">
@@ -1372,8 +1369,8 @@ export default function OperatorCollaborations() {
             }} />
               <div className="flex items-start justify-between">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-800 flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[24px]">cancel</span>
+                  <div className="w-10 h-10 rounded-2xl text-amber-800 flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="cancel" className="w-[31px] h-[31px] text-[24px]" />
                   </div>
                   <div>
                     <h3 id="cancel-modal-title" className="text-base font-bold text-on-surface">

@@ -8,6 +8,7 @@ import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
 import { getClubTheme } from "../utils/clubCategory";
 import useMagnetic from "../hooks/useMagnetic";
+import HandIcon from "../components/HandIcon";
 
 // Floating club-type icons behind the My Clubs hero (walkthrough screen 15): spread over the whole banner,
 // fainter near the centred text; on a phone only the top corners stay, faded.
@@ -219,7 +220,7 @@ export default function MyClubs() {
                     className={`${it.anim} w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white/80 backdrop-blur-sm shadow-[0_10px_25px_-8px_rgba(43,52,185,0.25)] flex items-center justify-center ${it.color}`}
                     style={{ opacity: it.opacity, animationDelay: it.delay }}
                   >
-                    <span className="material-symbols-outlined text-[26px] sm:text-[28px]">{it.icon}</span>
+                    <HandIcon name={it.icon} className="w-[34px] h-[34px] text-[26px] sm:w-[36px] sm:h-[36px] sm:text-[28px]" />
                   </span>
                 </span>
               ))}
@@ -260,8 +261,8 @@ export default function MyClubs() {
                     {joinedClubs.length}
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-surface-lavender text-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[24px]">verified_user</span>
+                <div className="w-12 h-12 rounded-xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="verified_user" className="w-[31px] h-[31px] text-[24px]" />
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-4 pt-2 border-t border-border-subtle/60">
@@ -281,8 +282,8 @@ export default function MyClubs() {
                     {pendingClubs.length}
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-surface-container text-on-secondary-container flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[24px]">hourglass_top</span>
+                <div className="w-12 h-12 rounded-xl text-secondary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="hourglass_top" className="w-[31px] h-[31px] text-[24px]" />
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-4 pt-2 border-t border-border-subtle/60">
@@ -302,8 +303,8 @@ export default function MyClubs() {
                     {followingClubs.length}
                   </span>
                 </div>
-                <div className="w-12 h-12 rounded-xl bg-surface-container-low text-primary flex items-center justify-center">
-                  <span className="material-symbols-outlined text-[24px]">star</span>
+                <div className="w-12 h-12 rounded-xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="star" className="w-[31px] h-[31px] text-[24px]" />
                 </div>
               </div>
               <div className="flex items-center gap-2 mt-4 pt-2 border-t border-border-subtle/60">
@@ -401,8 +402,8 @@ export default function MyClubs() {
           {/* EMPTY STATE (Direct from Stitch) */}
           {!loading && !error && filteredClubs.length === 0 && (
             <div className="flex flex-col items-center justify-center p-14 bg-surface-white border border-border-subtle rounded-3xl text-center shadow-xs">
-              <div className="w-16 h-16 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[32px]">groups</span>
+              <div className="w-16 h-16 rounded-2xl text-primary flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name="groups" className="w-[42px] h-[42px] text-[32px]" />
               </div>
               <h3 className="text-lg font-bold text-on-surface mb-1">
                 {activeFilter === "memberships"
@@ -443,9 +444,9 @@ export default function MyClubs() {
                         <ClubLogo
                           src={club.logo}
                           name={club.name}
-                          className="w-14 h-14 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs"
+                          className="w-14 h-14 rounded-2xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]"
                         >
-                          <span className="material-symbols-outlined text-[28px]">{icon}</span>
+                          <HandIcon name={icon} className="w-[36px] h-[36px] text-[28px]" />
                         </ClubLogo>
                         <div className="flex flex-col items-end gap-1.5">
                           {club.my_membership === "approved" && (
@@ -585,7 +586,9 @@ export default function MyClubs() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

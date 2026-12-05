@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import { eventsAPI, extractErrorMessage } from "../services/api";
 import { bannerStyle } from "../utils/banner";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Date and Time Formatting Helpers using Asia/Dhaka Timezone.
@@ -691,8 +692,8 @@ export default function ExploreEvents() {
             {!loading && error && (
               <section aria-label="Error state">
                 <div className="w-full bg-surface-white rounded-3xl p-8 sm:p-12 text-center shadow-xs flex flex-col items-center justify-center max-w-xl mx-auto space-y-4 border border-error-container">
-                  <div className="w-16 h-16 rounded-full bg-error-container/40 flex items-center justify-center text-error shadow-xs">
-                    <span className="material-symbols-outlined text-[32px]">cloud_off</span>
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-error bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="cloud_off" className="w-[42px] h-[42px] text-[32px]" />
                   </div>
                   <div className="space-y-1 max-w-md">
                     <h3 className="text-lg sm:text-xl font-bold text-on-surface">
@@ -716,8 +717,8 @@ export default function ExploreEvents() {
             {!loading && !error && events.length === 0 && (
               <section aria-label="No events found">
                 <div className="w-full bg-surface-white rounded-3xl p-8 sm:p-12 text-center shadow-xs flex flex-col items-center justify-center max-w-xl mx-auto space-y-4 border border-border-subtle">
-                  <div className="w-16 h-16 rounded-full bg-surface-lavender flex items-center justify-center text-primary shadow-xs">
-                    <span className="material-symbols-outlined text-[32px]">event_busy</span>
+                  <div className="w-16 h-16 rounded-full flex items-center justify-center text-primary bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="event_busy" className="w-[42px] h-[42px] text-[32px]" />
                   </div>
                   <div className="space-y-1 max-w-md">
                     <h3 className="text-lg sm:text-xl font-bold text-on-surface">

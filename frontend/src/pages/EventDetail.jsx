@@ -11,6 +11,7 @@ import StarRating, { RATING_LABELS } from "../components/StarRating";
 import ReportModal from "../components/ReportModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import { getClubTheme } from "../utils/clubCategory";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Date and Time Formatting Helpers using strict Asia/Dhaka Timezone.
@@ -446,8 +447,8 @@ export default function EventDetail() {
         <Navbar />
         <main className="flex-1 w-full pt-20">
           <div className="max-w-xl mx-auto px-4 py-16 text-center space-y-6">
-            <div className="w-16 h-16 rounded-full bg-error-container/40 flex items-center justify-center text-error mx-auto shadow-xs">
-              <span className="material-symbols-outlined text-[32px]">event_busy</span>
+            <div className="w-16 h-16 rounded-full flex items-center justify-center text-error mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="event_busy" className="w-[42px] h-[42px] text-[32px]" />
             </div>
             <div className="space-y-2">
               <h1 className="text-2xl font-bold text-on-surface">Event Unavailable</h1>
@@ -1282,8 +1283,8 @@ export default function EventDetail() {
                 {/* Academic Policy Card — Stitch Design Alignment */}
                 {(isCompleted || hasValidRatingSummary) && (
                   <section className="bg-surface-white rounded-3xl p-6 sm:p-7 shadow-xs border border-border-subtle flex items-start gap-4">
-                    <div className="w-10 h-10 rounded-2xl bg-surface-lavender text-primary-container flex items-center justify-center shrink-0 shadow-xs">
-                      <span className="material-symbols-outlined text-[22px]">policy</span>
+                    <div className="w-10 h-10 rounded-2xl text-primary-container flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                      <HandIcon name="policy" className="w-[29px] h-[29px] text-[22px]" />
                     </div>
                     <div className="flex flex-col">
                       <h3 className="font-title-md text-sm sm:text-base text-on-surface font-bold">

@@ -8,6 +8,7 @@ import Avatar from "../components/Avatar";
 import Input from "../components/Input";
 import { authAPI, interestsAPI, extractErrorMessage } from "../services/api";
 import { AVATARS, avatarUrl } from "../utils/avatars";
+import HandIcon from "../components/HandIcon";
 
 const BIO_MAX = 160;
 const EMPTY_PASSWORDS = { current_password: "", password: "", password_confirm: "" };
@@ -391,10 +392,8 @@ export default function Profile() {
                     key={item.label}
                     className="p-3.5 rounded-xl bg-canvas-base border border-border-subtle/80 flex items-center gap-3"
                   >
-                    <div className="w-8 h-8 rounded-lg bg-surface-lavender flex items-center justify-center text-primary shrink-0">
-                      <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-                        {item.icon}
-                      </span>
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center text-primary shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                      <HandIcon name={item.icon} className="w-[23px] h-[23px] text-[18px]" />
                     </div>
                     <div className="flex flex-col min-w-0">
                       <dt className="text-[11px] text-text-muted">{item.label}</dt>
@@ -412,7 +411,7 @@ export default function Profile() {
               >
                 <span className="flex items-center gap-3">
                   <span className="w-8 h-8 rounded-lg bg-surface-white flex items-center justify-center text-primary shrink-0">
-                    <span className="material-symbols-outlined text-[18px]" aria-hidden="true">insights</span>
+                    <HandIcon name="insights" className="w-[23px] h-[23px] text-[18px]" />
                   </span>
                   <span className="flex flex-col">
                     <span className="text-xs font-bold text-on-surface">Your campus activity</span>
@@ -624,7 +623,9 @@ export default function Profile() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

@@ -163,11 +163,14 @@ try {
     const landed = await loginThroughForm("/login", OPERATOR);
     check(J, "Operator signs in on the shared login page", landed.startsWith("/operator") || landed === "/", landed);
     const dash = await apiGet("/api/dashboard/club/", operator.access);
-    await open("/", "Membership Requests");
-    check(J, "Dashboard Approved Members matches counts.members", (await numberAfter("Approved Members")) === String(dash.counts.members), `${dash.counts.members}`);
-    check(J, "Dashboard Pending Requests matches counts", (await numberAfter("Pending Requests")) === String(dash.counts.pending_membership_requests), `${dash.counts.pending_membership_requests}`);
-    const pending = await apiGet(`/api/clubs/${slug}/membership-requests/?page_size=50`, operator.access);
+    await open("/", "Membership requests");
+    const membersShown = await page.eval(`document.querySelector('[data-stat="members"] span:nth-child(2)')?.textContent.trim()`);
+    check(J, "Dashboard Members card matches counts.members", membersShown === String(dash.counts.members), `${dash.counts.members}`);
+    const n = dash.counts.pending_membership_requests;
     let t = await text();
+    check(J, "Dashboard requests to review matches counts", n === 0 ? t.includes("No requests to review") : t.includes(`${n} to review`), `${n}`);
+    const pending = await apiGet(`/api/clubs/${slug}/membership-requests/?page_size=50`, operator.access);
+    t = await text();
     check(J, "Dashboard lists the pending requests", pending.results.slice(0, 5).every((r) => t.includes(r.name)), pending.results.map((r) => r.name).join(", ") || "none");
 
     await open("/operator/members", pending.results[0]?.name || "Members");

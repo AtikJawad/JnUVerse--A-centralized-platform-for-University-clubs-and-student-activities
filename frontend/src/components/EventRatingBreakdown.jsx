@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useAuth } from "../context/AuthContext";
 import { ratingsAPI, extractErrorMessage } from "../services/api";
 import StarRating, { RATING_LABELS } from "./StarRating";
+import HandIcon from "./HandIcon";
 
 /**
  * Rigorous backend contract validator for Event Rating Summary.
@@ -318,8 +319,8 @@ export default function EventRatingBreakdown({
       <div className="p-6 sm:p-7 rounded-3xl bg-surface-container-low border border-border-subtle/80 space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shadow-xs">
-              <span className="material-symbols-outlined text-[18px]">hotel_class</span>
+            <div className="w-8 h-8 rounded-xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="hotel_class" className="w-[23px] h-[23px] text-[18px]" />
             </div>
             <div>
               <h4 className="text-xs font-bold uppercase tracking-wider text-primary">
@@ -362,8 +363,8 @@ export default function EventRatingBreakdown({
 
         {/* Clean Empty Message Plate */}
         <div className="py-6 px-4 rounded-2xl bg-surface-white border border-border-subtle text-center space-y-2">
-          <div className="w-12 h-12 rounded-full bg-surface-lavender text-text-muted flex items-center justify-center mx-auto shadow-xs">
-            <span className="material-symbols-outlined text-[24px]">reviews</span>
+          <div className="w-12 h-12 rounded-full text-text-muted flex items-center justify-center mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="reviews" className="w-[31px] h-[31px] text-[24px]" />
           </div>
           <div className="space-y-1">
             <p className="text-sm font-bold text-on-surface">No student ratings yet</p>
@@ -400,8 +401,8 @@ export default function EventRatingBreakdown({
       {/* Header Bar */}
       <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-border-subtle/60">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shadow-xs">
-            <span className="material-symbols-outlined text-[18px]">insights</span>
+          <div className="w-8 h-8 rounded-xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="insights" className="w-[23px] h-[23px] text-[18px]" />
           </div>
           <div>
             <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">

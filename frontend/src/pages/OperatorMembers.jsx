@@ -7,6 +7,7 @@ import LoadingState from "../components/LoadingState";
 import ClubLogo from "../components/ClubLogo";
 import DialogA11y from "../components/DialogA11y";
 import { avatarUrl } from "../utils/avatars";
+import HandIcon from "../components/HandIcon";
 
 export default function OperatorMembers() {
   const { user } = useAuth();
@@ -255,8 +256,8 @@ export default function OperatorMembers() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-center">
               {/* Metric 1 */}
               <div className="flex items-center gap-4">
-                <div className="w-11 h-11 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[22px]">badge</span>
+                <div className="w-11 h-11 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="badge" className="w-[29px] h-[29px] text-[22px]" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-extrabold text-on-surface tracking-tight">
@@ -268,8 +269,8 @@ export default function OperatorMembers() {
 
               {/* Metric 2 */}
               <div className="flex items-center gap-4 lg:border-l lg:border-border-subtle lg:pl-6">
-                <div className="w-11 h-11 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-                  <span className="material-symbols-outlined text-[22px]">school</span>
+                <div className="w-11 h-11 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="school" className="w-[29px] h-[29px] text-[22px]" />
                 </div>
                 <div className="flex flex-col">
                   <span className="text-2xl font-extrabold text-on-surface tracking-tight">
@@ -282,8 +283,8 @@ export default function OperatorMembers() {
               {/* Metric 3 */}
               <div className="flex items-center justify-between lg:border-l lg:border-border-subtle lg:pl-6">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[22px]">pending_actions</span>
+                  <div className="w-11 h-11 rounded-xl text-amber-600 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="pending_actions" className="w-[29px] h-[29px] text-[22px]" />
                   </div>
                   <div className="flex flex-col">
                     <div className="flex items-center gap-2">
@@ -422,10 +423,8 @@ export default function OperatorMembers() {
           {/* EMPTY VIEW */}
           {!loading && !error && filteredList.length === 0 && (
             <div className="p-12 bg-white border border-border-subtle rounded-2xl text-center shadow-xs">
-              <div className="w-16 h-16 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-4 mx-auto">
-                <span className="material-symbols-outlined text-[32px]">
-                  {activeTab === "pending" ? "mark_email_read" : "group_off"}
-                </span>
+              <div className="w-16 h-16 rounded-2xl text-primary flex items-center justify-center mb-4 mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name={activeTab === "pending" ? "mark_email_read" : "group_off"} className="w-[42px] h-[42px] text-[32px]" />
               </div>
               <h3 className="text-base font-bold text-on-surface mb-1">
                 {activeTab === "pending"
@@ -576,8 +575,8 @@ export default function OperatorMembers() {
           <div className="w-full max-w-md bg-white rounded-2xl p-6 border border-border-subtle shadow-2xl">
             <DialogA11y onClose={() => setMemberToRemove(null)} />
             <div className="flex items-center gap-3.5 mb-4">
-              <div className="w-11 h-11 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-[24px]">person_remove</span>
+              <div className="w-11 h-11 rounded-xl text-rose-600 flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name="person_remove" className="w-[31px] h-[31px] text-[24px]" />
               </div>
               <div className="flex flex-col">
                 <h3 id="remove-member-title" className="text-base font-bold text-on-surface">Remove this member?</h3>

@@ -5,6 +5,7 @@ import StarRating, { RATING_LABELS } from "../StarRating";
 import ClubLogo from "../ClubLogo";
 import InterestTags from "../InterestTags";
 import { getClubTheme } from "../../utils/clubTheme";
+import HandIcon from "../HandIcon";
 
 /*
  * Student dashboard sections — Week 7 Stage 4
@@ -67,8 +68,8 @@ function HeaderLink({ to, children }) {
 function EmptyState({ icon, title, body, cta }) {
   return (
     <div className={`flex flex-col items-center justify-center p-10 sm:p-12 bg-surface-white rounded-3xl text-center ${CARD_SHADOW}`}>
-      <div className="w-20 h-20 rounded-full bg-surface-lavender flex items-center justify-center text-primary-container mb-4 shadow-sm">
-        <span className="material-symbols-outlined text-[40px]" aria-hidden="true">{icon}</span>
+      <div className="w-20 h-20 rounded-full flex items-center justify-center text-primary-container mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+        <HandIcon name={icon} className="w-[52px] h-[52px] text-[40px]" />
       </div>
       <h3 className="text-xl font-bold text-on-surface mb-2">{title}</h3>
       <p className="text-[15px] leading-6 text-text-muted max-w-md mx-auto mb-6">{body}</p>

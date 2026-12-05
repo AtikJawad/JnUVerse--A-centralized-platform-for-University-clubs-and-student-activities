@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import InterestPicker from "./InterestPicker";
 import { interestsAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "./HandIcon";
 
 const DISMISS_KEY_PREFIX = "jnuverse:interests-prompt-dismissed:";
 
@@ -50,8 +51,8 @@ export default function InterestsPrompt({ userId, onSaved, onSkip }) {
       className="w-full rounded-3xl bg-surface-white border border-primary/20 shadow-[0_4px_30px_rgba(43,52,185,0.06)] p-6 sm:p-8 flex flex-col gap-5"
     >
       <div className="flex items-start gap-4">
-        <div className="w-11 h-11 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center shrink-0">
-          <span className="material-symbols-outlined text-[24px]" aria-hidden="true">interests</span>
+        <div className="w-11 h-11 rounded-2xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+          <HandIcon name="interests" className="w-[31px] h-[31px] text-[24px]" />
         </div>
         <div className="flex flex-col gap-1">
           <h2 id="interests-prompt-heading" className="text-lg font-bold text-on-surface">

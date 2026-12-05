@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import PropTypes from "prop-types";
 import { Link } from "react-router-dom";
 import { collaborationsAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "./HandIcon";
 
 /**
  * Format ISO datetime string to Month Year (e.g., "Nov 2026").
@@ -202,8 +203,8 @@ export default function PartnerClubsSection({ clubSlug }) {
       {/* Section Header */}
       <div className="flex items-center justify-between pb-4 border-b border-border-subtle flex-wrap gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs">
-            <span className="material-symbols-outlined text-[22px]">handshake</span>
+          <div className="w-10 h-10 rounded-xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="handshake" className="w-[29px] h-[29px] text-[22px]" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -254,8 +255,8 @@ export default function PartnerClubsSection({ clubSlug }) {
           role="alert"
           className="p-6 rounded-2xl bg-error-container/30 border border-error/20 text-center flex flex-col items-center justify-center gap-3"
         >
-          <div className="w-10 h-10 rounded-xl bg-error-container text-on-error-container flex items-center justify-center">
-            <span className="material-symbols-outlined text-[20px]">error</span>
+          <div className="w-10 h-10 rounded-xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="error" className="w-[26px] h-[26px] text-[20px]" />
           </div>
           <div className="flex flex-col gap-1 max-w-md">
             <h3 className="text-sm font-bold text-on-surface">Unable to load partner clubs</h3>
@@ -275,8 +276,8 @@ export default function PartnerClubsSection({ clubSlug }) {
       {/* Empty State */}
       {!loading && !error && partners.length === 0 && (
         <div className="py-10 px-6 rounded-2xl bg-canvas-base/60 border border-border-subtle text-center flex flex-col items-center justify-center">
-          <div className="w-12 h-12 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-3 shadow-xs">
-            <span className="material-symbols-outlined text-[26px]">handshake</span>
+          <div className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center mb-3 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="handshake" className="w-[34px] h-[34px] text-[26px]" />
           </div>
           <h3 className="text-sm font-bold text-on-surface">No partner clubs yet</h3>
           <p className="text-xs text-text-muted max-w-sm mt-1 leading-relaxed">

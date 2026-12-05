@@ -1,4 +1,5 @@
 import { Component } from "react";
+import HandIcon from "./HandIcon";
 
 /**
  * ErrorBoundary — Week 9 Stage 2
@@ -42,8 +43,8 @@ export default class ErrorBoundary extends Component {
           role="alert"
           className="max-w-md w-full flex flex-col items-center text-center p-10 bg-surface-white rounded-3xl shadow-[0_4px_24px_rgba(43,52,185,0.04)]"
         >
-          <div className="w-20 h-20 rounded-full bg-error-container text-error flex items-center justify-center mb-4">
-            <span className="material-symbols-outlined text-[40px]">error</span>
+          <div className="w-20 h-20 rounded-full text-error flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+            <HandIcon name="error" className="w-[52px] h-[52px] text-[40px]" />
           </div>
           <h1 className="text-xl font-bold text-on-surface mb-2">
             {isStaleChunk ? "JnUVerse was updated." : "Something went wrong on this page."}

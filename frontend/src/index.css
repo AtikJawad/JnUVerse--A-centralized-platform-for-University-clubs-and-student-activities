@@ -220,6 +220,45 @@
 .jv-pop-in { animation: jv-pop-in 0.24s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 .jv-fade-in { animation: jv-fade-in 0.2s ease-out both; }
 .jv-countdown { animation: jv-countdown linear forwards; transform-origin: left; }
+@keyframes jv-drawer-in {
+  from { transform: translateX(-100%); }
+  to { transform: none; }
+}
+.jv-drawer-in { animation: jv-drawer-in 0.28s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
 @media (prefers-reduced-motion: reduce) {
-  .jv-toast-in, .jv-pop-in, .jv-fade-in, .jv-countdown { animation: none; }
+  .jv-toast-in, .jv-pop-in, .jv-fade-in, .jv-countdown, .jv-drawer-in { animation: none; }
+}
+
+/* Operator Overview hero (walkthrough screen 19, Anik): a ribbon of the club's real items drifts sideways
+   forever (the list is drawn twice, so -50% loops seamlessly); pauses on hover or keyboard focus. With
+   reduced motion it stands still and scrolls by hand. */
+@keyframes jv-marquee { to { transform: translateX(-50%); } }
+.jv-marquee { animation: jv-marquee var(--jv-marquee-time, 45s) linear infinite; }
+.jv-ribbon:hover .jv-marquee, .jv-ribbon:focus-within .jv-marquee { animation-play-state: paused; }
+@keyframes jv-logo-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes jv-breathe {
+  0%, 100% { transform: scale(0.9); opacity: 0.55; }
+  50% { transform: scale(1.12); opacity: 0.95; }
+}
+.jv-logo-float { animation: jv-logo-float 5s ease-in-out infinite; }
+.jv-breathe { animation: jv-breathe 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) {
+  .jv-marquee, .jv-logo-float, .jv-breathe { animation: none; }
+  .jv-ribbon { overflow-x: auto; }
+}
+
+/* Operator side navbar (walkthrough screen 19): every page (a direct child of #root) moves right to make
+   room; the fixed top bar is not affected. Body classes are set by components/OperatorSidebar.jsx. */
+@media (min-width: 1024px) {
+  body.op-sidebar #root > div { padding-left: 16rem; transition: padding-left 0.3s ease; }
+  body.op-sidebar.op-sidebar-collapsed #root > div { padding-left: 76px; }
+}
+@media (min-width: 1024px) and (max-width: 1279px) {
+  body.op-sidebar #root > div { padding-left: 76px; } /* always the icon rail here */
+}
+@media (prefers-reduced-motion: reduce) {
+  body.op-sidebar #root > div { transition: none; }
 }

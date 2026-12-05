@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { reportsAPI, REPORT_REASONS, extractErrorMessage } from "../services/api";
+import HandIcon from "./HandIcon";
 
 const DETAILS_MAX = 1000;
 
@@ -92,8 +93,8 @@ export default function ReportModal({ targetType, target, targetName, onClose, o
         className="w-full max-w-md bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xl border border-border-subtle space-y-5 animate-in zoom-in-95 duration-200"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="w-12 h-12 rounded-2xl bg-error-container/60 text-error flex items-center justify-center shadow-xs">
-          <span className="material-symbols-outlined text-[26px]">flag</span>
+        <div className="w-12 h-12 rounded-2xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+          <HandIcon name="flag" className="w-[34px] h-[34px] text-[26px]" />
         </div>
 
         {result ? (

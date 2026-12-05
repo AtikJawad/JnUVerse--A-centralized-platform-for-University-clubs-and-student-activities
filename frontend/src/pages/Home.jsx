@@ -6,6 +6,7 @@ import { HeroTileFlank } from "../components/HeroTiles";
 import { clubsAPI, eventsAPI } from "../services/api";
 import { bannerStyle } from "../utils/banner";
 import { getClubTheme } from "../utils/clubCategory";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Public home page for visitors — showcase Phase 6
@@ -283,8 +284,8 @@ export default function Home() {
                 }`}
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 shrink-0 rounded-2xl bg-primary text-white flex items-center justify-center shadow-sm">
-                    <span className="material-symbols-outlined text-[24px]" aria-hidden="true">{guide.icon}</span>
+                  <div className="w-12 h-12 shrink-0 rounded-2xl text-primary-container flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name={guide.icon} className="w-[31px] h-[31px] text-[24px]" />
                   </div>
                   <div>
                     <h3 className="text-lg font-bold text-on-surface">{guide.title}</h3>
@@ -326,7 +327,9 @@ export default function Home() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

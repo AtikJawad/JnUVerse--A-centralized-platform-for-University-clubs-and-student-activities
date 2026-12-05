@@ -4,6 +4,8 @@ import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import { dateGroup, openLabel, shortTime, splitNotification } from "../utils/notificationText";
 import { notificationsAPI, noticesAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "../components/HandIcon";
+import { WHITE_TILE, textOnly } from "../utils/iconTile";
 
 /**
  * Format ISO timestamps to exact Asia/Dhaka time representation.
@@ -653,8 +655,8 @@ export default function Notifications() {
           ) : error ? (
             /* Error State */
             <div className="bg-surface-white rounded-3xl border border-border-subtle shadow-xs p-8 sm:p-12 text-center flex flex-col items-center">
-              <div className="w-12 h-12 rounded-full bg-error-container text-on-error-container flex items-center justify-center mb-3">
-                <span className="material-symbols-outlined text-[24px]">error_outline</span>
+              <div className="w-12 h-12 rounded-full text-error flex items-center justify-center mb-3 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name="error_outline" className="w-[31px] h-[31px] text-[24px]" />
               </div>
               <h3 className="text-base font-bold text-on-surface">Could not load notifications</h3>
               <p className="text-xs sm:text-sm text-text-muted max-w-md mt-1 mb-6 leading-relaxed">
@@ -671,10 +673,8 @@ export default function Notifications() {
           ) : notifications.length === 0 ? (
             /* Empty State */
             <div className="bg-surface-white rounded-3xl border border-border-subtle shadow-xs p-10 sm:p-14 text-center flex flex-col items-center">
-              <div className="w-14 h-14 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mb-4">
-                <span className="material-symbols-outlined text-[28px]">
-                  {activeFilter === "unread" ? "done_all" : "notifications_off"}
-                </span>
+              <div className="w-14 h-14 rounded-2xl text-primary flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name={activeFilter === "unread" ? "done_all" : "notifications_off"} className="w-[36px] h-[36px] text-[28px]" />
               </div>
               <h3 className="text-lg font-bold text-on-surface">
                 {activeFilter === "unread" ? "No unread notifications." : "You're all caught up."}
@@ -730,11 +730,9 @@ export default function Notifications() {
                   >
                     {/* Visual Category Icon */}
                     <div
-                      className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 shadow-xs ${visuals.containerClass}`}
+                      className={`w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 mt-0.5 ${WHITE_TILE} ${textOnly(visuals.containerClass)}`}
                     >
-                      <span className="material-symbols-outlined text-[20px]">
-                        {visuals.icon}
-                      </span>
+                      <HandIcon name={visuals.icon} className="w-7 h-7 text-[20px]" />
                     </div>
 
                     {/* Content Section */}

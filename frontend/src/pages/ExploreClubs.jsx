@@ -10,6 +10,7 @@ import InterestTags from "../components/InterestTags";
 import { HERO_TILES_LEFT, HERO_TILES_RIGHT, HeroTile } from "../components/HeroTiles";
 import { getClubTheme, interestNames } from "../utils/clubCategory";
 import useMagnetic from "../hooks/useMagnetic";
+import HandIcon from "../components/HandIcon";
 
 // Stitch Explore Clubs Filter Categories (Exact order from Reference Image)
 const CATEGORIES = [
@@ -646,8 +647,8 @@ export default function ExploreClubs() {
               {/* ERROR STATE */}
               {!loading && error && (
                 <div className="flex flex-col items-center justify-center p-12 bg-error-container/20 rounded-3xl text-center max-w-xl mx-auto my-6 w-full border border-error-container">
-                  <div className="w-16 h-16 rounded-full bg-error-container text-error flex items-center justify-center mb-4">
-                    <span className="material-symbols-outlined text-[32px]">cloud_off</span>
+                  <div className="w-16 h-16 rounded-full text-error flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="cloud_off" className="w-[42px] h-[42px] text-[32px]" />
                   </div>
                   <h3 className="text-xl font-bold text-on-surface">Unable to fetch club directory</h3>
                   <p className="text-xs text-text-muted mt-2 max-w-sm">
@@ -667,8 +668,8 @@ export default function ExploreClubs() {
               {/* EMPTY STATE */}
               {!loading && !error && filteredClubs.length === 0 && (
                 <div className="flex flex-col items-center justify-center p-12 bg-surface-white rounded-3xl text-center shadow-xs border border-border-subtle max-w-xl mx-auto my-6 w-full">
-                  <div className="w-16 h-16 rounded-full bg-surface-lavender text-primary flex items-center justify-center mb-4">
-                    <span className="material-symbols-outlined text-[32px]">manage_search</span>
+                  <div className="w-16 h-16 rounded-full text-primary flex items-center justify-center mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="manage_search" className="w-[42px] h-[42px] text-[32px]" />
                   </div>
                   <h3 className="text-xl font-bold text-on-surface">
                     {showFilter === "following" && !searchQuery && activeCategory === "all"
@@ -861,8 +862,8 @@ export default function ExploreClubs() {
             {!isAuthenticated && (
             <section className="mt-8 p-6 md:p-8 rounded-3xl bg-surface-lavender/50 flex flex-col md:flex-row items-center justify-between gap-6">
               <div className="flex items-center gap-4">
-                <div className="w-12 h-12 rounded-full bg-primary text-white flex items-center justify-center shrink-0 shadow-sm">
-                  <span className="material-symbols-outlined text-[24px]">school</span>
+                <div className="w-12 h-12 rounded-full text-primary-container flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                  <HandIcon name="school" className="w-[31px] h-[31px] text-[24px]" />
                 </div>
                 <div className="flex flex-col">
                   <h4 className="text-base font-bold text-on-surface">Running a club at JnU?</h4>
@@ -895,7 +896,9 @@ export default function ExploreClubs() {
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Centralized Student &amp; Club Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal · <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
+            </p>
           </div>
         </div>
       </footer>

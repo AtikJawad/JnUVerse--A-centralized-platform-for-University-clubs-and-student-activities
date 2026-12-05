@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
 import { clubsAPI, eventsAPI, collaborationsAPI, extractErrorMessage } from "../services/api";
+import HandIcon from "./HandIcon";
 
 /**
  * Format ISO datetime string to short date in Asia/Dhaka (+06:00 BST).
@@ -458,10 +459,8 @@ export default function ProposeCollaborationModal({
         {/* Modal Header (Fixed at top) */}
         <div className="flex items-start justify-between p-6 sm:p-8 pb-4 border-b border-border-subtle shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center shrink-0 shadow-xs">
-              <span className="material-symbols-outlined text-[24px]">
-                handshake
-              </span>
+            <div className="w-10 h-10 rounded-2xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="handshake" className="w-[31px] h-[31px] text-[24px]" />
             </div>
             <div>
               <h2

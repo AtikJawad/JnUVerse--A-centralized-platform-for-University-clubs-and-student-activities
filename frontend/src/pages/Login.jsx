@@ -6,6 +6,7 @@ import Button from "../components/Button";
 import Input from "../components/Input";
 import ErrorAlert from "../components/ErrorAlert";
 import JnUHubMark from "../components/JnUHubMark";
+import HandIcon from "../components/HandIcon";
 
 const HIGHLIGHTS = [
   {
@@ -121,8 +122,8 @@ export default function Login() {
           <div className="lg:col-span-5 flex flex-col justify-center max-w-[420px] mx-auto w-full">
             {/* Header */}
             <div className="text-center lg:text-left mb-6">
-              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gradient-to-tr from-primary to-[#4F5BFF] text-white shadow-primary-glow mb-4">
-                <span className="material-symbols-outlined text-[26px]">login</span>
+              <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl text-primary-container shadow-primary-glow mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                <HandIcon name="login" className="w-[34px] h-[34px] text-[26px]" />
               </div>
               <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-on-surface">
                 Login to your account!
@@ -301,9 +302,7 @@ export default function Login() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Technology clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#2b34b9]">
-                            terminal
-                          </span>
+                          <HandIcon name="terminal" className="w-[26px] h-[26px] text-[20px] text-[#2b34b9]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Technology
@@ -320,9 +319,7 @@ export default function Login() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Debate clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#4285F4]">
-                            record_voice_over
-                          </span>
+                          <HandIcon name="record_voice_over" className="w-[26px] h-[26px] text-[20px] text-[#4285F4]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Debate
@@ -339,9 +336,7 @@ export default function Login() {
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Photography clubs"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-[#EA4335]">
-                            photo_camera
-                          </span>
+                          <HandIcon name="photo_camera" className="w-[23px] h-[23px] text-[18px] text-[#EA4335]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Photography
@@ -358,9 +353,7 @@ export default function Login() {
                           className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Cultural clubs"
                         >
-                          <span className="material-symbols-outlined text-[18px] text-[#9333ea]">
-                            theater_comedy
-                          </span>
+                          <HandIcon name="theater_comedy" className="w-[23px] h-[23px] text-[18px] text-[#9333ea]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[9px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Culture
@@ -377,9 +370,7 @@ export default function Login() {
                           className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface-white flex items-center justify-center shadow-resting border-2 border-white hover:scale-110 hover:shadow-elevated transition-all duration-200 cursor-pointer"
                           title="Sports clubs"
                         >
-                          <span className="material-symbols-outlined text-[20px] text-[#d97706]">
-                            sports_soccer
-                          </span>
+                          <HandIcon name="sports_soccer" className="w-[26px] h-[26px] text-[20px] text-[#d97706]" />
                         </div>
                         <span className="mt-1 px-2 py-0.5 rounded-md bg-surface-white/95 text-[10px] font-semibold text-on-surface shadow-xs whitespace-nowrap">
                           Sports
@@ -437,6 +428,7 @@ export default function Login() {
           <span>&copy; 2026 JnUVerse · A student project for Jagannath University</span>
           <div className="flex items-center gap-6">
             <span>Centralized Student &amp; Club Portal</span>
+            <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">Icons by Streamline</a>
           </div>
         </div>
       </footer>

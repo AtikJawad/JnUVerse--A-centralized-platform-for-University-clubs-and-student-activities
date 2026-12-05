@@ -7,6 +7,7 @@ import LoadingState from "../components/LoadingState";
 import ErrorAlert from "../components/ErrorAlert";
 import Badge from "../components/Badge";
 import EventRatingBreakdown from "../components/EventRatingBreakdown";
+import HandIcon from "../components/HandIcon";
 
 /**
  * Format timestamps strictly in Asia/Dhaka (+06:00 BST).
@@ -381,8 +382,8 @@ export default function OperatorEventAttendees() {
         {/* Access Denied Feedback */}
         {isForbidden && (
           <div className="max-w-xl mx-auto my-12 bg-surface-white rounded-3xl p-8 border border-border-subtle shadow-md text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-error-container/60 text-error flex items-center justify-center mx-auto shadow-xs">
-              <span className="material-symbols-outlined text-[32px]">shield_lock</span>
+            <div className="w-14 h-14 rounded-2xl text-error flex items-center justify-center mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+              <HandIcon name="shield_lock" className="w-[42px] h-[42px] text-[32px]" />
             </div>
             <h2 className="text-xl font-bold text-on-surface">Unauthorized Access</h2>
             <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
@@ -531,8 +532,8 @@ export default function OperatorEventAttendees() {
             <div className="bg-surface-white rounded-3xl border border-border-subtle shadow-sm overflow-hidden">
               <div className="px-6 py-4 border-b border-border-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-surface-lavender text-primary flex items-center justify-center">
-                    <span className="material-symbols-outlined text-[18px]">badge</span>
+                  <div className="w-8 h-8 rounded-xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                    <HandIcon name="badge" className="w-[23px] h-[23px] text-[18px]" />
                   </div>
                   <div>
                     <h2 className="text-base font-bold text-on-surface">Registered Attendees</h2>
@@ -639,8 +640,8 @@ export default function OperatorEventAttendees() {
                 {/* Empty State */}
                 {attendees.length === 0 ? (
                   <div className="py-16 px-6 text-center">
-                    <div className="w-16 h-16 rounded-2xl bg-surface-lavender text-primary flex items-center justify-center mx-auto mb-4">
-                      <span className="material-symbols-outlined text-[32px]">group_off</span>
+                    <div className="w-16 h-16 rounded-2xl text-primary flex items-center justify-center mx-auto mb-4 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
+                      <HandIcon name="group_off" className="w-[42px] h-[42px] text-[32px]" />
                     </div>
                     <h3 className="text-base font-bold text-on-surface mb-1">
                       No Registered Attendees Yet

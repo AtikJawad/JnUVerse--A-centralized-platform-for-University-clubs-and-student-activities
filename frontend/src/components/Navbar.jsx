@@ -4,6 +4,7 @@ import { useAuth } from "../context/AuthContext";
 import NotificationBell from "./NotificationBell";
 import ClubLogo from "./ClubLogo";
 import Avatar from "./Avatar";
+import OperatorSidebar, { OperatorDrawer } from "./OperatorSidebar";
 
 /**
  * Navbar Component — JnUVerse Stitch Reference Design
@@ -18,6 +19,8 @@ export default function Navbar() {
   const { user, isAuthenticated, logout } = useAuth();
   const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const isOperator = user?.role === "club_operator";
 
   const isActive = (path) => {
     if (path === "/" || path === "/dashboard") {
@@ -122,8 +125,14 @@ export default function Navbar() {
   };
 
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-white/90 backdrop-blur-xl shadow-[0_1px_8px_rgba(43,52,185,0.04)] border-b border-surface-lavender">
-      <div className="h-20 max-w-[1360px] mx-auto px-5 md:px-10 lg:px-16 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between">
+      {/* operators: full width on wide screens, so the logo sits above the side navbar (walkthrough screen 19) */}
+      <div
+        className={`h-20 mx-auto px-5 md:px-10 flex lg:grid lg:grid-cols-[1fr_auto_1fr] items-center justify-between ${
+          isOperator ? "lg:px-6 max-w-[1360px] lg:max-w-none" : "lg:px-16 max-w-[1360px]"
+        }`}
+      >
         
         {/* ============================================================ */}
         {/* LEFT SECTION: Brand Mark & Student Portal Badge              */}
@@ -173,58 +182,17 @@ export default function Navbar() {
             Explore Clubs
           </Link>
           {user?.role === "club_operator" ? (
-            <>
-              <Link
-                to="/operator/members"
-                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive("/operator/members")
-                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                Members
-              </Link>
-              <Link
-                to="/operator/events"
-                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive("/operator/events")
-                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                Events
-              </Link>
-              <Link
-                to="/operator/analytics"
-                className={`hidden xl:inline-flex px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive("/operator/analytics")
-                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                Analytics
-              </Link>
-              <Link
-                to="/operator/notices"
-                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive("/operator/notices")
-                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                Notices
-              </Link>
-              <Link
-                to="/operator/collaborations"
-                className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
-                  isActive("/operator/collaborations")
-                    ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
-                    : "text-on-surface-variant hover:text-on-surface"
-                }`}
-              >
-                Collaborations
-              </Link>
-            </>
+            // Operators: the public pages only; club tools are in the side navbar (walkthrough screen 19)
+            <Link
+              to="/events"
+              className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all ${
+                isActive("/events")
+                  ? "bg-primary text-white font-bold shadow-sm hover:bg-primary-hover hover:shadow-md"
+                  : "text-on-surface-variant hover:text-on-surface"
+              }`}
+            >
+              Events
+            </Link>
           ) : (
             <>
               {/* Student-only links; logged-out visitors see only public pages (Week 9) */}
@@ -272,23 +240,6 @@ export default function Navbar() {
         <div className="flex items-center gap-2 sm:gap-3 justify-self-end">
           {isAuthenticated ? (
             <>
-              {/* Secondary Discovery Link for Club Operators */}
-              {user?.role === "club_operator" && (
-                <Link
-                  to="/events"
-                  // Week 9: icon-only so the operator header fits at 1024–1536 px (measured overflow)
-                  className={`hidden xl:inline-flex w-9 h-9 items-center justify-center rounded-full transition-colors ${
-                    isActive("/events")
-                      ? "bg-surface-lavender text-primary"
-                      : "text-text-muted hover:bg-surface-lavender hover:text-primary"
-                  }`}
-                  title="Explore public campus events"
-                  aria-label="Explore public campus events"
-                >
-                  <span className="material-symbols-outlined text-[20px]">calendar_month</span>
-                </Link>
-              )}
-
               {/* My Reports (Week 7) */}
               <Link
                 to="/my-reports"
@@ -344,7 +295,7 @@ export default function Navbar() {
                     title={ownClubPath ? `${getUserDisplayName()} — club profile` : "Your profile and interests"}
                     aria-label={ownClubPath ? `${getUserDisplayName()} — club profile` : `${getUserDisplayName()} — profile and interests`}
                     aria-current={isProfilePage ? "page" : undefined}
-                    className={`hidden md:flex items-center gap-2.5 ${ownClubPath ? "pl-3 pr-1" : "p-1"} py-1 rounded-full transition-all hover:shadow-md ${
+                    className={`hidden md:flex items-center gap-2.5 ${ownClubPath ? "pl-3 pr-1 lg:p-1" : "p-1"} py-1 rounded-full transition-all hover:shadow-md ${
                       isProfilePage ? "bg-surface-lavender hover:bg-surface-variant" : "hover:bg-surface-lavender/70"
                     }`}
                   >
@@ -404,7 +355,7 @@ export default function Navbar() {
       {/* ============================================================ */}
       {/* MOBILE DRAWER MENU (< lg screens)                            */}
       {/* ============================================================ */}
-      {mobileMenuOpen && (
+      {mobileMenuOpen && !isOperator && (
         <div className="lg:hidden bg-surface-white border-b border-surface-lavender px-4 py-4 space-y-2 shadow-lg animate-fadeIn">
           <Link
             to="/"
@@ -604,5 +555,39 @@ export default function Navbar() {
         </div>
       )}
     </header>
+
+    {/* Operators: club tools in a side navbar (wide screens) or a slide-in drawer (walkthrough screen 19) */}
+    {isAuthenticated && isOperator && (
+      <>
+        <OperatorSidebar />
+        <OperatorDrawer
+          open={mobileMenuOpen}
+          onClose={() => setMobileMenuOpen(false)}
+          links={[
+            { to: "/", icon: "dashboard", label: "Overview", active: isActive("/") },
+            { to: "/clubs", icon: "travel_explore", label: "Explore Clubs", active: isActive("/clubs") && !isOwnClubPage },
+            { to: "/events", icon: "event", label: "Events", active: isActive("/events") },
+          ]}
+          extra={[
+            ...(ownClubPath ? [{ to: ownClubPath, icon: "storefront", label: "Club profile", active: isOwnClubPage }] : []),
+            { to: "/my-reports", icon: "flag", label: "My Reports", active: isActive("/my-reports") },
+          ]}
+          footer={
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                logout();
+              }}
+              className="w-full h-11 rounded-2xl bg-error-container text-on-error-container text-[13px] font-semibold flex items-center justify-center gap-2 hover:brightness-95 transition"
+            >
+              <span className="material-symbols-outlined text-[18px]">logout</span>
+              Sign out
+            </button>
+          }
+        />
+      </>
+    )}
+    </>
   );
 }
