@@ -133,16 +133,6 @@ export default function OperatorSidebar() {
           </span>
           {!collapsed && <span>Collapse</span>}
         </button>
-        {!collapsed && (
-          <a
-            href="https://www.streamlinehq.com"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block px-4 pt-1 text-[10.5px] text-text-muted/80 hover:text-primary hover:underline"
-          >
-            Icons by Streamline
-          </a>
-        )}
       </div>
     </aside>
   );
@@ -217,14 +207,6 @@ export function OperatorDrawer({ open, onClose, links, extra, footer }) {
           )}
         </div>
         {footer && <div className="p-4 border-t border-surface-lavender">{footer}</div>}
-        <a
-          href="https://www.streamlinehq.com"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="block px-5 pb-3 text-[10.5px] text-text-muted/80 hover:text-primary hover:underline"
-        >
-          Icons by Streamline
-        </a>
       </div>
     </div>
   );

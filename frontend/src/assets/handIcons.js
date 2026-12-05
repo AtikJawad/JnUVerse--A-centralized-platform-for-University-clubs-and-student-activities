@@ -1,7 +1,7 @@
 /**
  * Hand-drawn icons (walkthrough screen 19, Anik): 30 drawings from "Freehand free icons" by Streamline,
- * licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); credit "Icons by Streamline" is shown in the
- * operator side navbar and the dashboard footer. Source: @iconify-json/streamline-freehand 1.2.1 (24 x 24, currentColor).
+ * licensed CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/); credit "Icons by Streamline" is a link in the
+ * site footer. Source: @iconify-json/streamline-freehand 1.2.1 (24 x 24, currentColor).
  * Generated file: only the icons JnUVerse uses.
  */
 export const HAND_ICON_BODIES = {

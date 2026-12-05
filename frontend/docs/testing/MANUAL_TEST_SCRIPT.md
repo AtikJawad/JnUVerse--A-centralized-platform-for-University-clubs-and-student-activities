@@ -146,11 +146,12 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 9. Club profile (operator)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 9.1 | Navbar club name → club page → Edit Profile | Stitch "Club Insignia & Logo" section first | |
+| 9.1 | Navbar club logo → club page → Edit Profile | No "Club Status" card; the form starts with one line on saving ("Photos save as soon as you pick them…"), then Logo and Cover photo (no Editable / Public pills); the Student View preview shows Follow / Request Membership greyed with "Preview: … work for students only" and they cannot be clicked; on a phone the About card and form come before the preview | |
 | 9.2 | Upload logo (drag & drop and click), replace, remove | Preview updates; logo on cards, profile, navbar avatar | |
 | 9.3 | Logo > 2 MB / not an image | Error message; nothing saved | |
 | 9.3b | Edit Profile → Cover Photo: upload, replace, remove (and a file > 5 MB) | Cover shows on the club card, Explore Clubs featured panel and home page; error for the large file | |
 | 9.4 | Change interests and contact email → Save; Cancel discards edits | Tags update on profile and Explore Clubs | |
+| 9.4b | Type in "About the club", then Cancel; then try closing the tab | "Unsaved changes" by the Save button; Cancel asks "Discard your changes?" (Keep editing keeps the text, Discard changes closes the form); the browser warns before leaving | |
 
 ## 10. Collaborations (operator)
 | # | Step | Expected | Result |

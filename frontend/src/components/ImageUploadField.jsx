@@ -86,28 +86,21 @@ export default function ImageUploadField({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Header: title + Editable pill, description, Public Asset pill */}
+      {/* Header: title and description (the Editable / Public pills were dropped at walkthrough screen 20) */}
       <div className="flex items-start justify-between gap-3">
         <div>
           <div className="flex flex-wrap items-center gap-2">
             <h3 className="text-lg font-bold text-on-surface">{label}</h3>
-            {disabled ? (
+            {disabled && (
               <span className="px-2 py-0.5 rounded-full bg-canvas-base text-text-muted border border-border-subtle text-[11px] font-semibold flex items-center gap-1">
                 <span className="material-symbols-outlined text-[13px]">lock</span>
                 Locked
-              </span>
-            ) : (
-              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100 text-[11px] font-semibold flex items-center gap-1">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                Editable
               </span>
             )}
           </div>
           {description && <p className="text-[13px] leading-5 text-text-muted mt-0.5">{description}</p>}
         </div>
-        <span className="shrink-0 px-2.5 py-1 rounded-full bg-surface-lavender text-primary-container text-[11px] font-medium">
-          Public
-        </span>
+
       </div>
 
       <div

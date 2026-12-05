@@ -595,6 +595,20 @@ export default function ClubDetail() {
   const isOperatorOfThisClub =
     user?.role === "club_operator" && Boolean(club?.slug) && user?.club?.slug === club.slug;
 
+  // Unsaved edits (walkthrough screen 20): a note by Save, a check on Cancel, and a browser warning on leaving
+  const [discardOpen, setDiscardOpen] = useState(false);
+  const editDirty =
+    isEditing && Boolean(club) && JSON.stringify(editFormData) !== JSON.stringify(toEditForm(club));
+  useEffect(() => {
+    if (!editDirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [editDirty]);
+
   // "Edit profile" on the operator dashboard opens this page straight in edit mode (walkthrough screen 19)
   const openEditFromLink = Boolean(location.state?.edit);
   useEffect(() => {
@@ -712,6 +726,22 @@ export default function ClubDetail() {
                 />
               )}
 
+              {discardOpen && (
+                <ConfirmDialog
+                  icon="edit_off"
+                  image={club.logo}
+                  title="Discard your changes?"
+                  body="Your edits to the description, contact email or interests have not been saved. Photos you picked are already saved."
+                  confirmLabel="Discard changes"
+                  cancelLabel="Keep editing"
+                  onConfirm={() => {
+                    setDiscardOpen(false);
+                    handleCancelEdit();
+                  }}
+                  onCancel={() => setDiscardOpen(false)}
+                />
+              )}
+
               {showReport && (
                 <ReportModal
                   targetType="club"
@@ -725,31 +755,6 @@ export default function ClubDetail() {
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
                 {/* LEFT COLUMN: Profile Context & Edit Area (~60% / 7 cols) */}
                 <section className="lg:col-span-7 flex flex-col gap-6">
-                  {/* Verification Status Banner (Direct from Stitch): only for this club's own operator */}
-                  {isOperatorOfThisClub && (
-                  <div className="p-4 rounded-2xl bg-surface-lavender/60 border border-border-subtle flex items-start gap-3.5">
-                    <div className="w-9 h-9 rounded-xl text-primary-container flex items-center justify-center shrink-0 mt-0.5 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
-                      <HandIcon name="verified" className="w-[26px] h-[26px] text-[20px]" />
-                    </div>
-                    <div className="flex flex-col gap-1 flex-1">
-                      <div className="flex items-center justify-between flex-wrap gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-bold text-sm text-on-surface">Club Status</span>
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-600" /> Active
-                          </span>
-                        </div>
-                        <span className="px-2 py-0.5 rounded-md bg-canvas-base text-text-muted border border-border-subtle text-[11px] font-medium flex items-center gap-1">
-                          <span className="material-symbols-outlined text-[13px]">lock</span>Read-only
-                        </span>
-                      </div>
-                      <p className="text-xs text-text-muted leading-relaxed">
-                        Your club is listed on JnUVerse. The club name can only be changed by the platform admin.
-                      </p>
-                    </div>
-                  </div>
-                  )}
-
                   {/* Main Profile Info or Operator Editor Form */}
                   <div className="relative isolate overflow-hidden bg-surface-white rounded-2xl p-6 sm:p-8 shadow-[0_4px_20px_-2px_rgba(43,52,185,0.04)] border border-border-subtle flex flex-col gap-6">
                     {/* soft wash of the club's colour (white top-left, tint bottom-right) and a faded club icon as a watermark */}
@@ -804,10 +809,19 @@ export default function ClubDetail() {
                           </div>
                         )}
 
-                        {/* Section A (Stitch): Club Insignia & Logo — saved immediately via PUT/DELETE /api/clubs/:slug/logo/ */}
+                        {/* one rule for saving (walkthrough screen 20): photos save at once, the rest with Save changes */}
+                        <p className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-surface-lavender/60 text-[12px] leading-5 text-on-surface">
+                          <span className="material-symbols-outlined text-[18px] text-primary shrink-0">info</span>
+                          <span>
+                            Photos save as soon as you pick them. The description, contact email and interests save with{" "}
+                            <strong>Save changes</strong>.
+                          </span>
+                        </p>
+
+                        {/* Logo — saved immediately via PUT/DELETE /api/clubs/:slug/logo/ */}
                         <ImageUploadField
-                          label="Club Insignia & Logo"
-                          description="Primary visual token displayed on campus directories and club feeds. Saved immediately."
+                          label="Logo"
+                          description="Shown on your club card, club page, events and notices."
                           itemName="Logo"
                           currentUrl={club.logo}
                           maxBytes={LOGO_MAX_BYTES}
@@ -818,8 +832,8 @@ export default function ClubDetail() {
 
                         {/* Cover photo (showcase Phase 6) — saved immediately via PUT/DELETE /api/clubs/:slug/cover/ */}
                         <ImageUploadField
-                          label="Cover Photo"
-                          description="Wide photo shown at the top of your club's card and on the home page. Saved immediately."
+                          label="Cover photo"
+                          description="The wide photo at the top of your club page and club card."
                           itemName="Cover photo"
                           currentUrl={club.cover}
                           maxBytes={COVER_MAX_BYTES}
@@ -833,10 +847,10 @@ export default function ClubDetail() {
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center justify-between">
                             <label className="text-xs font-bold text-on-surface flex items-center gap-1">
-                              Club Name
+                              Club name
                               <span className="material-symbols-outlined text-text-muted text-[14px]">lock</span>
                             </label>
-                            <span className="text-[11px] text-text-muted">Cannot be changed here</span>
+                            <span className="text-[11px] text-text-muted">Only the JnUVerse admin can change the name</span>
                           </div>
                           <div className="w-full h-11 px-4 flex items-center bg-surface-container-low rounded-xl border border-border-subtle text-xs text-text-muted select-none">
                             {club.name}
@@ -847,7 +861,7 @@ export default function ClubDetail() {
                         <div className="flex flex-col gap-1.5">
                           <div className="flex items-center justify-between">
                             <label className="text-xs font-bold text-on-surface">
-                              Club Mission &amp; Overview
+                              About the club
                             </label>
                             <span className="text-[11px] text-text-muted font-mono">
                               {editFormData.description.length} / 600
@@ -859,15 +873,14 @@ export default function ClubDetail() {
                             value={editFormData.description}
                             onChange={(e) => setEditFormData({ ...editFormData, description: e.target.value })}
                             className="w-full p-3 rounded-xl bg-surface-white text-on-surface text-xs border border-border-subtle focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all resize-y"
-                            placeholder="Describe your society's objectives, workshops, and activities..."
+                            placeholder="What does your club do, who can join, and when do you meet?"
                           />
                         </div>
 
                         {/* Public Contact Email */}
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-xs font-bold text-on-surface">
-                            Public Contact Email
-                          </label>
+                          <label className="text-xs font-bold text-on-surface">Contact email</label>
+                          <p className="text-[11px] text-text-muted -mt-1">Shown to students on your club page.</p>
                           <input
                             type="email"
                             value={editFormData.contact_email}
@@ -879,7 +892,7 @@ export default function ClubDetail() {
 
                         {/* Club Interests */}
                         <div className="flex flex-col gap-1.5">
-                          <label className="text-xs font-bold text-on-surface">Club Interests</label>
+                          <label className="text-xs font-bold text-on-surface">Interests</label>
                           <p className="text-[11px] text-text-muted">
                             Students with matching interests see your club in their suggestions.
                           </p>
@@ -892,10 +905,16 @@ export default function ClubDetail() {
                         </div>
 
                         {/* Form Action Controls */}
-                        <div className="pt-4 border-t border-border-subtle flex items-center justify-end gap-3">
+                        <div className="pt-4 border-t border-border-subtle flex flex-wrap items-center justify-end gap-3">
+                          {editDirty && (
+                            <span className="mr-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                              Unsaved changes
+                            </span>
+                          )}
                           <button
                             type="button"
-                            onClick={handleCancelEdit}
+                            onClick={() => (editDirty ? setDiscardOpen(true) : handleCancelEdit())}
                             className="px-5 py-2 rounded-full text-xs font-semibold text-text-muted hover:text-on-surface hover:bg-surface-lavender transition-colors"
                           >
                             Cancel
@@ -906,7 +925,7 @@ export default function ClubDetail() {
                             className="px-6 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-all disabled:opacity-50 flex items-center gap-1.5"
                           >
                             <span className="material-symbols-outlined text-[16px]">save</span>
-                            {editLoading ? "Saving..." : "Save Changes"}
+                            {editLoading ? "Saving..." : "Save changes"}
                           </button>
                         </div>
                       </form>
@@ -1233,7 +1252,11 @@ export default function ClubDetail() {
                 </section>
 
                 {/* RIGHT COLUMN: Live Public Preview / Student Viewport (~40% / 5 cols) */}
-                <aside className="lg:col-span-5 order-first lg:order-none flex flex-col gap-4 lg:sticky lg:top-24">
+                <aside
+                  className={`lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24 ${
+                    isOperatorOfThisClub ? "" : "order-first lg:order-none"
+                  }`}
+                >
                   {/* "Student View" label: only the operator needs to know this is how students see the club */}
                   {isOperatorOfThisClub && (
                   <div className="flex items-center justify-between px-1">
@@ -1316,7 +1339,23 @@ export default function ClubDetail() {
                         </>
                       )}
 
-                      {/* Action Controls for Students & Visitors */}
+                      {/* Operator: a still copy of the student buttons (walkthrough screen 20), so nothing in the preview acts */}
+                      {isOperatorOfThisClub ? (
+                        <div className="flex flex-col gap-2 pt-2 border-t border-border-subtle" aria-label="Preview of the student buttons">
+                          <span className="w-full py-2.5 px-4 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 bg-surface-white text-on-surface border border-border-subtle opacity-70 select-none">
+                            <span className="material-symbols-outlined text-[16px]">add</span>
+                            Follow club
+                          </span>
+                          <span className="w-full py-2.5 px-4 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 opacity-70 select-none">
+                            <span className="material-symbols-outlined text-[16px]">person_add</span>
+                            Request Membership
+                          </span>
+                          <p className="flex items-center gap-1.5 text-[11px] text-text-muted px-1">
+                            <span className="material-symbols-outlined text-[15px]">visibility</span>
+                            Preview: this is what students see. The buttons work for students only.
+                          </p>
+                        </div>
+                      ) : (
                       <div className="flex flex-col gap-2 pt-2 border-t border-border-subtle">
                         {/* Follow / Following Button */}
                         <button
@@ -1397,6 +1436,7 @@ export default function ClubDetail() {
                           </>
                         )}
                       </div>
+                      )}
                     </div>
                   </div>
                 </aside>
@@ -1405,6 +1445,20 @@ export default function ClubDetail() {
           )}
         </div>
       </main>
+
+      <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
+        <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
+            <p>© 2026 JnUVerse · A student project for Jagannath University</p>
+            <p>
+              Centralized Student &amp; Club Portal ·{" "}
+              <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">
+                Icons by Streamline
+              </a>
+            </p>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
