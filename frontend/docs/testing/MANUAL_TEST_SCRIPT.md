@@ -114,10 +114,12 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 6. Notices and notifications
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 6.1 | Robotics operator: Notices → Create New Notice (audience **members**) | Posted; listed | |
+| 6.1 | Robotics operator: Notices → **New notice**; pick **Members only** (then try **One department**) | Each audience card says who can see it; the line under them says who is notified ("Notifies your 6 members." / "every student in that department, even if they don't follow your club"); the preview shows the club-page card as you type; Post notice → toast "Notice posted"; listed first | |
 | 6.2 | Anik (member) bell | New notification; clicking opens the Robotics club page | |
 | 6.3 | Shakil (follower, not a member) | Does **not** see the members-only notice | |
-| 6.4 | Robotics operator: edit the notice title; then delete it (Escape closes each dialog first) | Edited; deleted with confirmation | |
+| 6.4 | Robotics operator: edit the notice text; then delete it | Edit shows who it's for as locked and says students won't be notified again; Save changes is greyed out until you change something; toast "Notice updated"; after a minute the card says "Edited …"; Delete asks "Delete this notice?" (Keep it / Delete notice); toast "Notice deleted" | |
+| 6.4b | New notice: type a title, then press Escape (or Cancel) | "Discard this notice?" (Keep writing / Discard); Keep writing keeps the text; an empty form closes straight away | |
+| 6.4c | Notices on a phone; chips All / Everyone / Followers / Members / Department; **Sort** Newest first / Oldest first; **View on club page** | Cards stack with the date tile, chips wrap; the order flips with Sort; one hand-drawn audience chip per notice ("CSE students", not the full department name); times like "Dec 1, 2026 · 7:07 PM" (no BST); View on club page opens the club page at that notice | |
 | 6.5 | Anik: Notifications → Mark all read | Bell badge clears | |
 
 ## 7. Membership review (operator)
@@ -145,6 +147,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 8.4 | Ended event (Arduino Basics Bootcamp) → Attendees | Cards Registered 6 / Attended "5 of 6 · 83% came" / Seats left; each student with their picture; ticks enabled; times like "2:00 – 5:00 PM" with no BST or RSVP | |
 | 8.5 | Untick one student → the "Unsaved changes" bar at the bottom → **Save attendance** → reload | A toast "Attendance saved: N of 6 …"; the Attended card changes; ticks persist | |
 | 8.5b | Untick one student, then click the sidebar or the back link; try closing the tab | "Leave without saving?" (Stay and save / Leave); the browser warns; **Undo** in the bar puts the ticks back | |
+| 8.5e | As the Robotics operator open the event page of a Robotics draft, an upcoming and an ended event, then another club's event | "Your club's event" with Edit event (draft, upcoming) and Attendees / Report (published); ended says it can't be changed; another club's event only says you can't register as a club; no Add to calendar on the draft | |
 | 8.5d | Sign in **without** "Remember me"; Attendees → **View event**; then the browser Back button | The event page opens in the same tab, still signed in; Back returns to Attendees | |
 | 8.5c | Search "Nusrat"; chips All / Attended / Absent; **Download CSV** | The list filters; the CSV has name, student ID, department, batch, registered date and attended, no emails | |
 | 8.6 | Mark all / Clear all / Discard | Affect every registration (all pages) | |

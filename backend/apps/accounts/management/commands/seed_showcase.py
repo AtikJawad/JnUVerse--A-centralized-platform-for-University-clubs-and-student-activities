@@ -496,7 +496,8 @@ class Command(BaseCommand):
                 "target_department": spec.get("department", "")})
             when = self.ago(days=spec["days_ago"])
             if created:
-                Notice.objects.filter(pk=notice.pk).update(created_at=when)
+                # updated_at too, so a seeded notice does not look "Edited" on the operator's Notices page
+                Notice.objects.filter(pk=notice.pk).update(created_at=when, updated_at=when)
             self.backdated(when, lambda n=notice: notify.notify_notice(n), notice=notice)  # duplicates are ignored
 
         for event in events:

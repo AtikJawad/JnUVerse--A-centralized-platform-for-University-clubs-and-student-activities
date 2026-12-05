@@ -9,6 +9,11 @@ import { HAND_ICON_BODIES } from "../assets/handIcons";
  * @param {string} className  size and colour, e.g. "w-7 h-7 text-primary"
  */
 const HAND_ICON_MAP = {
+  // own names (no Material icon behind them), added for the Notices cards (walkthrough screen 25)
+  hand_clock: "time-clock-circle",
+  hand_bin: "delete-bin-2",
+  hand_eye: "view-eye-1",
+  hand_pencil: "edit-pencil",
   groups: "business-management-team-up",
   favorite: "messages-people-woman-heart",
   event: "calendar-date",

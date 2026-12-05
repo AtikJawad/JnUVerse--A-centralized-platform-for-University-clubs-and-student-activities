@@ -722,7 +722,7 @@ export default function EventDetail() {
                         </span>
                       </p>
                     )}
-                    {!isCancelled && !isStarted && (
+                    {!isCancelled && !isDraft && !isStarted && (
                       <button
                         type="button"
                         onClick={() => downloadCalendarFile(event)}
@@ -817,41 +817,64 @@ export default function EventDetail() {
                       </div>
                     )}
 
-                    {/* State 2: Club Operator Account */}
-                    {isAuthenticated && user?.role === "club_operator" && (
-                      <div className="p-4 rounded-2xl bg-surface-lavender border border-border-subtle space-y-3 text-xs">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-2 font-bold text-primary">
-                            <span className="material-symbols-outlined text-[18px]">badge</span>
-                            <span>Club Operator Workspace</span>
+                    {/* State 2: Club operator. Their own event gets its tools; another club's event just says why
+                        there is no Register button (walkthrough screen 24, Anik). */}
+                    {isAuthenticated && user?.role === "club_operator" && (() => {
+                      const ownEvent = Boolean(user?.club?.slug) && user.club.slug === event.club?.slug;
+                      const editable = !isCancelled && !isEnded;
+                      const toolLink =
+                        "inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full bg-surface-white border border-border-subtle text-on-surface text-[13px] font-semibold hover:text-primary hover:bg-surface-lavender transition-colors";
+                      if (!ownEvent) {
+                        return (
+                          <div className="p-4 rounded-2xl bg-surface-lavender border border-border-subtle text-[14px] text-text-muted leading-relaxed">
+                            You&apos;re signed in as a club, so you can&apos;t register. Only students register for events.
                           </div>
-                          {event.status === "draft" && (
-                            <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                              Draft
+                        );
+                      }
+                      return (
+                        <div className="p-4 rounded-2xl bg-surface-lavender border border-border-subtle space-y-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="flex items-center gap-2 text-[15px] font-bold text-primary">
+                              <span className="material-symbols-outlined text-[20px]">badge</span>
+                              Your club&apos;s event
                             </span>
+                            {isDraft && (
+                              <span className="px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-800">Draft</span>
+                            )}
+                          </div>
+                          <p className="text-[14px] text-text-muted leading-relaxed">
+                            {isDraft
+                              ? "Only you can see it. Publish it from Manage events so students can register."
+                              : isCancelled
+                                ? "This event was cancelled, so it can't be changed."
+                                : isEnded
+                                  ? "This event has ended, so it can't be changed. You can still mark attendance and read the report."
+                                  : "This is what students see. They register here; you manage the event from your club tools."}
+                          </p>
+                          {editable && (
+                            <Link
+                              to={`/operator/events/${event.id}/edit`}
+                              className="inline-flex items-center justify-center gap-1.5 w-full h-10 rounded-full bg-primary hover:bg-primary-hover text-white text-[14px] font-semibold transition-colors"
+                            >
+                              <span className="material-symbols-outlined text-[18px]">edit</span>
+                              Edit event
+                            </Link>
+                          )}
+                          {!isDraft && (
+                            <div className="grid grid-cols-2 gap-2">
+                              <Link to={`/operator/events/${event.id}/attendees`} className={toolLink}>
+                                <span className="material-symbols-outlined text-[18px] text-primary">how_to_reg</span>
+                                Attendees
+                              </Link>
+                              <Link to={`/operator/events/${event.id}/analytics`} className={toolLink}>
+                                <span className="material-symbols-outlined text-[18px] text-primary">insights</span>
+                                Report
+                              </Link>
+                            </div>
                           )}
                         </div>
-                        <p className="text-text-muted leading-relaxed">
-                          You are logged in as a Club Operator. Student event registrations are
-                          reserved for student accounts.
-                        </p>
-                        {event.status !== "cancelled" &&
-                        !event.is_completed &&
-                        new Date(event.ends_at) > new Date() ? (
-                          <Link
-                            to={`/operator/events/${event.id}/edit`}
-                            className="inline-flex items-center justify-center gap-1.5 w-full py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white font-semibold transition-colors shadow-xs"
-                          >
-                            <span className="material-symbols-outlined text-[16px]">edit</span>
-                            <span>Edit Event Details</span>
-                          </Link>
-                        ) : (
-                          <p className="text-[11px] text-text-muted italic">
-                            This event has ended or been cancelled and can no longer be edited.
-                          </p>
-                        )}
-                      </div>
-                    )}
+                      );
+                    })()}
 
                     {/* State 3: Authenticated Student */}
                     {isAuthenticated && user?.role === "student" && (

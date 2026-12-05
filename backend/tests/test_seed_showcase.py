@@ -220,6 +220,15 @@ def test_reports_get_believable_sent_and_updated_dates():
 
 
 @pytest.mark.django_db
+def test_seeded_notices_are_not_marked_edited():
+    """Walkthrough screen 25: the Notices page shows "Edited" when updated_at is later than created_at."""
+    seed(password=PW)
+    assert Notice.objects.exists()
+    for notice in Notice.objects.all():
+        assert notice.updated_at == notice.created_at
+
+
+@pytest.mark.django_db
 def test_students_get_their_avatar_but_a_chosen_one_is_kept():
     """Showcase Phase 6: every registered showcase student has a picture from students.csv."""
     from apps.accounts.models import StudentProfile
