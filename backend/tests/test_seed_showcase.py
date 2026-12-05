@@ -234,4 +234,6 @@ def test_students_get_their_avatar_but_a_chosen_one_is_kept():
     StudentProfile.objects.filter(full_name="Atik Jawad").update(avatar="")
     seed(password=PW)  # reload: the chosen picture stays, an empty one is filled in
     assert StudentProfile.objects.get(full_name="Anik Khondokar").avatar == "f5"
-    assert StudentProfile.objects.get(full_name="Atik Jawad").avatar == "m2"
+    atik_avatar = next(s["avatar"] for s in STUDENTS if s["full_name"] == "Atik Jawad")
+    assert atik_avatar.startswith("m")  # a male picture for a male student
+    assert StudentProfile.objects.get(full_name="Atik Jawad").avatar == atik_avatar

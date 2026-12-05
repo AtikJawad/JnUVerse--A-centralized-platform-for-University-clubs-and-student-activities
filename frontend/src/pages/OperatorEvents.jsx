@@ -1,182 +1,185 @@
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
-import DialogA11y from "../components/DialogA11y";
 import { eventsAPI, extractErrorMessage } from "../services/api";
 import LoadingState from "../components/LoadingState";
-import ErrorAlert from "../components/ErrorAlert";
-import Badge from "../components/Badge";
+import ConfirmDialog from "../components/ConfirmDialog";
+import Toast from "../components/Toast";
 import EventRatingBreakdown from "../components/EventRatingBreakdown";
 import HandIcon from "../components/HandIcon";
+import { WHITE_TILE } from "../utils/iconTile";
 
 /**
- * Format timestamps strictly in Asia/Dhaka (+06:00 BST).
+ * OperatorEvents — the club's events (walkthrough screen 22, Anik's choices)
+ *
+ * Four dashboard-style cards, status tabs (wrap on a phone), search, and one row per event with its photo,
+ * status, date ("Mon, Dec 7, 2026 · 4:00 – 7:00 PM", Dhaka time, no "BST"), place and seats. Each row shows
+ * its main action (Publish a draft, Edit an upcoming event, Attendees once it has ended), View, and a More
+ * menu for the rest (Edit, Attendees, Report, Ratings, Cancel event). Publish and Cancel ask in the modern
+ * popup with the event photo; results show as toasts. Data: GET /api/events/?mine=true (all pages).
  */
-function formatDhakaDate(isoString, options = {}) {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return "";
-  const defaultOptions = {
-    timeZone: "Asia/Dhaka",
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  };
-  return new Intl.DateTimeFormat("en-US", { ...defaultOptions, ...options }).format(date);
+
+const CARD = "bg-surface-white rounded-3xl shadow-[0_4px_24px_rgba(43,52,185,0.04)]";
+
+const dhaka = (iso, options) =>
+  iso ? new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", ...options }).format(new Date(iso)) : "";
+const dayLabel = (iso) => dhaka(iso, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+const timeLabel = (iso) => dhaka(iso, { hour: "numeric", minute: "2-digit", hour12: true });
+
+/** "Mon, Dec 7, 2026 · 4:00 – 7:00 PM" (Dhaka time) */
+function scheduleLabel(startsAt, endsAt) {
+  if (!startsAt) return "Date to be announced";
+  const day = dayLabel(startsAt);
+  if (!endsAt) return `${day} · ${timeLabel(startsAt)}`;
+  if (dayLabel(endsAt) === day) {
+    const start = timeLabel(startsAt);
+    const end = timeLabel(endsAt);
+    // drop the first AM / PM when both times share it: "4:00 – 7:00 PM"
+    const sameHalf = start.slice(-2) === end.slice(-2);
+    return `${day} · ${sameHalf ? start.slice(0, -3) : start} – ${end}`;
+  }
+  return `${day}, ${timeLabel(startsAt)} – ${dayLabel(endsAt)}, ${timeLabel(endsAt)}`;
 }
 
-function formatDhakaTime(isoString) {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return "";
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Dhaka",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  }).format(date);
+function seatsLabel(event) {
+  const n = event.registered_count || 0;
+  if (event.capacity === null || event.capacity === undefined) return `${n} registered`;
+  const left = event.remaining_capacity ?? Math.max(event.capacity - n, 0);
+  return `${n} of ${event.capacity} registered · ${left === 0 ? "full" : `${left} ${left === 1 ? "seat" : "seats"} left`}`;
 }
 
-function formatDhakaSchedule(startsAt, endsAt) {
-  if (!startsAt) return "Schedule to be announced";
-  const startDate = formatDhakaDate(startsAt);
-  const startTime = formatDhakaTime(startsAt);
-  if (!endsAt) return `${startDate} • ${startTime} BST`;
+const isEnded = (e) =>
+  e.status === "published" && (Boolean(e.is_completed) || (e.ends_at && new Date(e.ends_at) <= new Date()));
 
-  const endDate = formatDhakaDate(endsAt);
-  const endTime = formatDhakaTime(endsAt);
-
-  if (startDate === endDate) {
-    return `${startDate} • ${startTime} – ${endTime} BST`;
-  }
-  return `${startDate}, ${startTime} – ${endDate}, ${endTime} BST`;
+/** Status of an event in the operator's list */
+function lifecycleOf(event) {
+  if (event.status === "cancelled") return { key: "cancelled", label: "Cancelled", pill: "bg-rose-100 text-rose-700" };
+  if (event.status === "draft") return { key: "draft", label: "Draft", pill: "bg-amber-100 text-amber-800" };
+  if (isEnded(event)) return { key: "completed", label: "Ended", pill: "bg-slate-200 text-slate-700" };
+  return { key: "published", label: "Published", pill: "bg-emerald-100 text-emerald-800" };
 }
 
-/**
- * Derives accurate status for operator management view.
- */
-function getEventLifecycle(event) {
-  if (!event) return { key: "unknown", label: "Unknown", badge: "neutral" };
-
-  if (event.status === "cancelled") {
-    return {
-      key: "cancelled",
-      label: "Cancelled",
-      badge: "error",
-      icon: "cancel",
-      description: "Permanently cancelled",
-    };
-  }
-
-  if (event.status === "draft") {
-    return {
-      key: "draft",
-      label: "Draft",
-      badge: "warning",
-      icon: "edit_document",
-      description: "Private draft",
-    };
-  }
-
-  const now = new Date();
-  const endsAt = event.ends_at ? new Date(event.ends_at) : null;
-
-  if (event.status === "published" && (Boolean(event.is_completed) || (endsAt && endsAt <= now))) {
-    return {
-      key: "completed",
-      label: "Completed",
-      badge: "neutral",
-      icon: "event_available",
-      description: "Event has concluded",
-    };
-  }
-
-  if (event.status === "published") {
-    return {
-      key: "published",
-      label: "Published",
-      badge: "success",
-      icon: "sensors",
-      description: "Live on campus",
-    };
-  }
-
-  return { key: "unknown", label: event.status, badge: "neutral" };
+function StatCard({ icon, iconClass, label, value, caption }) {
+  return (
+    <div className={`${CARD} p-6 flex items-start justify-between gap-4`}>
+      <div className="flex flex-col gap-1 min-w-0">
+        <span className="text-[12px] uppercase tracking-wider font-bold text-text-muted">{label}</span>
+        <span className="text-[32px] leading-10 font-extrabold tracking-tight text-on-surface">{value}</span>
+        <span className="text-[13px] text-text-muted">{caption}</span>
+      </div>
+      <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 ${WHITE_TILE} ${iconClass}`}>
+        <HandIcon name={icon} className="w-9 h-9 text-[24px]" />
+      </div>
+    </div>
+  );
 }
 
-/**
- * OperatorEvents Component — Week 4, Stage 6
- * Centralized event management workspace for Club Operators.
- */
+/** "More" menu for the actions that are not the row's main one; closes on outside click and Escape. */
+function MoreMenu({ items }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  useEffect(() => {
+    if (!open) return undefined;
+    const onDown = (e) => ref.current && !ref.current.contains(e.target) && setOpen(false);
+    const onKey = (e) => e.key === "Escape" && setOpen(false);
+    document.addEventListener("mousedown", onDown);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("mousedown", onDown);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+  if (items.length === 0) return null;
+  const itemClass = (danger) =>
+    `w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-left text-[13px] font-semibold transition-colors ${
+      danger ? "text-rose-700 hover:bg-rose-50" : "text-on-surface hover:bg-surface-lavender hover:text-primary"
+    }`;
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-1 h-9 px-3.5 rounded-full bg-surface-white border border-border-subtle text-[13px] font-semibold text-on-surface hover:bg-surface-lavender hover:text-primary transition-colors"
+      >
+        More
+        <span className="material-symbols-outlined text-[18px]">{open ? "expand_less" : "expand_more"}</span>
+      </button>
+      {open && (
+        <div role="menu" className="absolute right-0 top-11 z-30 w-56 p-1.5 rounded-2xl bg-surface-white border border-border-subtle shadow-[0_16px_36px_-8px_rgba(43,52,185,0.25)] jv-pop-in">
+          {items.map((item) =>
+            item.to ? (
+              <Link key={item.label} role="menuitem" to={item.to} className={itemClass(item.danger)} onClick={() => setOpen(false)}>
+                <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                {item.label}
+              </Link>
+            ) : (
+              <button
+                key={item.label}
+                type="button"
+                role="menuitem"
+                className={itemClass(item.danger)}
+                onClick={() => {
+                  setOpen(false);
+                  item.onClick();
+                }}
+              >
+                <span className="material-symbols-outlined text-[18px]">{item.icon}</span>
+                {item.label}
+              </button>
+            )
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function OperatorEvents() {
   const { user } = useAuth();
 
   const [allEvents, setAllEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [actionSuccess, setActionSuccess] = useState("");
+  const [toast, setToast] = useState(null); // {type, title, text, image}
 
-  // Filters & Search
   const [activeTab, setActiveTab] = useState("all"); // "all" | "draft" | "published" | "cancelled" | "completed"
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 10;
 
-  // Action Modals State
   const [eventToPublish, setEventToPublish] = useState(null);
   const [eventToCancel, setEventToCancel] = useState(null);
   const [actionLoading, setActionLoading] = useState(false);
   const [modalError, setModalError] = useState("");
-
-  // Rating Summary Expanded State (Week 6 Stage 3)
   const [expandedRatingEventId, setExpandedRatingEventId] = useState(null);
 
-  // Fetch operator's events from backend
   const fetchOperatorEvents = useCallback(async () => {
     setLoading(true);
     setError("");
-
     try {
       let accumulated = [];
       let pageNum = 1;
       let hasMore = true;
-
       while (hasMore) {
-        const res = await eventsAPI.getAll({
-          mine: "true",
-          page: pageNum,
-          page_size: 50,
-        });
-
+        const res = await eventsAPI.getAll({ mine: "true", page: pageNum, page_size: 50 });
         const data = res.data;
         const results = Array.isArray(data) ? data : data.results || [];
         accumulated = accumulated.concat(results);
-
         const totalCount = data.count ?? accumulated.length;
-        if (!data.next || accumulated.length >= totalCount || results.length === 0) {
-          hasMore = false;
-        } else {
-          pageNum += 1;
-        }
+        if (!data.next || accumulated.length >= totalCount || results.length === 0) hasMore = false;
+        else pageNum += 1;
       }
-
-      // Deduplicate by ID
       const seen = new Set();
-      const uniqueEvents = accumulated.filter((e) => {
-        if (!e || !e.id || seen.has(e.id)) return false;
-        seen.add(e.id);
-        return true;
-      });
-
-      setAllEvents(uniqueEvents);
+      setAllEvents(accumulated.filter((e) => e && e.id && !seen.has(e.id) && seen.add(e.id)));
     } catch (err) {
-      if (err.response?.status === 403) {
-        setError("Only authorized club operators can access the event management workspace.");
-      } else {
-        setError(extractErrorMessage(err, "Failed to load club events."));
-      }
+      setError(
+        err.response?.status === 403
+          ? "Only club operators can manage events."
+          : extractErrorMessage(err, "Failed to load your events.")
+      );
     } finally {
       setLoading(false);
     }
@@ -186,137 +189,86 @@ export default function OperatorEvents() {
     fetchOperatorEvents();
   }, [fetchOperatorEvents]);
 
-  // Handle Publish Event
   const handlePublishConfirm = async () => {
     if (!eventToPublish) return;
     setActionLoading(true);
     setModalError("");
-
     try {
       await eventsAPI.publish(eventToPublish.id);
-      setActionSuccess(`"${eventToPublish.title}" has been published and is now live for student registrations.`);
+      setToast({
+        type: "success",
+        title: "Event published",
+        text: `"${eventToPublish.title}" is live. Followers and members have been told, and students can register.`,
+        image: eventToPublish.banner,
+      });
       setEventToPublish(null);
       await fetchOperatorEvents();
     } catch (err) {
       if (err.response?.status === 400 && err.response.data?.starts_at) {
-        setModalError(
-          Array.isArray(err.response.data.starts_at)
-            ? err.response.data.starts_at.join(" ")
-            : String(err.response.data.starts_at)
-        );
+        const s = err.response.data.starts_at;
+        setModalError(Array.isArray(s) ? s.join(" ") : String(s));
       } else if (err.response?.status === 409) {
         setModalError(err.response.data?.detail || "Only draft events can be published.");
       } else {
-        setModalError(extractErrorMessage(err, "Failed to publish event."));
+        setModalError(extractErrorMessage(err, "Failed to publish this event."));
       }
     } finally {
       setActionLoading(false);
     }
   };
 
-  // Handle Cancel Event
   const handleCancelConfirm = async () => {
     if (!eventToCancel) return;
     setActionLoading(true);
     setModalError("");
-
     try {
       await eventsAPI.cancel(eventToCancel.id);
-      setActionSuccess(`"${eventToCancel.title}" has been cancelled. Existing registrations remain recorded on the roster.`);
+      setToast({
+        type: "info",
+        title: "Event cancelled",
+        text: `"${eventToCancel.title}" is cancelled. Registered students have been told.`,
+        image: eventToCancel.banner,
+      });
       setEventToCancel(null);
       await fetchOperatorEvents();
     } catch (err) {
-      if (err.response?.status === 409) {
-        setModalError(err.response.data?.detail || "Only published events that have not ended can be cancelled.");
-      } else {
-        setModalError(extractErrorMessage(err, "Failed to cancel event."));
-      }
+      setModalError(
+        err.response?.status === 409
+          ? err.response.data?.detail || "Only published events that have not ended can be cancelled."
+          : extractErrorMessage(err, "Failed to cancel this event.")
+      );
     } finally {
       setActionLoading(false);
     }
   };
 
-  // Summary Metrics Computation
   const metrics = useMemo(() => {
-    const total = allEvents.length;
-    let published = 0;
-    let draft = 0;
-    let cancelled = 0;
-    let completed = 0;
-    let totalAttendees = 0;
-
-    const now = new Date();
-
+    const m = { total: allEvents.length, published: 0, draft: 0, cancelled: 0, completed: 0, registrations: 0 };
     allEvents.forEach((e) => {
-      totalAttendees += e.registered_count || 0;
-      const endsAt = e.ends_at ? new Date(e.ends_at) : null;
-      const isCompleted =
-        e.status === "published" &&
-        (Boolean(e.is_completed) || (endsAt && endsAt <= now));
-
-      if (e.status === "cancelled") {
-        cancelled += 1;
-      } else if (e.status === "draft") {
-        draft += 1;
-      } else if (isCompleted) {
-        completed += 1;
-      } else if (e.status === "published") {
-        published += 1;
-      }
+      m.registrations += e.registered_count || 0;
+      if (e.status === "cancelled") m.cancelled += 1;
+      else if (e.status === "draft") m.draft += 1;
+      else if (isEnded(e)) m.completed += 1;
+      else if (e.status === "published") m.published += 1;
     });
-
-    return {
-      total,
-      published,
-      draft,
-      cancelled,
-      completed,
-      totalAttendees,
-    };
+    return m;
   }, [allEvents]);
 
-  // Tab Filtering
   const filteredEvents = useMemo(() => {
-    const now = new Date();
-
+    const q = searchQuery.trim().toLowerCase();
     return allEvents.filter((event) => {
-      const endsAt = event.ends_at ? new Date(event.ends_at) : null;
-      const isCompleted =
-        event.status === "published" &&
-        (Boolean(event.is_completed) || (endsAt && endsAt <= now));
-
-      // 1. Status Tab filter
-      if (activeTab === "draft") {
-        if (event.status !== "draft") return false;
-      } else if (activeTab === "published") {
-        if (event.status !== "published" || isCompleted) {
-          return false;
-        }
-      } else if (activeTab === "cancelled") {
-        if (event.status !== "cancelled") return false;
-      } else if (activeTab === "completed") {
-        if (!isCompleted) return false;
-      }
-
-      // 2. Search query filter
-      if (searchQuery.trim()) {
-        const q = searchQuery.toLowerCase();
-        const matchTitle = event.title?.toLowerCase().includes(q);
-        const matchVenue = event.venue?.toLowerCase().includes(q);
-        const matchDesc = event.description?.toLowerCase().includes(q);
-        if (!matchTitle && !matchVenue && !matchDesc) return false;
-      }
-
+      const key = lifecycleOf(event).key;
+      if (activeTab !== "all" && key !== activeTab) return false;
+      if (q && ![event.title, event.venue, event.description].some((v) => (v || "").toLowerCase().includes(q))) return false;
       return true;
     });
   }, [allEvents, activeTab, searchQuery]);
 
-  // Local Pagination on filtered events
   const totalPages = Math.ceil(filteredEvents.length / pageSize) || 1;
-  const paginatedEvents = useMemo(() => {
-    const start = (currentPage - 1) * pageSize;
-    return filteredEvents.slice(start, start + pageSize);
-  }, [filteredEvents, currentPage, pageSize]);
+  const paginatedEvents = useMemo(
+    () => filteredEvents.slice((currentPage - 1) * pageSize, currentPage * pageSize),
+    [filteredEvents, currentPage]
+  );
 
   const handleTabChange = (tabKey) => {
     setActiveTab(tabKey);
@@ -324,187 +276,125 @@ export default function OperatorEvents() {
     setExpandedRatingEventId(null);
   };
 
-  const clubName = user?.name || "Your Club";
+  const clubName = user?.club?.name || user?.name || "your club";
+  const TABS = [
+    { key: "all", label: "All", count: metrics.total },
+    { key: "published", label: "Published", count: metrics.published },
+    { key: "draft", label: "Drafts", count: metrics.draft },
+    { key: "completed", label: "Ended", count: metrics.completed },
+    { key: "cancelled", label: "Cancelled", count: metrics.cancelled },
+  ];
+
+  const mainBtn =
+    "inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-primary-container hover:bg-primary-hover text-white text-[13px] font-bold shadow-sm transition-colors";
+  const softBtn =
+    "inline-flex items-center gap-1.5 h-9 px-4 rounded-full bg-surface-white border border-border-subtle text-[13px] font-semibold text-on-surface hover:bg-surface-lavender hover:text-primary transition-colors";
 
   return (
-    <div className="min-h-screen bg-canvas-base flex flex-col font-sans text-on-surface antialiased">
+    <div className="min-h-screen bg-canvas-base flex flex-col text-on-surface antialiased">
       <Navbar />
 
-      <main className="flex-1 w-full pt-20 pb-16">
-        {/* Subtle ambient gradient aura */}
-        <div className="relative w-full overflow-hidden">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[920px] h-96 bg-gradient-to-b from-surface-lavender/60 via-secondary-fixed/20 to-transparent blur-3xl pointer-events-none -z-10" />
+      {eventToPublish && (
+        <ConfirmDialog
+          icon="rocket_launch"
+          image={eventToPublish.banner}
+          title={`Publish "${eventToPublish.title}"?`}
+          body="Students will see it straight away and can register. The club's followers and members get a notification."
+          confirmLabel="Publish event"
+          danger={false}
+          busy={actionLoading}
+          onConfirm={handlePublishConfirm}
+          onCancel={() => !actionLoading && setEventToPublish(null)}
+        >
+          <div className="mt-1 p-3 rounded-2xl bg-canvas-base text-left text-[13px] flex flex-col gap-1">
+            <span className="font-semibold text-on-surface">{scheduleLabel(eventToPublish.starts_at, eventToPublish.ends_at)}</span>
+            <span className="text-text-muted">{eventToPublish.venue}</span>
+          </div>
+          {eventToPublish.starts_at && new Date(eventToPublish.starts_at) <= new Date() && (
+            <p className="mt-2 p-3 rounded-xl bg-amber-50 text-amber-900 text-[13px] text-left">
+              The start time has already passed. Edit the event and choose a new time before publishing.
+            </p>
+          )}
+          {modalError && <p className="mt-2 p-3 rounded-xl bg-rose-50 text-rose-800 text-[13px] text-left">{modalError}</p>}
+        </ConfirmDialog>
+      )}
 
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-            {/* Header & Breadcrumb Section */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-bold uppercase tracking-wider">
-                  <span className="material-symbols-outlined text-[14px]">event_seat</span>
-                  Club Operator Workspace
-                </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-on-surface tracking-tight">
-                  Manage Events
-                </h1>
-                <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl">
-                  Monitor event registration capacity, publish new drafts, cancel sessions, and
-                  inspect student attendee rosters for {clubName}.
-                </p>
+      {eventToCancel && (
+        <ConfirmDialog
+          icon="cancel"
+          image={eventToCancel.banner}
+          title={`Cancel "${eventToCancel.title}"?`}
+          body="This can't be undone: the event can't be published or edited again. Students see it marked as cancelled and no one new can register."
+          confirmLabel="Cancel event"
+          cancelLabel="Keep event"
+          busy={actionLoading}
+          onConfirm={handleCancelConfirm}
+          onCancel={() => !actionLoading && setEventToCancel(null)}
+        >
+          <p className="mt-1 p-3 rounded-2xl bg-canvas-base text-[13px] text-left text-on-surface">
+            {eventToCancel.registered_count || 0} registered{" "}
+            {(eventToCancel.registered_count || 0) === 1 ? "student gets" : "students get"} a notification; their
+            registrations stay on your attendee list.
+          </p>
+          {modalError && <p className="mt-2 p-3 rounded-xl bg-rose-50 text-rose-800 text-[13px] text-left">{modalError}</p>}
+        </ConfirmDialog>
+      )}
+
+      <main className="flex-1 w-full pt-20">
+        <div className="max-w-[1360px] w-full mx-auto px-5 md:px-10 lg:px-16 py-6 flex flex-col gap-8">
+          {/* Header */}
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                <span className="text-[12px] uppercase tracking-wider text-primary font-bold">Club events</span>
               </div>
-
-              <div className="flex items-center gap-3 shrink-0">
-                <button
-                  type="button"
-                  onClick={fetchOperatorEvents}
-                  disabled={loading}
-                  className="px-4 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-text-muted hover:text-on-surface transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-50"
-                  title="Reload event data from server"
-                >
-                  <span className={`material-symbols-outlined text-[16px] ${loading ? "animate-spin" : ""}`}>
-                    refresh
-                  </span>
-                  <span>Refresh</span>
-                </button>
-
-                <Link
-                  to="/operator/events/new"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-resting hover:shadow-primary-glow transition-all"
-                >
-                  <span className="material-symbols-outlined text-[18px]">add</span>
-                  <span>Create New Event</span>
-                </Link>
-              </div>
+              <h1 className="text-[32px] leading-10 sm:text-[40px] sm:leading-[48px] font-bold tracking-tight text-on-surface">
+                Manage your events.
+              </h1>
+              <p className="text-[15px] leading-6 text-text-muted mt-1">
+                Create events, publish drafts and follow registrations for {clubName}.
+              </p>
             </div>
+            <Link to="/operator/events/new" className="self-start sm:self-auto inline-flex items-center gap-2 h-11 px-6 rounded-full bg-gradient-to-r from-primary-container to-primary-hover text-white text-[14px] font-bold shadow-[0_8px_20px_-4px_rgba(43,52,185,0.35)] hover:shadow-[0_12px_28px_-4px_rgba(43,52,185,0.5)] hover:-translate-y-0.5 transition-all">
+              <span className="material-symbols-outlined text-[20px]">add</span>
+              New event
+            </Link>
+          </div>
 
-            {/* Success Notification */}
-            {actionSuccess && (
-              <div
-                role="status"
-                className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 text-emerald-950 text-xs sm:text-sm"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-emerald-600 text-[22px]">
-                    check_circle
-                  </span>
-                  <span className="font-semibold">{actionSuccess}</span>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setActionSuccess("")}
-                  className="text-emerald-700 hover:text-emerald-900 p-0.5 rounded transition"
-                  aria-label="Dismiss message"
-                >
-                  <span className="material-symbols-outlined text-[18px]">close</span>
-                </button>
-              </div>
-            )}
+          {/* Cards */}
+          <section aria-label="Events at a glance" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <StatCard icon="event" iconClass="text-primary-container" label="Events" value={metrics.total} caption="All your events" />
+            <StatCard icon="rocket_launch" iconClass="text-emerald-700" label="Published" value={metrics.published} caption="Upcoming and open to register" />
+            <StatCard icon="edit_note" iconClass="text-amber-700" label="Drafts" value={metrics.draft} caption="Not published yet" />
+            <StatCard icon="how_to_reg" iconClass="text-secondary" label="Registrations" value={metrics.registrations} caption="Across all your events" />
+          </section>
 
-            {/* Error Notification */}
-            {error && (
-              <div className="space-y-3">
-                <ErrorAlert
-                  title="Management Notice"
-                  message={error}
-                  onDismiss={() => setError("")}
-                />
-                <div className="flex justify-start">
-                  <button
-                    type="button"
-                    onClick={fetchOperatorEvents}
-                    disabled={loading}
-                    className="px-4 py-2 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-primary transition-colors flex items-center gap-1.5 shadow-xs disabled:opacity-50"
-                  >
-                    <span className="material-symbols-outlined text-[16px]">refresh</span>
-                    <span>Retry Request</span>
-                  </button>
-                </div>
-              </div>
-            )}
-
-            {/* 4-Card Summary Metrics Ribbon */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-surface-white rounded-2xl p-5 border border-border-subtle shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-text-muted">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Total Events</span>
-                  <span className="material-symbols-outlined text-primary text-[20px]">calendar_month</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-on-surface">{metrics.total}</p>
-                <p className="text-[11px] text-text-muted">All active, draft &amp; past events</p>
-              </div>
-
-              <div className="bg-surface-white rounded-2xl p-5 border border-border-subtle shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-text-muted">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Live Published</span>
-                  <span className="material-symbols-outlined text-emerald-600 text-[20px]">sensors</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-emerald-700">{metrics.published}</p>
-                <p className="text-[11px] text-text-muted">Open for campus attendance</p>
-              </div>
-
-              <div className="bg-surface-white rounded-2xl p-5 border border-border-subtle shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-text-muted">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Drafts</span>
-                  <span className="material-symbols-outlined text-amber-600 text-[20px]">edit_document</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-amber-700">{metrics.draft}</p>
-                <p className="text-[11px] text-text-muted">Pending campus publication</p>
-              </div>
-
-              <div className="bg-surface-white rounded-2xl p-5 border border-border-subtle shadow-xs space-y-1">
-                <div className="flex items-center justify-between text-text-muted">
-                  <span className="text-[11px] font-bold uppercase tracking-wider">Total Registrations</span>
-                  <span className="material-symbols-outlined text-primary text-[20px]">groups</span>
-                </div>
-                <p className="text-2xl sm:text-3xl font-extrabold text-primary">{metrics.totalAttendees}</p>
-                <p className="text-[11px] text-text-muted">Student registrations across all events</p>
-              </div>
-            </div>
-
-            {/* Filter Tabs & Search Controls */}
-            <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
-              {/* Status Tab Pills */}
-              <div
-                role="tablist"
-                className="flex items-center gap-1.5 p-1 bg-surface-lavender/60 rounded-full border border-border-subtle overflow-x-auto max-w-full"
-              >
-                {[
-                  { key: "all", label: "All Events", count: metrics.total },
-                  { key: "published", label: "Published", count: metrics.published },
-                  { key: "draft", label: "Drafts", count: metrics.draft },
-                  { key: "completed", label: "Completed", count: metrics.completed },
-                  { key: "cancelled", label: "Cancelled", count: metrics.cancelled },
-                ].map((tab) => (
-                  <button
-                    key={tab.key}
-                    type="button"
-                    role="tab"
-                    aria-selected={activeTab === tab.key}
-                    onClick={() => handleTabChange(tab.key)}
-                    className={`px-3.5 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all flex items-center gap-1.5 ${
-                      activeTab === tab.key
-                        ? "bg-primary text-white shadow-xs"
-                        : "text-text-muted hover:text-on-surface hover:bg-surface-white/60"
-                    }`}
-                  >
-                    <span>{tab.label}</span>
-                    <span
-                      className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                        activeTab === tab.key
-                          ? "bg-white/20 text-white"
-                          : "bg-surface-lavender text-text-muted"
+          <section className={`${CARD} p-5 sm:p-7 flex flex-col gap-5`} aria-label="Your events">
+            {/* Tabs + search */}
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+              <div role="tablist" aria-label="Event status" className="flex flex-wrap items-center gap-2">
+                {TABS.map((tab) => {
+                  const on = activeTab === tab.key;
+                  return (
+                    <button
+                      key={tab.key}
+                      type="button"
+                      role="tab"
+                      aria-selected={on}
+                      onClick={() => handleTabChange(tab.key)}
+                      className={`h-10 px-4 rounded-full text-[13px] font-bold transition-all flex items-center gap-1.5 ${
+                        on ? "bg-primary text-white shadow-xs hover:bg-primary-hover" : "bg-surface-white text-on-surface border border-border-subtle hover:bg-surface-lavender hover:text-primary"
                       }`}
                     >
-                      {tab.count}
-                    </span>
-                  </button>
-                ))}
+                      {tab.label}
+                      <span className={`px-1.5 rounded-full text-[11px] ${on ? "bg-white/20" : "bg-surface-lavender text-primary"}`}>{tab.count}</span>
+                    </button>
+                  );
+                })}
               </div>
-
-              {/* Title / Venue Search */}
-              <div className="relative min-w-[260px] sm:w-72">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted flex items-center pointer-events-none">
-                  <span className="material-symbols-outlined text-[18px]">search</span>
-                </span>
+              <div className="relative lg:w-72">
+                <span className="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-text-muted text-[20px] pointer-events-none">search</span>
                 <input
                   type="text"
                   value={searchQuery}
@@ -512,9 +402,9 @@ export default function OperatorEvents() {
                     setSearchQuery(e.target.value);
                     setCurrentPage(1);
                   }}
-                  placeholder="Filter by title or venue..."
-                  aria-label="Filter events by title or venue"
-                  className="w-full h-10 pl-10 pr-8 rounded-full bg-surface-white text-xs text-on-surface border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 outline-none transition-all"
+                  placeholder="Search title or place"
+                  aria-label="Search events"
+                  className="w-full h-10 pl-10 pr-9 rounded-full bg-canvas-base text-[14px] text-on-surface placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all"
                 />
                 {searchQuery && (
                   <button
@@ -523,523 +413,192 @@ export default function OperatorEvents() {
                       setSearchQuery("");
                       setCurrentPage(1);
                     }}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-text-muted hover:text-on-surface p-0.5"
+                    className="absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full flex items-center justify-center text-text-muted hover:text-on-surface hover:bg-surface-lavender"
                     aria-label="Clear search"
                   >
-                    <span className="material-symbols-outlined text-[16px]">close</span>
+                    <span className="material-symbols-outlined text-[18px]">close</span>
                   </button>
                 )}
               </div>
             </div>
 
-            {/* Events Management List / Table */}
-            {loading ? (
-              <div className="py-20 flex justify-center">
-                <LoadingState message="Loading your club events..." />
+            {error && (
+              <div className="p-5 rounded-2xl bg-rose-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <p className="text-[14px] text-rose-800">{error}</p>
+                <button type="button" onClick={fetchOperatorEvents} className="self-start px-4 py-2 rounded-full bg-surface-white text-[13px] font-bold text-primary hover:bg-surface-lavender">
+                  Try again
+                </button>
               </div>
-            ) : filteredEvents.length === 0 ? (
-              <div className="bg-surface-white rounded-3xl p-12 text-center border border-border-subtle shadow-xs space-y-4">
-                <div className="w-14 h-14 rounded-full text-primary flex items-center justify-center mx-auto bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
-                  <HandIcon name="event_busy" className="w-[36px] h-[36px] text-[28px]" />
+            )}
+
+            {loading ? (
+              <div className="py-16 flex justify-center">
+                <LoadingState message="Loading your events..." />
+              </div>
+            ) : filteredEvents.length === 0 && !error ? (
+              <div className="py-12 text-center rounded-2xl bg-canvas-base flex flex-col items-center">
+                <div className={`w-16 h-16 rounded-2xl text-primary flex items-center justify-center mb-4 ${WHITE_TILE}`}>
+                  <HandIcon name="event_busy" className="w-[42px] h-[42px] text-[32px]" />
                 </div>
-                <div className="space-y-1">
-                  <h3 className="text-base font-bold text-on-surface">No Events Found</h3>
-                  <p className="text-xs text-text-muted max-w-md mx-auto">
-                    {searchQuery
-                      ? `No events match "${searchQuery}" in this view. Try adjusting your search or tab filter.`
-                      : activeTab !== "all"
-                      ? `You currently have no ${activeTab} events.`
-                      : "Your club has not created any campus events yet."}
-                  </p>
-                </div>
-                <div className="pt-2 flex items-center justify-center gap-3">
-                  {searchQuery || activeTab !== "all" ? (
+                <p className="text-[16px] font-bold text-on-surface">
+                  {searchQuery ? "No event matches your search" : activeTab !== "all" ? "Nothing here yet" : "You haven't created an event yet"}
+                </p>
+                <p className="text-[13px] text-text-muted mt-1 max-w-sm">
+                  {searchQuery ? "Try other words." : activeTab !== "all" ? "Events with this status will show up here." : "Create your first event and publish it when it's ready."}
+                </p>
+                <div className="mt-5 flex flex-wrap justify-center gap-2">
+                  {(searchQuery || activeTab !== "all") && (
                     <button
                       type="button"
                       onClick={() => {
                         setSearchQuery("");
-                        setActiveTab("all");
-                        setCurrentPage(1);
+                        handleTabChange("all");
                       }}
-                      className="px-5 py-2 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-on-surface transition-colors"
+                      className={softBtn}
                     >
-                      Reset Filters
+                      Show all events
                     </button>
-                  ) : null}
-                  <Link
-                    to="/operator/events/new"
-                    className="px-6 py-2 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-semibold transition-colors shadow-xs"
-                  >
-                    Create Your First Event
+                  )}
+                  <Link to="/operator/events/new" className={mainBtn}>
+                    <span className="material-symbols-outlined text-[18px]">add</span>
+                    New event
                   </Link>
                 </div>
               </div>
             ) : (
-              <div className="space-y-4">
-                <div className="bg-surface-white rounded-3xl border border-border-subtle shadow-xs overflow-hidden">
-                  <div className="divide-y divide-border-subtle/80">
-                    {paginatedEvents.map((event) => {
-                      const lifecycle = getEventLifecycle(event);
-                      const isDraft = event.status === "draft";
-                      const isPublished = event.status === "published";
-                      const isCancelled = event.status === "cancelled";
-                      const isCompleted =
-                        event.status === "published" &&
-                        (Boolean(event.is_completed) ||
-                          (event.ends_at && new Date(event.ends_at) <= new Date()));
-                      const isEditable = !isCancelled && !isCompleted;
-                      const canPublish = isDraft;
-                      const canCancel = isPublished && !isCompleted;
+              <ul className="flex flex-col gap-3">
+                {paginatedEvents.map((event) => {
+                  const life = lifecycleOf(event);
+                  const isDraft = life.key === "draft";
+                  const isUpcoming = life.key === "published";
+                  const canCancel = isUpcoming;
+                  const canEdit = isDraft || isUpcoming;
+                  const startPassed = isDraft && event.starts_at && new Date(event.starts_at) <= new Date();
+                  const editLink = `/operator/events/${event.id}/edit`;
+                  const attendeesLink = `/operator/events/${event.id}/attendees`;
+                  const toggleRatings = () => setExpandedRatingEventId((prev) => (prev === event.id ? null : event.id));
 
-                      const startInPast =
-                        event.starts_at && new Date(event.starts_at) <= new Date();
+                  // main action by status; everything else goes in "More"
+                  const main = isDraft
+                    ? { label: "Publish", icon: "rocket_launch", onClick: () => { setModalError(""); setEventToPublish(event); } }
+                    : isUpcoming
+                    ? { label: "Edit", icon: "edit", to: editLink }
+                    : { label: "Attendees", icon: "group", to: attendeesLink };
+                  const more = [
+                    canEdit && main.label !== "Edit" && { label: "Edit event", icon: "edit", to: editLink },
+                    !isDraft && main.label !== "Attendees" && { label: `Attendees (${event.registered_count || 0})`, icon: "group", to: attendeesLink },
+                    !isDraft && { label: "Report", icon: "insights", to: `/operator/events/${event.id}/analytics` },
+                    event.status === "published" && {
+                      label: expandedRatingEventId === event.id ? "Hide ratings" : `Ratings${event.rating_count ? ` (${event.rating_count})` : ""}`,
+                      icon: "star",
+                      onClick: toggleRatings,
+                    },
+                    canCancel && { label: "Cancel event", icon: "cancel", danger: true, onClick: () => { setModalError(""); setEventToCancel(event); } },
+                  ].filter(Boolean);
 
-                      return (
-                        <div key={event.id} className="transition-colors">
-                          <div className="p-5 sm:p-6 hover:bg-surface-lavender/30 transition-colors flex flex-col lg:flex-row lg:items-center justify-between gap-5">
-                          {/* Event Banner Thumbnail (16:9, placeholder when none) */}
-                          <div className="hidden sm:flex w-28 aspect-video rounded-xl overflow-hidden bg-surface-lavender border border-border-subtle items-center justify-center shrink-0">
-                            {event.banner ? (
-                              <img
-                                src={event.banner}
-                                alt={`${event.title} banner`}
-                                className="w-full h-full object-cover"
-                                loading="lazy"
-                              />
-                            ) : (
-                              <span className="material-symbols-outlined text-[22px] text-primary/60" aria-hidden="true">
-                                panorama
-                              </span>
-                            )}
-                          </div>
-                          {/* Event Metadata */}
-                          <div className="space-y-2 flex-1 min-w-0">
-                            <div className="flex items-center flex-wrap gap-2">
-                              <Badge variant={lifecycle.badge} size="sm">
-                                <span className="material-symbols-outlined text-[13px]">
-                                  {lifecycle.icon}
-                                </span>
-                                <span>{lifecycle.label}</span>
-                              </Badge>
-
-                              <span className="text-[11px] text-text-muted font-medium">
-                                •
-                              </span>
-
-                              <span className="text-xs text-text-muted font-medium flex items-center gap-1">
-                                <span className="material-symbols-outlined text-[15px] text-primary">
-                                  schedule
-                                </span>
-                                <span>{formatDhakaSchedule(event.starts_at, event.ends_at)}</span>
-                              </span>
+                  return (
+                    <li key={event.id} className="rounded-2xl bg-canvas-base hover:bg-surface-lavender/50 transition-colors">
+                      <div className="p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center gap-4">
+                        <div className="hidden sm:block w-32 aspect-video rounded-xl overflow-hidden bg-surface-lavender shrink-0">
+                          {event.banner ? (
+                            <img src={event.banner} alt="" className="w-full h-full object-cover" loading="lazy" />
+                          ) : (
+                            <div className="w-full h-full flex items-center justify-center text-primary/60">
+                              <HandIcon name="event" className="w-9 h-9 text-[24px]" />
                             </div>
-
-                            <Link
-                              to={`/events/${event.id}`}
-                              className="text-base sm:text-lg font-bold text-on-surface hover:text-primary transition-colors block leading-tight truncate py-1"
-                              title={event.title}
-                            >
-                              {event.title}
-                            </Link>
-
-                            <div className="flex items-center flex-wrap gap-4 text-xs text-text-muted">
-                              <span className="flex items-center gap-1.5">
-                                <span className="material-symbols-outlined text-[16px] text-primary">
-                                  location_on
-                                </span>
-                                <span>{event.venue || "No venue assigned"}</span>
-                              </span>
-
-                              <span className="flex items-center gap-1.5">
-                                <span className="material-symbols-outlined text-[16px] text-primary">
-                                  groups
-                                </span>
-                                <span>
-                                  {event.capacity !== null
-                                    ? `${event.registered_count || 0} / ${event.capacity} registered (${
-                                        event.remaining_capacity ?? 0
-                                      } left)`
-                                    : `${event.registered_count || 0} registered (Unlimited Capacity)`}
-                                </span>
-                              </span>
-                            </div>
-                          </div>
-
-                          {/* Action Button Ribbon */}
-                          <div className="flex items-center flex-wrap gap-2 shrink-0 pt-2 lg:pt-0 border-t lg:border-t-0 border-border-subtle/60">
-                            {/* 1. Public Details View */}
-                            <Link
-                              to={`/events/${event.id}`}
-                              className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-text-muted hover:text-on-surface transition-colors flex items-center gap-1"
-                              title="View public event page"
-                            >
-                              <span className="material-symbols-outlined text-[15px]">
-                                visibility
-                              </span>
-                              <span>View</span>
-                            </Link>
-
-                            {/* 2. Edit Action */}
-                            {isEditable ? (
-                              <Link
-                                to={`/operator/events/${event.id}/edit`}
-                                className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-primary transition-colors flex items-center gap-1"
-                                title="Edit event logistics and capacity"
-                              >
-                                <span className="material-symbols-outlined text-[15px]">
-                                  edit
-                                </span>
-                                <span>Edit</span>
-                              </Link>
-                            ) : (
-                              <span
-                                className="px-3 py-1.5 rounded-full bg-surface-container-low text-text-muted/60 text-[11px] font-medium cursor-not-allowed select-none"
-                                title="Cancelled or completed events cannot be edited"
-                              >
-                                Locked
-                              </span>
-                            )}
-
-                            {/* 3. Attendee Roster Action */}
-                            <Link
-                              to={`/operator/events/${event.id}/attendees`}
-                              className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-on-surface transition-colors flex items-center gap-1.5"
-                              title="Inspect registered attendees"
-                            >
-                              <span className="material-symbols-outlined text-[15px] text-primary">
-                                group
-                              </span>
-                              <span>Attendees</span>
-                              <span className="px-1.5 py-0.2 rounded-full text-[10px] font-bold bg-surface-lavender text-primary">
-                                {event.registered_count || 0}
-                              </span>
-                            </Link>
-
-                            {/* Week 8: per-event analytical reports (launched events) */}
-                            {!isDraft && (
-                              <Link
-                                to={`/operator/events/${event.id}/analytics`}
-                                className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-on-surface transition-colors flex items-center gap-1.5"
-                                title="Department participation and rating report"
-                              >
-                                <span className="material-symbols-outlined text-[15px] text-primary">insights</span>
-                                <span>Report</span>
-                              </Link>
-                            )}
-
-                            {/* 4. Ratings Summary Action (Published Events) */}
-                            {isPublished && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setExpandedRatingEventId((prev) =>
-                                    prev === event.id ? null : event.id
-                                  )
-                                }
-                                className={`px-3.5 py-1.5 rounded-full border text-xs font-semibold transition-all flex items-center gap-1.5 shadow-xs ${
-                                  expandedRatingEventId === event.id
-                                    ? "bg-primary text-white border-primary shadow-sm"
-                                    : "border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface"
-                                }`}
-                                title={
-                                  expandedRatingEventId === event.id
-                                    ? "Hide student rating breakdown"
-                                    : "Inspect student rating breakdown"
-                                }
-                                aria-expanded={expandedRatingEventId === event.id}
-                              >
-                                <span className="text-amber-500 text-[14px] leading-none">★</span>
-                                <span>Ratings</span>
-                                {Number.isInteger(event.rating_count) && event.rating_count > 0 && (
-                                  <span
-                                    className={`px-1.5 py-0.2 rounded-full text-[10px] font-bold ${
-                                      expandedRatingEventId === event.id
-                                        ? "bg-white/20 text-white"
-                                        : "bg-surface-lavender text-primary"
-                                    }`}
-                                  >
-                                    {event.rating_count}
-                                  </span>
-                                )}
-                                <span className="material-symbols-outlined text-[15px]">
-                                  {expandedRatingEventId === event.id
-                                    ? "expand_less"
-                                    : "expand_more"}
-                                </span>
-                              </button>
-                            )}
-
-                            {/* 5. Publish Action (Drafts Only) */}
-                            {canPublish && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEventToPublish(event);
-                                  setModalError("");
-                                }}
-                                className="px-4 py-1.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold transition-all shadow-xs flex items-center gap-1"
-                              >
-                                <span className="material-symbols-outlined text-[15px]">
-                                  rocket_launch
-                                </span>
-                                <span>Publish</span>
-                              </button>
-                            )}
-
-                            {/* 6. Cancel Action (Published Only) */}
-                            {canCancel && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setEventToCancel(event);
-                                  setModalError("");
-                                }}
-                                className="px-3.5 py-1.5 rounded-full border border-error/30 hover:bg-error-container/40 text-error text-xs font-semibold transition-colors flex items-center gap-1"
-                                title="Cancel this event permanently"
-                              >
-                                <span className="material-symbols-outlined text-[15px]">
-                                  cancel
-                                </span>
-                                <span>Cancel</span>
-                              </button>
-                            )}
-
-                            {/* Start Time Past Warning Notice for Drafts */}
-                            {isDraft && startInPast && (
-                              <span
-                                className="text-[11px] text-amber-700 font-medium flex items-center gap-1 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200"
-                                title="Start time is in the past; edit the start time before publishing."
-                              >
-                                <span className="material-symbols-outlined text-[13px]">warning</span>
-                                <span>Time passed</span>
-                              </span>
-                            )}
-                          </div>
+                          )}
                         </div>
-
-                        {/* Expandable Rating Breakdown Section */}
-                        {expandedRatingEventId === event.id && (
-                          <div className="px-5 sm:px-6 pb-6 pt-2 bg-surface-lavender/20 border-t border-border-subtle/50 animate-in fade-in duration-200">
-                            <EventRatingBreakdown
-                              eventId={event.id}
-                              eventTitle={event.title}
-                              onClose={() => setExpandedRatingEventId(null)}
-                            />
+                        <div className="flex-1 min-w-0 flex flex-col gap-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className={`px-2.5 py-0.5 rounded-full text-[12px] font-bold ${life.pill}`}>{life.label}</span>
+                            <span className="text-[13px] text-text-muted">{scheduleLabel(event.starts_at, event.ends_at)}</span>
                           </div>
-                        )}
+                          <Link to={`/events/${event.id}`} className="text-[17px] leading-6 font-bold text-on-surface hover:text-primary transition-colors">
+                            {event.title}
+                          </Link>
+                          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-text-muted">
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-[17px] text-primary">location_on</span>
+                              {event.venue || "Place to be announced"}
+                            </span>
+                            <span className="inline-flex items-center gap-1.5">
+                              <span className="material-symbols-outlined text-[17px] text-primary">groups</span>
+                              {seatsLabel(event)}
+                            </span>
+                          </div>
+                          {startPassed && (
+                            <span className="self-start mt-1 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-900 text-[12px] font-semibold">
+                              <span className="material-symbols-outlined text-[16px]">warning</span>
+                              The start time has passed: edit it before publishing.
+                            </span>
+                          )}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2 shrink-0">
+                          {main.to ? (
+                            <Link to={main.to} className={isUpcoming || isDraft ? mainBtn : softBtn}>
+                              <span className="material-symbols-outlined text-[18px]">{main.icon}</span>
+                              {main.label}
+                            </Link>
+                          ) : (
+                            <button type="button" onClick={main.onClick} className={mainBtn}>
+                              <span className="material-symbols-outlined text-[18px]">{main.icon}</span>
+                              {main.label}
+                            </button>
+                          )}
+                          <Link to={`/events/${event.id}`} className={softBtn}>
+                            <span className="material-symbols-outlined text-[18px]">visibility</span>
+                            View
+                          </Link>
+                          <MoreMenu items={more} />
+                        </div>
                       </div>
-                    );
-                    })}
-                  </div>
+                      {expandedRatingEventId === event.id && (
+                        <div className="px-4 sm:px-5 pb-5">
+                          <EventRatingBreakdown eventId={event.id} eventTitle={event.title} onClose={() => setExpandedRatingEventId(null)} />
+                        </div>
+                      )}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+
+            {totalPages > 1 && !loading && (
+              <div className="flex flex-wrap items-center justify-between gap-3 text-[13px] text-text-muted">
+                <span>
+                  {(currentPage - 1) * pageSize + 1}–{Math.min(currentPage * pageSize, filteredEvents.length)} of {filteredEvents.length} events
+                </span>
+                <div className="flex items-center gap-2">
+                  <button type="button" disabled={currentPage === 1} onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))} className={`${softBtn} disabled:opacity-40`}>
+                    Previous
+                  </button>
+                  <span className="font-semibold text-on-surface px-1">
+                    Page {currentPage} of {totalPages}
+                  </span>
+                  <button type="button" disabled={currentPage === totalPages} onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))} className={`${softBtn} disabled:opacity-40`}>
+                    Next
+                  </button>
                 </div>
-
-                {/* Local Pagination Bar */}
-                {totalPages > 1 && (
-                  <div className="flex items-center justify-between text-xs text-text-muted px-2 pt-2">
-                    <span>
-                      Showing {(currentPage - 1) * pageSize + 1} –{" "}
-                      {Math.min(currentPage * pageSize, filteredEvents.length)} of{" "}
-                      {filteredEvents.length} events
-                    </span>
-
-                    <div className="flex items-center gap-2">
-                      <button
-                        type="button"
-                        disabled={currentPage === 1}
-                        onClick={() => setCurrentPage((p) => Math.max(p - 1, 1))}
-                        className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-on-surface transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        Previous
-                      </button>
-                      <span className="font-semibold text-on-surface px-1">
-                        Page {currentPage} of {totalPages}
-                      </span>
-                      <button
-                        type="button"
-                        disabled={currentPage === totalPages}
-                        onClick={() => setCurrentPage((p) => Math.min(p + 1, totalPages))}
-                        className="px-3.5 py-1.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-on-surface transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
-                      >
-                        Next
-                      </button>
-                    </div>
-                  </div>
-                )}
               </div>
             )}
-          </div>
+          </section>
         </div>
       </main>
 
-      {/* ============================================================ */}
-      {/* MODAL 1: Publish Event Confirmation Modal                    */}
-      {/* ============================================================ */}
-      {eventToPublish && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => {
-            if (!actionLoading) setEventToPublish(null);
-          }}
-        >
-          <div
-            className="w-full max-w-md bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xl border border-border-subtle space-y-5 animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <DialogA11y onClose={() => {
-            if (!actionLoading) setEventToPublish(null);
-          }} />
-            <div className="w-12 h-12 rounded-2xl text-primary flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
-              <HandIcon name="rocket_launch" className="w-[34px] h-[34px] text-[26px]" />
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-on-surface">Publish Event to Campus?</h3>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                Publishing <strong className="text-on-surface">"{eventToPublish.title}"</strong> will
-                make it immediately visible to all students across the university. Students will be
-                able to view logistics and register for seats.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-surface-container-low text-xs space-y-1">
-              <span className="text-[10px] uppercase font-bold text-text-muted tracking-wider block">
-                Scheduled Start &amp; Venue
-              </span>
-              <p className="font-semibold text-on-surface">
-                {formatDhakaSchedule(eventToPublish.starts_at, eventToPublish.ends_at)}
-              </p>
-              <p className="text-text-muted">{eventToPublish.venue}</p>
-            </div>
-
-            {eventToPublish.starts_at && new Date(eventToPublish.starts_at) <= new Date() && (
-              <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2">
-                <span className="material-symbols-outlined text-[18px] text-amber-600 shrink-0 mt-0.5">
-                  warning
-                </span>
-                <span>
-                  The scheduled start time is in the past. The backend will refuse publishing until
-                  you update the start time via <strong>Edit Event</strong>.
-                </span>
-              </div>
-            )}
-
-            {modalError && (
-              <ErrorAlert
-                title="Publishing Refused"
-                message={modalError}
-                onDismiss={() => setModalError("")}
-              />
-            )}
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => setEventToPublish(null)}
-                className="px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface text-xs font-semibold transition-colors disabled:opacity-50"
-              >
-                Cancel
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={handlePublishConfirm}
-                className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-hover disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
-              >
-                {actionLoading && (
-                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                )}
-                <span>Confirm &amp; Publish</span>
-              </button>
-            </div>
-          </div>
-        </div>
+      {toast && (
+        <Toast key={`${toast.title}${toast.text}`} type={toast.type} title={toast.title} message={toast.text} image={toast.image} onClose={() => setToast(null)} />
       )}
 
-      {/* ============================================================ */}
-      {/* MODAL 2: Cancel Event Confirmation Modal (Permanent)         */}
-      {/* ============================================================ */}
-      {eventToCancel && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-xs animate-in fade-in duration-200"
-          onClick={() => {
-            if (!actionLoading) setEventToCancel(null);
-          }}
-        >
-          <div
-            className="w-full max-w-md bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xl border border-border-subtle space-y-5 animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <DialogA11y onClose={() => {
-            if (!actionLoading) setEventToCancel(null);
-          }} />
-            <div className="w-12 h-12 rounded-2xl text-error flex items-center justify-center bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
-              <HandIcon name="cancel" className="w-[34px] h-[34px] text-[26px]" />
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="text-xl font-bold text-on-surface">Permanently Cancel Event?</h3>
-              <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
-                Cancelling <strong className="text-on-surface">"{eventToCancel.title}"</strong> is
-                <strong> permanent and irreversible</strong>. The event cannot be re-published or edited.
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-error-container/20 border border-error/20 text-xs text-on-error-container space-y-1">
-              <span className="font-bold block">Important Notice:</span>
-              <ul className="list-disc list-inside space-y-1 text-text-muted leading-relaxed">
-                <li>Students will see this event with a prominent "Event Cancelled" banner.</li>
-                <li>New RSVP registrations will be permanently disabled.</li>
-                <li>
-                  Existing registrations (<strong>{eventToCancel.registered_count || 0} students</strong>)
-                  will remain recorded on your attendee roster.
-                </li>
-              </ul>
-            </div>
-
-            {modalError && (
-              <ErrorAlert
-                title="Cancellation Refused"
-                message={modalError}
-                onDismiss={() => setModalError("")}
-              />
-            )}
-
-            <div className="flex items-center justify-end gap-3 pt-2">
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={() => setEventToCancel(null)}
-                className="px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface text-xs font-semibold transition-colors disabled:opacity-50"
-              >
-                Keep Event Active
-              </button>
-              <button
-                type="button"
-                disabled={actionLoading}
-                onClick={handleCancelConfirm}
-                className="px-6 py-2.5 rounded-full bg-error hover:bg-red-700 disabled:opacity-50 text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-2"
-              >
-                {actionLoading && (
-                  <span className="w-3.5 h-3.5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                )}
-                <span>Yes, Cancel Event</span>
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Footer */}
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Club Operator Event Management</p>
+            <p>
+              Centralized Student &amp; Club Portal ·{" "}
+              <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">
+                Icons by Streamline
+              </a>
+            </p>
           </div>
         </div>
       </footer>

@@ -138,7 +138,8 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 |:---:|---|---|:---:|
 | 8.1 | Robotics operator: Create event with a valid banner (PNG/JPG/WebP ≤ 5 MB) | Draft created; banner on event page and list thumbnail | |
 | 8.2 | Upload a 6 MB image / a renamed text file as banner | Size message / server error message; nothing saved | |
-| 8.3 | Publish the draft; edit venue; then cancel it (Escape closes dialogs first) | Published → editable → Cancelled (final); registered students notified | |
+| 8.3 | Publish the draft; edit venue; then cancel it (More → Cancel event; Escape closes popups first) | Publish and Cancel ask in the modern popup with the event photo; toasts after each; Published → editable → Cancelled (final); registered students notified | |
+| 8.3b | Manage events: each event shows one main button (Publish for a draft, Edit for an upcoming event, Attendees after it ends), View and More | More lists the rest (Edit, Attendees, Report, Ratings, Cancel event); times like "Mon, Dec 7, 2026 · 4:00 – 7:00 PM" with no BST; no "Locked" pill or Refresh button; tabs wrap on a phone | |
 | 8.4 | Ended event (Arduino Basics Bootcamp) → Attendees | "N of M attended"; checkboxes enabled | |
 | 8.5 | Untick one student → "Unsaved changes" → Save Attendance → reload | Saved count shown; ticks persist | |
 | 8.6 | Mark all / Clear all / Discard | Affect every registration (all pages) | |

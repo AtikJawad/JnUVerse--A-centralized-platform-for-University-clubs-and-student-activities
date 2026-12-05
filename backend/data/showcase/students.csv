@@ -1,22 +1,22 @@
 key,student_id,full_name,email,department,batch,interests,registered,avatar
-atik,B220305043,Atik Jawad,atik.jawad.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Programming;Technology;Sports,yes,m2
-tahmida,B220305044,Tahmida Aziza,tahmida.aziza.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no,f2
+atik,B220305043,Atik Jawad,atik.jawad.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Programming;Technology;Sports,yes,m4
+tahmida,B220305044,Tahmida Aziza,tahmida.aziza.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no,f3
 anik,B220305047,Anik Khondokar,anik.khondokar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Robotics;Technology;Photography;Programming;Sports;Environment,yes,m1
-sohag,B220305049,Md. Sohag,md.sohag.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Sports;Environment,yes,m3
-lutfun,B220305050,Lutfun Nahar,lutfun.nahar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no,f1
-nabil,B220305053,Sheak Noor Mohammad Nabil,sheak.nabil.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Debate;Literature;Music,yes,m4
-farhan,B230305901,Farhan Ahmed,farhan.ahmed.b19@student.jnu.ac.bd,Computer Science and Engineering (CSE),19,Robotics;Programming;Technology,yes,m5
-nusrat,B240302902,Nusrat Jahan,nusrat.jahan.b20@student.jnu.ac.bd,Mathematics,20,Research;Debate;Environment,yes,f1
-tanvir,B250303903,Tanvir Hossain,tanvir.hossain.b21@student.jnu.ac.bd,Physics,21,Robotics;Research;Technology,yes,m6
-sadia,B230102904,Sadia Islam,sadia.islam.b19@student.jnu.ac.bd,English,19,Literature;Debate;Cultural,yes,f3
+sohag,B220305049,Md. Sohag,md.sohag.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Sports;Environment,yes,m4
+lutfun,B220305050,Lutfun Nahar,lutfun.nahar.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,,no,f6
+nabil,B220305053,Sheak Noor Mohammad Nabil,sheak.nabil.b18@student.jnu.ac.bd,Computer Science and Engineering (CSE),18,Debate;Literature;Music,yes,m2
+farhan,B230305901,Farhan Ahmed,farhan.ahmed.b19@student.jnu.ac.bd,Computer Science and Engineering (CSE),19,Robotics;Programming;Technology,yes,m3
+nusrat,B240302902,Nusrat Jahan,nusrat.jahan.b20@student.jnu.ac.bd,Mathematics,20,Research;Debate;Environment,yes,f3
+tanvir,B250303903,Tanvir Hossain,tanvir.hossain.b21@student.jnu.ac.bd,Physics,21,Robotics;Research;Technology,yes,m5
+sadia,B230102904,Sadia Islam,sadia.islam.b19@student.jnu.ac.bd,English,19,Literature;Debate;Cultural,yes,f6
 rakib,B240407905,Rakib Hasan,rakib.hasan.b20@student.jnu.ac.bd,Economics,20,Sports;Entrepreneurship,yes,m3
 mim,B250604906,Mim Akter,mim.akter.b21@student.jnu.ac.bd,Finance,21,Photography;Cultural,yes,f4
-arif,B230410907,Arif Rahman,arif.rahman.b19@student.jnu.ac.bd,Mass Communication and Journalism,19,Photography;Music,yes,m5
-tasnim,B240503908,Tasnim Ferdous,tasnim.ferdous.b20@student.jnu.ac.bd,Botany,20,Environment;Social Service,yes,f5
-imran,B240305909,Imran Kabir,imran.kabir.b20@student.jnu.ac.bd,Computer Science and Engineering (CSE),20,Programming;Sports;Robotics,yes,m4
-jannatul,B250407910,Jannatul Ferdousi,jannatul.ferdousi.b21@student.jnu.ac.bd,Economics,21,Social Service;Environment;Cultural,yes,f6
-shakil,B230303911,Shakil Mahmud,shakil.mahmud.b19@student.jnu.ac.bd,Physics,19,Sports;Robotics,yes,m6
-riya,B250102912,Riya Chowdhury,riya.chowdhury.b21@student.jnu.ac.bd,English,21,Music;Cultural;Literature,yes,f2
-nafis,B230604913,Nafis Iqbal,nafis.iqbal.b19@student.jnu.ac.bd,Finance,19,,yes,m2
+arif,B230410907,Arif Rahman,arif.rahman.b19@student.jnu.ac.bd,Mass Communication and Journalism,19,Photography;Music,yes,m6
+tasnim,B240503908,Tasnim Ferdous,tasnim.ferdous.b20@student.jnu.ac.bd,Botany,20,Environment;Social Service,yes,f2
+imran,B240305909,Imran Kabir,imran.kabir.b20@student.jnu.ac.bd,Computer Science and Engineering (CSE),20,Programming;Sports;Robotics,yes,m6
+jannatul,B250407910,Jannatul Ferdousi,jannatul.ferdousi.b21@student.jnu.ac.bd,Economics,21,Social Service;Environment;Cultural,yes,f5
+shakil,B230303911,Shakil Mahmud,shakil.mahmud.b19@student.jnu.ac.bd,Physics,19,Sports;Robotics,yes,m5
+riya,B250102912,Riya Chowdhury,riya.chowdhury.b21@student.jnu.ac.bd,English,21,Music;Cultural;Literature,yes,f1
+nafis,B230604913,Nafis Iqbal,nafis.iqbal.b19@student.jnu.ac.bd,Finance,19,,yes,m1
 sumaiya,B250302914,Sumaiya Rahman,sumaiya.rahman.b21@student.jnu.ac.bd,Mathematics,21,Debate;Research,yes,f1
-mehedi,B240410915,Mehedi Hasan,mehedi.hasan.b20@student.jnu.ac.bd,Mass Communication and Journalism,20,Photography;Robotics;Technology,yes,m1
+mehedi,B240410915,Mehedi Hasan,mehedi.hasan.b20@student.jnu.ac.bd,Mass Communication and Journalism,20,Photography;Robotics;Technology,yes,m2
