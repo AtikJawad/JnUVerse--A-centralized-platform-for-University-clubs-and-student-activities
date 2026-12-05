@@ -128,9 +128,10 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 7.0b | Dashboard: click **Edit profile** (hero or the green tile) | The club page opens with the edit form already open | |
 | 7.1 | Robotics operator dashboard → Membership requests → **Approve** Sumaiya Rahman | Toast "Request approved"; Members card +1, "to review" −1 | |
 | 7.1b | Dashboard → **Reject** on a request → Cancel | Popup "Reject …'s request?"; Cancel keeps the request (rejecting is tested in 7.2) | |
-| 7.2 | **Reject** Nusrat Jahan from the Members page | Request leaves the queue; Nusrat sees the rejected note | |
-| 7.3 | Members → Remove a member (dialog; try Escape first) | Member removed; student sees "removed" note | |
+| 7.2 | **Reject** a request on the Members page (Requests tab) | A popup "Reject …'s request?" with the student; after confirming, a toast; the request leaves the list and the student sees the rejected note | |
+| 7.3 | Members → **Remove** on a member (popup; try Escape first) | Popup "Remove …?" with the student; after confirming, a toast; the student sees the "removed" note | |
 | 7.4 | Members page search "Rahman" | List filters; student emails never shown | |
+| 7.4b | Members page: Sort (Name, Newest first, Batch), department chips, **Download CSV** | The list reorders; chips filter (they wrap on a phone); the CSV has name, student ID, department, batch and date, no emails | |
 
 ## 8. Events, banners and attendance (operator)
 | # | Step | Expected | Result |
