@@ -136,7 +136,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 8. Events, banners and attendance (operator)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 8.1 | Robotics operator: Create event with a valid banner (PNG/JPG/WebP ≤ 5 MB) | Draft created; banner on event page and list thumbnail | |
+| 8.1 | Robotics operator: New event with a valid photo (PNG/JPG/WebP ≤ 5 MB); pick a start, then **2 hours** | The end is filled in; the preview looks like a students' event card; Save draft → back on Manage events with a "Draft saved" toast; photo on the event page and list | |
+| 8.1b | New event: type a title, then Cancel; try closing the tab | "Unsaved changes" note; "Discard your changes?" (Keep editing / Discard changes); the browser warns | |
+| 8.1c | Edit a draft → **Save and publish** | Popup with date and place; after confirming, Manage events shows "Event published" (not offered on a published event) | |
 | 8.2 | Upload a 6 MB image / a renamed text file as banner | Size message / server error message; nothing saved | |
 | 8.3 | Publish the draft; edit venue; then cancel it (More → Cancel event; Escape closes popups first) | Publish and Cancel ask in the modern popup with the event photo; toasts after each; Published → editable → Cancelled (final); registered students notified | |
 | 8.3b | Manage events: each event shows one main button (Publish for a draft, Edit for an upcoming event, Attendees after it ends), View and More | More lists the rest (Edit, Attendees, Report, Ratings, Cancel event); times like "Mon, Dec 7, 2026 · 4:00 – 7:00 PM" with no BST; no "Locked" pill or Refresh button; tabs wrap on a phone | |

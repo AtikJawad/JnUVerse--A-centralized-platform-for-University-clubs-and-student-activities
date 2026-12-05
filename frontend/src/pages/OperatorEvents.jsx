@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import { eventsAPI, extractErrorMessage } from "../services/api";
@@ -144,6 +144,16 @@ export default function OperatorEvents() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [toast, setToast] = useState(null); // {type, title, text, image}
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // A toast handed over by the event form after saving (walkthrough screen 23), shown once
+  useEffect(() => {
+    if (location.state?.toast) {
+      setToast(location.state.toast);
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location.state, location.pathname, navigate]);
 
   const [activeTab, setActiveTab] = useState("all"); // "all" | "draft" | "published" | "cancelled" | "completed"
   const [searchQuery, setSearchQuery] = useState("");

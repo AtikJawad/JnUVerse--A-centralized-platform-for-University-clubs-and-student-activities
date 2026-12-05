@@ -4,25 +4,21 @@ import { useAuth } from "../context/AuthContext";
 import Navbar from "../components/Navbar";
 import { eventsAPI, extractErrorMessage } from "../services/api";
 import LoadingState from "../components/LoadingState";
-import ErrorAlert from "../components/ErrorAlert";
 import Input from "../components/Input";
-import Button from "../components/Button";
-import Badge from "../components/Badge";
 import ImageUploadField from "../components/ImageUploadField";
-import HandIcon from "../components/HandIcon";
+import ConfirmDialog from "../components/ConfirmDialog";
+import { bannerStyle } from "../utils/banner";
 
 const BANNER_MAX_BYTES = 5 * 1024 * 1024;
 
 /**
  * Converts ISO 8601 timestamp to HTML datetime-local format "YYYY-MM-DDTHH:mm"
- * strictly evaluated in Asia/Dhaka (+06:00 BST) wall-clock time.
- * Avoids any manual hour manipulation or reliance on browser local timezone.
+ * in Asia/Dhaka wall-clock time (no manual hour maths, no browser time zone).
  */
 export function isoToDhakaInput(isoString) {
   if (!isoString) return "";
   const date = new Date(isoString);
   if (isNaN(date.getTime())) return "";
-
   const parts = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Dhaka",
     year: "numeric",
@@ -32,75 +28,55 @@ export function isoToDhakaInput(isoString) {
     minute: "2-digit",
     hourCycle: "h23",
   }).formatToParts(date);
-
-  const getPart = (type) => parts.find((p) => p.type === type)?.value;
-  const year = getPart("year");
-  const month = getPart("month");
-  const day = getPart("day");
-  const hour = getPart("hour");
-  const minute = getPart("minute");
-
-  return `${year}-${month}-${day}T${hour}:${minute}`;
+  const get = (type) => parts.find((p) => p.type === type)?.value;
+  return `${get("year")}-${get("month")}-${get("day")}T${get("hour")}:${get("minute")}`;
 }
 
-/**
- * Converts HTML datetime-local "YYYY-MM-DDTHH:mm" to an ISO 8601 string
- * with an explicit +06:00 Asia/Dhaka offset.
- */
+/** HTML datetime-local "YYYY-MM-DDTHH:mm" → ISO 8601 with the +06:00 Dhaka offset. */
 export function dhakaInputToIso(inputValue) {
   if (!inputValue) return "";
-  const clean = inputValue.slice(0, 16);
-  return `${clean}:00+06:00`;
+  return `${inputValue.slice(0, 16)}:00+06:00`;
 }
 
-/**
- * Formats start and end dates for the live preview card in Asia/Dhaka.
- */
-function formatDhakaPreview(startsAtInput, endsAtInput) {
-  if (!startsAtInput) return "Schedule to be announced";
-  const startIso = dhakaInputToIso(startsAtInput);
-  const startDate = new Date(startIso);
-  if (isNaN(startDate.getTime())) return "Invalid start time";
+const dhaka = (iso, options) => new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", ...options }).format(new Date(iso));
 
-  const dateFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Dhaka",
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-  const timeFormatter = new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Dhaka",
-    hour: "2-digit",
-    minute: "2-digit",
-    hour12: true,
-  });
-
-  const formattedStartDate = dateFormatter.format(startDate);
-  const formattedStartTime = timeFormatter.format(startDate);
-
-  if (!endsAtInput) {
-    return `${formattedStartDate} • ${formattedStartTime} BST`;
+/** Preview date line, the same words as Manage events: "Mon, Dec 7, 2026 · 4:00 – 7:00 PM" */
+function previewSchedule(startsAtInput, endsAtInput) {
+  if (!startsAtInput) return "Date to be announced";
+  const start = dhakaInputToIso(startsAtInput);
+  if (isNaN(new Date(start).getTime())) return "Date to be announced";
+  const day = (iso) => dhaka(iso, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+  const time = (iso) => dhaka(iso, { hour: "numeric", minute: "2-digit", hour12: true });
+  const end = endsAtInput ? dhakaInputToIso(endsAtInput) : "";
+  if (!end || isNaN(new Date(end).getTime())) return `${day(start)} · ${time(start)}`;
+  if (day(start) === day(end)) {
+    const a = time(start);
+    const b = time(end);
+    return `${day(start)} · ${a.slice(-2) === b.slice(-2) ? a.slice(0, -3) : a} – ${b}`;
   }
-
-  const endIso = dhakaInputToIso(endsAtInput);
-  const endDate = new Date(endIso);
-  if (isNaN(endDate.getTime())) {
-    return `${formattedStartDate} • ${formattedStartTime} BST`;
-  }
-
-  const formattedEndDate = dateFormatter.format(endDate);
-  const formattedEndTime = timeFormatter.format(endDate);
-
-  if (formattedStartDate === formattedEndDate) {
-    return `${formattedStartDate} • ${formattedStartTime} – ${formattedEndTime} BST`;
-  }
-  return `${formattedStartDate}, ${formattedStartTime} – ${formattedEndDate}, ${formattedEndTime} BST`;
+  return `${day(start)}, ${time(start)} – ${day(end)}, ${time(end)}`;
 }
 
+/** The start time plus some hours, as a datetime-local value (Dhaka time) */
+function addHours(startsAtInput, hours) {
+  const t = new Date(dhakaInputToIso(startsAtInput)).getTime();
+  return isNaN(t) ? "" : isoToDhakaInput(new Date(t + hours * 3600 * 1000).toISOString());
+}
+
+const LENGTHS = [
+  { label: "1 hour", hours: 1 },
+  { label: "2 hours", hours: 2 },
+  { label: "3 hours", hours: 3 },
+  { label: "All day", allDay: true }, // 9:00 AM – 5:00 PM on the start day
+];
+
 /**
- * OperatorEventForm Component — Week 4, Stage 5
- * Unified event creation and editing view for authenticated Club Operators.
+ * OperatorEventForm — new event and edit event for club operators (walkthrough screen 23, Anik's choices)
+ *
+ * Plain words (Details, Photo, When and where, Seats; times are Dhaka time), one line on when the photo
+ * saves, an "Unsaved changes" note with a check before leaving, quick length buttons, a preview that looks
+ * like the students' event card, Save and publish for new events and drafts, and back to Manage events
+ * with a toast after saving.
  */
 export default function OperatorEventForm() {
   const { id } = useParams();
@@ -108,7 +84,6 @@ export default function OperatorEventForm() {
   const { user } = useAuth();
   const isEditMode = Boolean(id);
 
-  // Form Fields
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [venue, setVenue] = useState("");
@@ -116,17 +91,18 @@ export default function OperatorEventForm() {
   const [endsAt, setEndsAt] = useState("");
   const [capacity, setCapacity] = useState("");
   const [unlimitedCapacity, setUnlimitedCapacity] = useState(true);
+  const [saved, setSaved] = useState(null); // what was last loaded or saved, for "Unsaved changes"
 
-  // Existing Event State (for Edit mode)
   const [existingEvent, setExistingEvent] = useState(null);
   const [originalStartsAt, setOriginalStartsAt] = useState("");
   const [loadingEvent, setLoadingEvent] = useState(isEditMode);
   const [submitting, setSubmitting] = useState(false);
+  const [confirmPublish, setConfirmPublish] = useState(false);
+  const [discardOpen, setDiscardOpen] = useState(false);
 
-  // Banner: in create mode the file is held locally and uploaded after the draft is created
+  // New event: the photo is held here and uploaded right after the draft is created
   const [pendingBanner, setPendingBanner] = useState(null);
   const [pendingBannerUrl, setPendingBannerUrl] = useState(null);
-
   useEffect(() => {
     if (!pendingBanner) {
       setPendingBannerUrl(null);
@@ -137,77 +113,92 @@ export default function OperatorEventForm() {
     return () => URL.revokeObjectURL(url);
   }, [pendingBanner]);
 
-  // Feedback & Error States
   const [fieldErrors, setFieldErrors] = useState({});
   const [generalError, setGeneralError] = useState("");
-  const [successMessage, setSuccessMessage] = useState("");
 
-  // Check editability in edit mode
   const isReadOnly = useMemo(() => {
     if (!isEditMode || !existingEvent) return false;
-    if (existingEvent.status === "cancelled") return true;
-    if (existingEvent.is_completed) return true;
-    if (existingEvent.ends_at && new Date(existingEvent.ends_at) <= new Date()) return true;
-    return false;
+    return (
+      existingEvent.status === "cancelled" ||
+      Boolean(existingEvent.is_completed) ||
+      Boolean(existingEvent.ends_at && new Date(existingEvent.ends_at) <= new Date())
+    );
   }, [isEditMode, existingEvent]);
+  const readOnlyReason =
+    isReadOnly && existingEvent?.status === "cancelled"
+      ? "This event was cancelled, so it can't be edited."
+      : isReadOnly
+      ? "This event has ended, so it can't be edited."
+      : "";
+  const canPublish = !isEditMode || existingEvent?.status === "draft";
 
-  const readOnlyReason = useMemo(() => {
-    if (!isReadOnly || !existingEvent) return "";
-    if (existingEvent.status === "cancelled") {
-      return "This event has been cancelled and can no longer be edited.";
-    }
-    if (existingEvent.is_completed || (existingEvent.ends_at && new Date(existingEvent.ends_at) <= new Date())) {
-      return "This event has already ended and can no longer be edited.";
-    }
-    return "";
-  }, [isReadOnly, existingEvent]);
+  const snapshot = (v) => JSON.stringify(v);
+  const current = { title, description, venue, startsAt, endsAt, capacity, unlimitedCapacity, banner: Boolean(pendingBanner) };
+  const dirty = !isReadOnly && saved !== null && snapshot(current) !== saved;
 
-  // Load existing event data in edit mode
+  // new event: the empty form is the starting point
+  useEffect(() => {
+    if (!isEditMode)
+      setSaved(snapshot({ title: "", description: "", venue: "", startsAt: "", endsAt: "", capacity: "", unlimitedCapacity: true, banner: false }));
+  }, [isEditMode]);
+
+  // warn before closing the tab with unsaved edits
+  useEffect(() => {
+    if (!dirty) return undefined;
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+
   const fetchEvent = useCallback(async () => {
     if (!id) return;
     setLoadingEvent(true);
     setGeneralError("");
-
     try {
-      const res = await eventsAPI.getById(id);
-      const data = res.data;
+      const { data } = await eventsAPI.getById(id);
       setExistingEvent(data);
-      setTitle(data.title || "");
-      setDescription(data.description || "");
-      setVenue(data.venue || "");
+      const values = {
+        title: data.title || "",
+        description: data.description || "",
+        venue: data.venue || "",
+        startsAt: isoToDhakaInput(data.starts_at),
+        endsAt: isoToDhakaInput(data.ends_at),
+        capacity: data.capacity === null || data.capacity === undefined ? "" : String(data.capacity),
+        unlimitedCapacity: data.capacity === null || data.capacity === undefined,
+        banner: false,
+      };
+      setTitle(values.title);
+      setDescription(values.description);
+      setVenue(values.venue);
       setOriginalStartsAt(data.starts_at || "");
-      setStartsAt(isoToDhakaInput(data.starts_at));
-      setEndsAt(isoToDhakaInput(data.ends_at));
-
-      if (data.capacity === null || data.capacity === undefined) {
-        setUnlimitedCapacity(true);
-        setCapacity("");
-      } else {
-        setUnlimitedCapacity(false);
-        setCapacity(String(data.capacity));
-      }
+      setStartsAt(values.startsAt);
+      setEndsAt(values.endsAt);
+      setCapacity(values.capacity);
+      setUnlimitedCapacity(values.unlimitedCapacity);
+      setSaved(snapshot(values));
     } catch (err) {
-      if (err.response?.status === 404) {
-        setGeneralError("Event not found or you do not have permission to access it.");
-      } else if (err.response?.status === 403) {
-        setGeneralError("Only the operator of this club has permission to edit this event.");
-      } else {
-        setGeneralError(extractErrorMessage(err, "Failed to load event details."));
-      }
+      setGeneralError(
+        err.response?.status === 404
+          ? "This event doesn't exist, or it isn't one of your club's events."
+          : err.response?.status === 403
+          ? "Only this club's operator can edit this event."
+          : extractErrorMessage(err, "Failed to load the event.")
+      );
     } finally {
       setLoadingEvent(false);
     }
   }, [id]);
 
   useEffect(() => {
-    if (isEditMode) {
-      fetchEvent();
-    }
+    if (isEditMode) fetchEvent();
   }, [isEditMode, fetchEvent]);
 
   const bannerPreviewUrl = isEditMode ? existingEvent?.banner || null : pendingBannerUrl;
 
-  // Edit mode: PUT/DELETE /api/events/:id/banner/ immediately; create mode: keep the file for later
+  // Edit: PUT/DELETE /api/events/:id/banner/ straight away; new event: keep the file for after the draft is created
   const handleBannerUpload = async (file) => {
     if (!isEditMode) {
       setPendingBanner(file);
@@ -216,7 +207,6 @@ export default function OperatorEventForm() {
     const res = await eventsAPI.uploadBanner(id, file);
     setExistingEvent(res.data);
   };
-
   const handleBannerRemove = async () => {
     if (!isEditMode) {
       setPendingBanner(null);
@@ -226,86 +216,57 @@ export default function OperatorEventForm() {
     setExistingEvent((prev) => (prev ? { ...prev, banner: null } : prev));
   };
 
-  // Client-side validation
   const validateForm = () => {
     const errors = {};
-
-    if (!title.trim()) {
-      errors.title = "Event title is required.";
-    } else if (title.trim().length > 200) {
-      errors.title = "Event title cannot exceed 200 characters.";
-    }
-
-    if (!venue.trim()) {
-      errors.venue = "Venue location is required.";
-    } else if (venue.trim().length > 200) {
-      errors.venue = "Venue location cannot exceed 200 characters.";
-    }
-
-    if (!startsAt) {
-      errors.starts_at = "Start date and time are required.";
-    }
-
-    if (!endsAt) {
-      errors.ends_at = "End date and time are required.";
-    }
-
+    if (!title.trim()) errors.title = "Give the event a title.";
+    else if (title.trim().length > 200) errors.title = "The title can be at most 200 characters.";
+    if (!venue.trim()) errors.venue = "Say where the event takes place.";
+    else if (venue.trim().length > 200) errors.venue = "The place can be at most 200 characters.";
+    if (!startsAt) errors.starts_at = "Choose when it starts.";
+    if (!endsAt) errors.ends_at = "Choose when it ends.";
     if (startsAt && endsAt) {
-      const startIso = dhakaInputToIso(startsAt);
-      const endIso = dhakaInputToIso(endsAt);
-      const startDate = new Date(startIso);
-      const endDate = new Date(endIso);
-      const now = new Date();
-
-      // Check future start time:
-      // In create mode: start time must be in future
-      // In edit mode: only enforce future start time if operator actually modified startsAt
-      const startsAtModified =
-        !isEditMode ||
-        (originalStartsAt && isoToDhakaInput(originalStartsAt) !== startsAt);
-
-      if (startsAtModified && startDate <= now) {
-        errors.starts_at = "Start time must be in the future.";
-      }
-
-      if (endDate <= startDate) {
-        errors.ends_at = "End time must be after the start time.";
-      }
+      const start = new Date(dhakaInputToIso(startsAt));
+      const end = new Date(dhakaInputToIso(endsAt));
+      // a new event must start in the future; when editing, only if the start was changed
+      const startChanged = !isEditMode || (originalStartsAt && isoToDhakaInput(originalStartsAt) !== startsAt);
+      if (startChanged && start <= new Date()) errors.starts_at = "The start must be in the future.";
+      if (end <= start) errors.ends_at = "The end must be after the start.";
     }
-
-    if (!unlimitedCapacity && capacity.trim()) {
+    if (!unlimitedCapacity) {
       const num = Number(capacity.trim());
-      if (!Number.isInteger(num) || num < 1) {
-        errors.capacity = "Capacity must be a positive integer.";
-      } else if (
-        isEditMode &&
-        existingEvent?.registered_count &&
-        num < existingEvent.registered_count
-      ) {
-        errors.capacity = `Capacity cannot be lower than the current number of registrations (${existingEvent.registered_count}).`;
-      }
+      if (!capacity.trim() || !Number.isInteger(num) || num < 1) errors.capacity = "Enter the number of seats (1 or more).";
+      else if (isEditMode && existingEvent?.registered_count && num < existingEvent.registered_count)
+        errors.capacity = `${existingEvent.registered_count} students have registered, so you need at least that many seats.`;
     }
-
     setFieldErrors(errors);
     return Object.keys(errors).length === 0;
   };
 
-  // Form submission handler
-  const handleSubmit = async (e) => {
-    e.preventDefault();
+  const showServerErrors = (err) => {
+    if (err.response?.status === 409) {
+      setGeneralError(err.response.data?.detail || "Cancelled or ended events can't be edited.");
+    } else if (err.response?.status === 400 && typeof err.response.data === "object") {
+      const errors = {};
+      let detail = "";
+      Object.entries(err.response.data).forEach(([key, val]) => {
+        const text = Array.isArray(val) ? val.join(" ") : String(val);
+        if (key === "detail" || key === "non_field_errors") detail = text;
+        else errors[key] = text;
+      });
+      setFieldErrors(errors);
+      setGeneralError(detail || (Object.keys(errors).length ? "Please check the highlighted fields." : ""));
+    } else if (err.response?.status === 403) {
+      setGeneralError("Only this club's operator can manage this event.");
+    } else {
+      setGeneralError(extractErrorMessage(err, "Failed to save the event."));
+    }
+  };
+
+  /** Save (and optionally publish), then go back to Manage events with a toast. */
+  const save = async ({ publish = false } = {}) => {
     setGeneralError("");
-    setSuccessMessage("");
-
-    if (isReadOnly) {
-      setGeneralError(readOnlyReason || "This event cannot be edited.");
-      return;
-    }
-
-    if (!validateForm()) {
-      return;
-    }
-
     setSubmitting(true);
+    let savedEvent = null;
     try {
       const payload = {
         title: title.trim(),
@@ -313,733 +274,506 @@ export default function OperatorEventForm() {
         venue: venue.trim(),
         starts_at: dhakaInputToIso(startsAt),
         ends_at: dhakaInputToIso(endsAt),
-        capacity: unlimitedCapacity
-          ? null
-          : capacity.trim()
-          ? parseInt(capacity.trim(), 10)
-          : null,
+        capacity: unlimitedCapacity ? null : parseInt(capacity.trim(), 10),
       };
-
-      let savedEvent;
-      if (isEditMode) {
-        const res = await eventsAPI.update(id, payload);
-        savedEvent = res.data;
-        setSuccessMessage("Event changes saved successfully!");
-      } else {
-        const res = await eventsAPI.create(payload);
-        savedEvent = res.data;
-
-        if (pendingBanner) {
-          try {
-            await eventsAPI.uploadBanner(savedEvent.id, pendingBanner);
-          } catch (bannerErr) {
-            // The draft exists; send the operator to its edit page to retry the banner
-            setSuccessMessage(
-              `Event draft created, but the banner could not be uploaded: ${extractErrorMessage(
-                bannerErr,
-                "upload failed"
-              )} You can add it from the edit page.`
-            );
-            setTimeout(() => {
-              navigate(`/operator/events/${savedEvent.id}/edit`);
-            }, 2500);
-            return;
-          }
+      savedEvent = isEditMode ? (await eventsAPI.update(id, payload)).data : (await eventsAPI.create(payload)).data;
+      let bannerNote = "";
+      if (!isEditMode && pendingBanner) {
+        try {
+          await eventsAPI.uploadBanner(savedEvent.id, pendingBanner);
+        } catch (bannerErr) {
+          bannerNote = ` The photo couldn't be uploaded (${extractErrorMessage(bannerErr, "upload failed")}); add it from Edit.`;
         }
-        setSuccessMessage("Event draft created successfully!");
       }
-
-      // Smoothly redirect to event detail view
-      setTimeout(() => {
-        navigate(`/events/${savedEvent.id}`);
-      }, 1000);
+      setSaved(snapshot(current)); // nothing unsaved any more, so leaving is quiet
+      if (publish) {
+        try {
+          await eventsAPI.publish(savedEvent.id);
+          navigate("/operator/events", {
+            state: { toast: { type: "success", title: "Event published", text: `"${savedEvent.title}" is live and students can register.${bannerNote}` } },
+          });
+        } catch (pubErr) {
+          const why =
+            pubErr.response?.data?.starts_at?.join?.(" ") || pubErr.response?.data?.detail || extractErrorMessage(pubErr, "publishing failed");
+          navigate("/operator/events", {
+            state: { toast: { type: "error", title: "Saved as a draft, not published", text: `${why} Publish it from your events list.${bannerNote}` } },
+          });
+        }
+        return;
+      }
+      navigate("/operator/events", {
+        state: {
+          toast: isEditMode
+            ? { type: "success", title: "Changes saved", text: `"${savedEvent.title}" is up to date.${existingEvent?.status === "published" ? " Registered students are told if the time or place changed." : ""}${bannerNote}` }
+            : { type: "success", title: "Draft saved", text: `"${savedEvent.title}" is saved as a draft. Publish it when it's ready.${bannerNote}` },
+        },
+      });
     } catch (err) {
-      if (err.response?.status === 409) {
-        setGeneralError(
-          err.response.data?.detail ||
-            "Cancelled or ended events cannot be edited."
-        );
-      } else if (
-        err.response?.status === 400 &&
-        typeof err.response.data === "object"
-      ) {
-        const serverFieldErrors = {};
-        let hasDetail = false;
-        Object.entries(err.response.data).forEach(([key, val]) => {
-          if (key === "detail" || key === "non_field_errors") {
-            hasDetail = true;
-            setGeneralError(Array.isArray(val) ? val.join(" ") : String(val));
-          } else {
-            serverFieldErrors[key] = Array.isArray(val) ? val.join(" ") : String(val);
-          }
-        });
-        setFieldErrors(serverFieldErrors);
-        if (!hasDetail && Object.keys(serverFieldErrors).length > 0) {
-          setGeneralError("Please review the highlighted fields below.");
-        }
-      } else if (err.response?.status === 403) {
-        setGeneralError(
-          "Permission denied. Only the operator of this club can manage this event."
-        );
-      } else if (err.response?.status === 404) {
-        setGeneralError("Event not found or you do not have permission to access it.");
-      } else {
-        setGeneralError(extractErrorMessage(err, "Failed to save event."));
-      }
+      showServerErrors(err);
     } finally {
       setSubmitting(false);
     }
   };
 
-  // Club name resolution
-  const clubName = existingEvent?.club?.name || user?.name || "Your Club";
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (isReadOnly) return setGeneralError(readOnlyReason);
+    if (validateForm()) save();
+  };
+  const handleSaveAndPublish = () => {
+    if (isReadOnly) return;
+    if (validateForm()) setConfirmPublish(true);
+  };
+  const leave = () => navigate("/operator/events");
+  const handleCancel = () => (dirty ? setDiscardOpen(true) : leave());
+
+  const setLength = (opt) => {
+    if (!startsAt) return;
+    if (opt.allDay) {
+      const day = startsAt.slice(0, 10);
+      setStartsAt(`${day}T09:00`);
+      setEndsAt(`${day}T17:00`);
+    } else {
+      setEndsAt(addHours(startsAt, opt.hours));
+    }
+    setFieldErrors((prev) => ({ ...prev, ends_at: "" }));
+  };
+
+  const clubName = existingEvent?.club?.name || user?.club?.name || user?.name || "Your club";
+  const statusLabel = !isEditMode ? "Draft" : existingEvent?.status === "published" ? (isReadOnly ? "Ended" : "Published") : existingEvent?.status === "cancelled" ? "Cancelled" : "Draft";
+
+  const labelCls = "block text-[13px] font-bold text-on-surface";
+  const hintCls = "text-[12px] text-text-muted";
+  const errCls = "text-[13px] text-error font-medium flex items-center gap-1 mt-1";
+  const sectionTitle = (icon, text, note) => (
+    <div>
+      <h2 className="text-[17px] font-bold text-on-surface flex items-center gap-2">
+        <span className="material-symbols-outlined text-primary text-[22px]">{icon}</span>
+        {text}
+      </h2>
+      {note && <p className="text-[13px] text-text-muted mt-0.5">{note}</p>}
+    </div>
+  );
+  const dateInputCls = (err) =>
+    `w-full h-11 px-3.5 rounded-xl bg-surface-white text-on-surface text-[14px] border transition-all outline-none shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed ${
+      err ? "border-error bg-error-container/10 focus:ring-2 focus:ring-error/20" : "border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15"
+    }`;
 
   if (loadingEvent) {
     return (
-      <div className="min-h-screen bg-canvas-base flex flex-col font-sans text-on-surface antialiased">
+      <div className="min-h-screen bg-canvas-base flex flex-col text-on-surface antialiased">
         <Navbar />
         <main className="flex-1 flex items-center justify-center pt-20">
-          <LoadingState message="Loading event information..." />
+          <LoadingState message="Loading the event..." />
         </main>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-canvas-base flex flex-col font-sans text-on-surface antialiased">
+    <div className="min-h-screen bg-canvas-base flex flex-col text-on-surface antialiased">
       <Navbar />
 
-      <main className="flex-1 w-full pt-20 pb-16">
-        {/* Subtle ambient gradient aura */}
-        <div className="relative w-full overflow-hidden">
-          <div className="absolute -top-32 left-1/2 -translate-x-1/2 w-[880px] h-96 bg-gradient-to-b from-surface-lavender/60 via-secondary-fixed/20 to-transparent blur-3xl pointer-events-none -z-10" />
+      {confirmPublish && (
+        <ConfirmDialog
+          icon="rocket_launch"
+          image={bannerPreviewUrl}
+          title={`Publish "${title.trim()}"?`}
+          body="It will be saved and published: students see it straight away and can register, and the club's followers and members get a notification."
+          confirmLabel="Save and publish"
+          danger={false}
+          busy={submitting}
+          onConfirm={async () => {
+            await save({ publish: true });
+            setConfirmPublish(false);
+          }}
+          onCancel={() => !submitting && setConfirmPublish(false)}
+        >
+          <div className="mt-1 p-3 rounded-2xl bg-canvas-base text-left text-[13px] flex flex-col gap-1">
+            <span className="font-semibold text-on-surface">{previewSchedule(startsAt, endsAt)}</span>
+            <span className="text-text-muted">{venue.trim()}</span>
+          </div>
+        </ConfirmDialog>
+      )}
 
-          <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
-            {/* Breadcrumb Trail */}
-            <nav
-              aria-label="Breadcrumb"
-              className="flex items-center gap-2 text-xs font-semibold text-text-muted"
-            >
-              <Link
-                to="/events"
-                className="hover:text-primary transition-colors flex items-center gap-1 min-h-6 py-1"
-              >
-                <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                <span>Events</span>
-              </Link>
-              <span>/</span>
-              {isEditMode ? (
-                <>
-                  <Link
-                    to={`/events/${id}`}
-                    className="hover:text-primary transition-colors inline-block align-middle min-h-6 py-1 truncate max-w-[200px]"
-                  >
-                    {existingEvent?.title || "Event Detail"}
-                  </Link>
-                  <span>/</span>
-                  <span className="text-on-surface font-bold">Edit Event</span>
-                </>
-              ) : (
-                <span className="text-on-surface font-bold">Create Event</span>
-              )}
-            </nav>
+      {discardOpen && (
+        <ConfirmDialog
+          icon="edit_off"
+          title="Discard your changes?"
+          body={isEditMode ? "Your edits haven't been saved. A photo you changed is already saved." : "This new event hasn't been saved yet."}
+          confirmLabel="Discard changes"
+          cancelLabel="Keep editing"
+          onConfirm={() => {
+            setDiscardOpen(false);
+            setSaved(snapshot(current));
+            leave();
+          }}
+          onCancel={() => setDiscardOpen(false)}
+        />
+      )}
 
-            {/* Header Section */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-border-subtle pb-6">
-              <div className="space-y-1">
-                <div className="flex items-center gap-2">
-                  <span className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-lavender text-primary text-[11px] font-bold uppercase tracking-wider">
-                    <span className="material-symbols-outlined text-[14px]">badge</span>
-                    Operator Workspace
-                  </span>
-                  {isEditMode && existingEvent?.status && (
-                    <Badge
-                      variant={
-                        existingEvent.status === "published"
-                          ? "success"
-                          : existingEvent.status === "cancelled"
-                          ? "error"
-                          : "warning"
-                      }
-                      size="sm"
-                    >
-                      {existingEvent.status.toUpperCase()}
-                    </Badge>
+      <main className="flex-1 w-full pt-20">
+        <div className="max-w-[1360px] w-full mx-auto px-5 md:px-10 lg:px-16 py-6 flex flex-col gap-6">
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] font-semibold text-text-muted">
+            <Link to="/operator/events" className="hover:text-primary transition-colors inline-flex items-center gap-1 min-h-6 py-1">
+              <span className="material-symbols-outlined text-[18px]">arrow_back</span>
+              Your events
+            </Link>
+            <span>/</span>
+            <span className="text-on-surface font-bold truncate">{isEditMode ? existingEvent?.title || "Edit event" : "New event"}</span>
+          </nav>
+
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="w-2.5 h-2.5 rounded-full bg-primary-container" />
+                <span className="text-[12px] uppercase tracking-wider text-primary font-bold">{isEditMode ? `${statusLabel} event` : "Club events"}</span>
+              </div>
+              <h1 className="text-[32px] leading-10 sm:text-[40px] sm:leading-[48px] font-bold tracking-tight text-on-surface">
+                {isEditMode ? "Edit event." : "New event."}
+              </h1>
+              <p className="text-[15px] leading-6 text-text-muted mt-1">
+                {isEditMode
+                  ? `Change the details, photo, time, place or seats for ${clubName}.`
+                  : `Create an event for ${clubName}. It's saved as a draft until you publish it.`}
+              </p>
+            </div>
+            {dirty && (
+              <span className="self-start sm:self-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-[12px] font-bold">
+                <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+                Unsaved changes
+              </span>
+            )}
+          </div>
+
+          {generalError && (
+            <div role="alert" className="p-4 rounded-2xl bg-rose-50 text-rose-800 text-[14px] flex items-start justify-between gap-3">
+              <span>{generalError}</span>
+              <button type="button" onClick={() => setGeneralError("")} aria-label="Dismiss" className="w-7 h-7 rounded-full flex items-center justify-center hover:bg-rose-100 shrink-0">
+                <span className="material-symbols-outlined text-[18px]">close</span>
+              </button>
+            </div>
+          )}
+          {isReadOnly && (
+            <div role="status" className="p-4 rounded-2xl bg-amber-50 text-amber-900 text-[14px] flex items-center gap-3">
+              <span className="material-symbols-outlined text-amber-600 text-[22px]">lock</span>
+              {readOnlyReason}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="lg:col-span-7">
+              <form onSubmit={handleSubmit} noValidate className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-[0_4px_24px_rgba(43,52,185,0.04)] flex flex-col gap-7">
+                {/* Details */}
+                <section className="flex flex-col gap-4">
+                  {sectionTitle("edit_note", "Details", "The title and description students will see.")}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="event-title" className={labelCls}>
+                        Title <span className="text-error">*</span>
+                      </label>
+                      <span className={hintCls}>{title.length} / 200</span>
+                    </div>
+                    <Input
+                      id="event-title"
+                      name="title"
+                      value={title}
+                      onChange={(e) => {
+                        setTitle(e.target.value);
+                        if (fieldErrors.title) setFieldErrors((p) => ({ ...p, title: "" }));
+                      }}
+                      placeholder="e.g. Robo Soccer Challenge"
+                      maxLength={200}
+                      required
+                      disabled={submitting || isReadOnly}
+                      error={fieldErrors.title}
+                    />
+                    {fieldErrors.title && <p className={errCls}>{fieldErrors.title}</p>}
+                  </div>
+                  <div className="flex flex-col gap-1.5">
+                    <label htmlFor="event-description" className={labelCls}>
+                      About the event <span className="font-normal text-text-muted">(optional)</span>
+                    </label>
+                    <textarea
+                      id="event-description"
+                      name="description"
+                      value={description}
+                      onChange={(e) => setDescription(e.target.value)}
+                      placeholder="What will happen, who it's for, and anything students should bring."
+                      rows={4}
+                      disabled={submitting || isReadOnly}
+                      className="w-full p-4 rounded-xl bg-surface-white text-on-surface placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all outline-none text-[14px] leading-6 resize-y min-h-[110px]"
+                    />
+                  </div>
+                </section>
+
+                {/* Photo */}
+                <section className="pt-6 border-t border-border-subtle flex flex-col gap-3">
+                  <ImageUploadField
+                    label="Photo"
+                    description="Shown at the top of the event page and on event cards. Wide photos work best (16:9)."
+                    itemName="Photo"
+                    currentUrl={bannerPreviewUrl}
+                    maxBytes={BANNER_MAX_BYTES}
+                    shape="wide"
+                    onUpload={handleBannerUpload}
+                    onRemove={handleBannerRemove}
+                    disabled={isReadOnly}
+                    disabledReason="The photo can't be changed for a cancelled or ended event."
+                  />
+                  <p className="flex items-start gap-2 px-3.5 py-2.5 rounded-xl bg-surface-lavender/60 text-[13px] leading-5 text-on-surface">
+                    <span className="material-symbols-outlined text-[18px] text-primary shrink-0">info</span>
+                    {isEditMode
+                      ? "A new or removed photo is saved straight away. The other fields save with Save changes."
+                      : "The photo is uploaded together with the event when you save it."}
+                  </p>
+                </section>
+
+                {/* When and where */}
+                <section className="pt-6 border-t border-border-subtle flex flex-col gap-4">
+                  {sectionTitle("event", "When and where", "Times are Dhaka time.")}
+                  <div className="flex flex-col gap-1.5">
+                    <div className="flex items-center justify-between">
+                      <label htmlFor="event-venue" className={labelCls}>
+                        Place <span className="text-error">*</span>
+                      </label>
+                      <span className={hintCls}>{venue.length} / 200</span>
+                    </div>
+                    <Input
+                      id="event-venue"
+                      name="venue"
+                      value={venue}
+                      onChange={(e) => {
+                        setVenue(e.target.value);
+                        if (fieldErrors.venue) setFieldErrors((p) => ({ ...p, venue: "" }));
+                      }}
+                      placeholder="e.g. Computer Lab 3, Academic Building"
+                      maxLength={200}
+                      required
+                      disabled={submitting || isReadOnly}
+                      error={fieldErrors.venue}
+                      icon={<span className="material-symbols-outlined text-[18px]">location_on</span>}
+                    />
+                    {fieldErrors.venue && <p className={errCls}>{fieldErrors.venue}</p>}
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="event-starts-at" className={labelCls}>
+                        Starts <span className="text-error">*</span>
+                      </label>
+                      <input
+                        id="event-starts-at"
+                        name="starts_at"
+                        type="datetime-local"
+                        value={startsAt}
+                        onChange={(e) => {
+                          setStartsAt(e.target.value);
+                          if (fieldErrors.starts_at) setFieldErrors((p) => ({ ...p, starts_at: "" }));
+                        }}
+                        required
+                        disabled={submitting || isReadOnly}
+                        className={dateInputCls(fieldErrors.starts_at)}
+                      />
+                      {fieldErrors.starts_at && <p className={errCls}>{fieldErrors.starts_at}</p>}
+                    </div>
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="event-ends-at" className={labelCls}>
+                        Ends <span className="text-error">*</span>
+                      </label>
+                      <input
+                        id="event-ends-at"
+                        name="ends_at"
+                        type="datetime-local"
+                        value={endsAt}
+                        onChange={(e) => {
+                          setEndsAt(e.target.value);
+                          if (fieldErrors.ends_at) setFieldErrors((p) => ({ ...p, ends_at: "" }));
+                        }}
+                        required
+                        disabled={submitting || isReadOnly}
+                        className={dateInputCls(fieldErrors.ends_at)}
+                      />
+                      {fieldErrors.ends_at && <p className={errCls}>{fieldErrors.ends_at}</p>}
+                    </div>
+                  </div>
+                  {/* quick length: fills the end time from the start */}
+                  <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Event length">
+                    <span className="text-[13px] text-text-muted mr-1">Length:</span>
+                    {LENGTHS.map((opt) => (
+                      <button
+                        key={opt.label}
+                        type="button"
+                        onClick={() => setLength(opt)}
+                        disabled={!startsAt || submitting || isReadOnly}
+                        title={!startsAt ? "Choose the start first" : opt.allDay ? "9:00 AM – 5:00 PM on the start day" : `Ends ${opt.label} after the start`}
+                        className="h-8 px-3.5 rounded-full bg-surface-white border border-border-subtle text-[13px] font-semibold text-on-surface hover:bg-surface-lavender hover:text-primary transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                      >
+                        {opt.label}
+                      </button>
+                    ))}
+                  </div>
+                </section>
+
+                {/* Seats */}
+                <section className="pt-6 border-t border-border-subtle flex flex-col gap-4">
+                  {sectionTitle("groups", "Seats", "Limit the seats, or let everyone register.")}
+                  <label htmlFor="unlimited-capacity-check" className="flex items-center gap-3 p-3.5 rounded-2xl bg-surface-lavender/50 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      id="unlimited-capacity-check"
+                      checked={unlimitedCapacity}
+                      onChange={(e) => {
+                        setUnlimitedCapacity(e.target.checked);
+                        if (e.target.checked) {
+                          setCapacity("");
+                          setFieldErrors((p) => ({ ...p, capacity: "" }));
+                        }
+                      }}
+                      disabled={submitting || isReadOnly}
+                      className="w-5 h-5 rounded accent-primary cursor-pointer disabled:cursor-not-allowed"
+                    />
+                    <span className="text-[14px] font-semibold text-on-surface">Unlimited seats</span>
+                  </label>
+                  {!unlimitedCapacity && (
+                    <div className="flex flex-col gap-1.5">
+                      <label htmlFor="event-capacity" className={labelCls}>
+                        Number of seats <span className="text-error">*</span>
+                      </label>
+                      <Input
+                        id="event-capacity"
+                        name="capacity"
+                        type="number"
+                        min="1"
+                        value={capacity}
+                        onChange={(e) => {
+                          setCapacity(e.target.value);
+                          if (fieldErrors.capacity) setFieldErrors((p) => ({ ...p, capacity: "" }));
+                        }}
+                        placeholder="e.g. 40"
+                        required
+                        disabled={submitting || isReadOnly}
+                        error={fieldErrors.capacity}
+                        icon={<span className="material-symbols-outlined text-[18px]">groups</span>}
+                      />
+                      {fieldErrors.capacity && <p className={errCls}>{fieldErrors.capacity}</p>}
+                      {isEditMode && existingEvent?.registered_count > 0 && (
+                        <p className={hintCls}>
+                          {existingEvent.registered_count} students have registered, so the seats can&apos;t go below that.
+                        </p>
+                      )}
+                    </div>
                   )}
-                </div>
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-on-surface tracking-tight">
-                  {isEditMode ? "Edit Campus Event" : "Create New Campus Event"}
-                </h1>
-                <p className="text-xs sm:text-sm text-text-muted leading-relaxed max-w-2xl">
-                  {isEditMode
-                    ? `Update event logistics, schedule, and capacity limits for ${clubName}.`
-                    : `Draft a new campus event for ${clubName}. New events start in draft status and can be published when ready.`}
-                </p>
-              </div>
+                </section>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Link
-                  to={isEditMode ? `/events/${id}` : "/events"}
-                  className="px-4 py-2 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-xs font-semibold text-text-muted hover:text-on-surface transition-colors"
-                >
-                  Cancel
-                </Link>
-              </div>
+                {/* Actions */}
+                <div className="pt-6 border-t border-border-subtle flex flex-col-reverse sm:flex-row sm:items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={handleCancel}
+                    className="h-11 px-5 rounded-full text-[14px] font-semibold text-text-muted hover:text-on-surface hover:bg-surface-lavender transition-colors"
+                  >
+                    Cancel
+                  </button>
+                  <div className="flex flex-col sm:flex-row gap-2">
+                    {canPublish && !isReadOnly && (
+                      <button
+                        type="button"
+                        onClick={handleSaveAndPublish}
+                        disabled={submitting}
+                        className="h-11 px-5 rounded-full bg-surface-white border border-border-subtle text-[14px] font-bold text-primary hover:bg-surface-lavender transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                      >
+                        <span className="material-symbols-outlined text-[18px]">rocket_launch</span>
+                        Save and publish
+                      </button>
+                    )}
+                    <button
+                      type="submit"
+                      disabled={submitting || isReadOnly}
+                      className="h-11 px-6 rounded-full bg-primary-container hover:bg-primary-hover text-white text-[14px] font-bold shadow-sm transition-colors disabled:opacity-50 inline-flex items-center justify-center gap-1.5"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">save</span>
+                      {submitting ? "Saving…" : isEditMode ? "Save changes" : "Save draft"}
+                    </button>
+                  </div>
+                </div>
+              </form>
             </div>
 
-            {/* Feedback Notifications */}
-            {successMessage && (
-              <div
-                role="status"
-                className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3 text-emerald-950 text-xs sm:text-sm"
-              >
-                <div className="flex items-center gap-2.5">
-                  <span className="material-symbols-outlined text-emerald-600 text-[22px]">
-                    check_circle
-                  </span>
-                  <span className="font-semibold">{successMessage}</span>
-                </div>
-                <span className="text-emerald-700 text-xs font-medium">Redirecting...</span>
+            {/* Preview: the students' event card */}
+            <aside className="lg:col-span-5 flex flex-col gap-4 lg:sticky lg:top-24">
+              <div className="flex items-center justify-between px-1">
+                <h2 className="flex items-center gap-2 text-[15px] font-bold text-on-surface">
+                  <span className="material-symbols-outlined text-primary text-[20px]">visibility</span>
+                  Preview
+                </h2>
+                <span className="text-[12px] text-text-muted">How students will see it</span>
               </div>
-            )}
-
-            {generalError && (
-              <ErrorAlert
-                title="Action Notice"
-                message={generalError}
-                onDismiss={() => setGeneralError("")}
-              />
-            )}
-
-            {isReadOnly && (
-              <div
-                role="alert"
-                className="p-4 rounded-2xl bg-amber-50 border border-amber-200 flex items-start gap-3 text-amber-950 text-xs sm:text-sm leading-relaxed"
-              >
-                <span className="material-symbols-outlined text-amber-600 text-[22px] shrink-0 mt-0.5">
-                  lock
-                </span>
-                <div>
-                  <span className="font-bold block">Read-Only Mode</span>
-                  <span>{readOnlyReason}</span>
-                </div>
-              </div>
-            )}
-
-            {/* 12-Column Responsive Layout */}
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-              {/* ============================================================ */}
-              {/* LEFT COLUMN: Event Creation & Edit Form (7 cols on lg)       */}
-              {/* ============================================================ */}
-              <div className="lg:col-span-7 space-y-6">
-                <form
-                  onSubmit={handleSubmit}
-                  noValidate
-                  className="bg-surface-white rounded-3xl p-6 sm:p-8 shadow-xs border border-border-subtle space-y-6"
+              <article className="bg-surface-white rounded-3xl overflow-hidden shadow-xs border border-border-subtle" aria-label="Event card preview">
+                <div
+                  className="relative h-44 w-full overflow-hidden bg-gradient-to-br from-surface-lavender via-surface-container to-secondary-fixed/40 p-5 flex flex-col justify-between"
+                  style={bannerStyle(bannerPreviewUrl, "light")}
                 >
-                  {/* Section A: Title & Overview */}
-                  <div className="space-y-4">
-                    <div className="border-b border-border-subtle/70 pb-3">
-                      <h2 className="text-base font-bold text-on-surface flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-[20px]">
-                          campaign
-                        </span>
-                        <span>Basic Information</span>
-                      </h2>
-                      <p className="text-xs text-text-muted mt-0.5">
-                        Define how this event will appear in university listings and search results.
-                      </p>
-                    </div>
-
-                    {/* Title Input */}
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <label
-                          htmlFor="event-title"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          Event Title <span className="text-error">*</span>
-                        </label>
-                        <span className="text-[11px] text-text-muted font-mono">
-                          {title.length} / 200
-                        </span>
-                      </div>
-                      <Input
-                        id="event-title"
-                        name="title"
-                        value={title}
-                        onChange={(e) => {
-                          setTitle(e.target.value);
-                          if (fieldErrors.title) {
-                            setFieldErrors((prev) => ({ ...prev, title: "" }));
-                          }
-                        }}
-                        placeholder="e.g. Annual IT Techfest & Hackathon 2026"
-                        maxLength={200}
-                        required
-                        disabled={submitting || isReadOnly}
-                        error={fieldErrors.title}
-                        icon={
-                          <span className="material-symbols-outlined text-[18px]">
-                            campaign
-                          </span>
-                        }
-                      />
-                      {fieldErrors.title && (
-                        <p className="text-xs text-error font-medium flex items-center gap-1 mt-1">
-                          <span className="material-symbols-outlined text-[14px]">error</span>
-                          <span>{fieldErrors.title}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Description Textarea */}
-                    <div className="space-y-1.5">
-                      <div className="flex items-center justify-between">
-                        <label
-                          htmlFor="event-description"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          Description <span className="text-text-muted font-normal">(Optional)</span>
-                        </label>
-                        <span className="text-[11px] text-text-muted font-mono">
-                          {description.length} chars
-                        </span>
-                      </div>
-                      <textarea
-                        id="event-description"
-                        name="description"
-                        value={description}
-                        onChange={(e) => setDescription(e.target.value)}
-                        placeholder="Provide details about the schedule, requirements, key speakers, or registration guidelines..."
-                        rows={4}
-                        disabled={submitting || isReadOnly}
-                        className="w-full p-4 rounded-xl bg-surface-white text-on-surface placeholder:text-text-muted border border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15 transition-all outline-none text-xs sm:text-sm leading-relaxed resize-y min-h-[110px]"
-                      />
-                      <p className="text-[11px] text-text-muted">
-                        Plain text describing the agenda and guidelines for students.
-                      </p>
-                    </div>
+                  <div className="flex items-center justify-between">
+                    <span className="w-9 h-9 rounded-xl bg-white/80 backdrop-blur-md flex items-center justify-center text-primary shadow-xs">
+                      <span className="material-symbols-outlined text-[20px]">calendar_today</span>
+                    </span>
+                    <span className="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold shadow-xs bg-white/90 text-primary">{statusLabel}</span>
                   </div>
-
-                  {/* Event Banner (16:9) */}
-                  <div className="pt-4 border-t border-border-subtle/80">
-                    <ImageUploadField
-                      label="Event Banner"
-                      description={
-                        isEditMode
-                          ? "Optional cover image shown on the event page and cards. Saved immediately."
-                          : "Optional cover image shown on the event page and cards. Uploaded when the draft is created."
-                      }
-                      itemName="Banner"
-                      currentUrl={bannerPreviewUrl}
-                      maxBytes={BANNER_MAX_BYTES}
-                      shape="wide"
-                      onUpload={handleBannerUpload}
-                      onRemove={handleBannerRemove}
-                      disabled={isReadOnly}
-                      disabledReason="Banners cannot be changed for cancelled or ended events."
-                    />
-                    {!isEditMode && pendingBanner && (
-                      <p className="text-[11px] text-text-muted mt-1.5">
-                        The banner will be uploaded when you create the draft.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Section B: Logistics & Schedule */}
-                  <div className="space-y-4 pt-4 border-t border-border-subtle/80">
-                    <div className="border-b border-border-subtle/70 pb-3">
-                      <h2 className="text-base font-bold text-on-surface flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-[20px]">
-                          location_on
-                        </span>
-                        <span>Logistics &amp; Schedule</span>
-                      </h2>
-                      <p className="text-xs text-text-muted mt-0.5">
-                        Set where and when the event takes place. All times use Bangladesh Standard Time (Asia/Dhaka).
-                      </p>
-                    </div>
-
-                    {/* Venue Location */}
-                    <div className="space-y-1">
-                      <div className="flex items-center justify-between">
-                        <label
-                          htmlFor="event-venue"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          Venue Location <span className="text-error">*</span>
-                        </label>
-                        <span className="text-[11px] text-text-muted font-mono">
-                          {venue.length} / 200
-                        </span>
-                      </div>
-                      <Input
-                        id="event-venue"
-                        name="venue"
-                        value={venue}
-                        onChange={(e) => {
-                          setVenue(e.target.value);
-                          if (fieldErrors.venue) {
-                            setFieldErrors((prev) => ({ ...prev, venue: "" }));
-                          }
-                        }}
-                        placeholder="e.g. JnU Central Auditorium, Ground Floor"
-                        maxLength={200}
-                        required
-                        disabled={submitting || isReadOnly}
-                        error={fieldErrors.venue}
-                        icon={
-                          <span className="material-symbols-outlined text-[18px]">
-                            location_on
-                          </span>
-                        }
-                      />
-                      {fieldErrors.venue && (
-                        <p className="text-xs text-error font-medium flex items-center gap-1 mt-1">
-                          <span className="material-symbols-outlined text-[14px]">error</span>
-                          <span>{fieldErrors.venue}</span>
-                        </p>
-                      )}
-                    </div>
-
-                    {/* Start & End Times Grid */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                      {/* Starts At */}
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="event-starts-at"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          Start Date &amp; Time <span className="text-error">*</span>
-                        </label>
-                        <div className="relative">
-                          <input
-                            id="event-starts-at"
-                            name="starts_at"
-                            type="datetime-local"
-                            value={startsAt}
-                            onChange={(e) => {
-                              setStartsAt(e.target.value);
-                              if (fieldErrors.starts_at) {
-                                setFieldErrors((prev) => ({ ...prev, starts_at: "" }));
-                              }
-                            }}
-                            required
-                            disabled={submitting || isReadOnly}
-                            className={`w-full h-11 px-3.5 rounded-xl bg-surface-white text-on-surface text-xs sm:text-sm border transition-all outline-none shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed ${
-                              fieldErrors.starts_at
-                                ? "border-error bg-error-container/10 focus:border-error focus:ring-2 focus:ring-error/20"
-                                : "border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15"
-                            }`}
-                          />
-                        </div>
-                        {fieldErrors.starts_at ? (
-                          <p className="text-xs text-error font-medium flex items-center gap-1 mt-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            <span>{fieldErrors.starts_at}</span>
-                          </p>
-                        ) : (
-                          <p className="text-[11px] text-text-muted">Dhaka BST (UTC+6)</p>
-                        )}
-                      </div>
-
-                      {/* Ends At */}
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="event-ends-at"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          End Date &amp; Time <span className="text-error">*</span>
-                        </label>
-                        <div className="relative">
-                          <input
-                            id="event-ends-at"
-                            name="ends_at"
-                            type="datetime-local"
-                            value={endsAt}
-                            onChange={(e) => {
-                              setEndsAt(e.target.value);
-                              if (fieldErrors.ends_at) {
-                                setFieldErrors((prev) => ({ ...prev, ends_at: "" }));
-                              }
-                            }}
-                            required
-                            disabled={submitting || isReadOnly}
-                            className={`w-full h-11 px-3.5 rounded-xl bg-surface-white text-on-surface text-xs sm:text-sm border transition-all outline-none shadow-xs disabled:bg-surface-lavender/40 disabled:cursor-not-allowed ${
-                              fieldErrors.ends_at
-                                ? "border-error bg-error-container/10 focus:border-error focus:ring-2 focus:ring-error/20"
-                                : "border-border-subtle focus:border-primary focus:ring-2 focus:ring-primary/15"
-                            }`}
-                          />
-                        </div>
-                        {fieldErrors.ends_at ? (
-                          <p className="text-xs text-error font-medium flex items-center gap-1 mt-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            <span>{fieldErrors.ends_at}</span>
-                          </p>
-                        ) : (
-                          <p className="text-[11px] text-text-muted">Must occur after start time</p>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Section C: Capacity Configuration */}
-                  <div className="space-y-4 pt-4 border-t border-border-subtle/80">
-                    <div className="border-b border-border-subtle/70 pb-3">
-                      <h2 className="text-base font-bold text-on-surface flex items-center gap-2">
-                        <span className="material-symbols-outlined text-primary text-[20px]">
-                          groups
-                        </span>
-                        <span>Registration Capacity</span>
-                      </h2>
-                      <p className="text-xs text-text-muted mt-0.5">
-                        Configure attendee capacity limits or leave unrestricted for open seating.
-                      </p>
-                    </div>
-
-                    {/* Unlimited Capacity Checkbox */}
-                    <div className="flex items-center gap-3 p-3.5 rounded-2xl bg-surface-lavender/50 border border-border-subtle">
-                      <input
-                        type="checkbox"
-                        id="unlimited-capacity-check"
-                        checked={unlimitedCapacity}
-                        onChange={(e) => {
-                          const checked = e.target.checked;
-                          setUnlimitedCapacity(checked);
-                          if (checked) {
-                            setCapacity("");
-                            if (fieldErrors.capacity) {
-                              setFieldErrors((prev) => ({ ...prev, capacity: "" }));
-                            }
-                          }
-                        }}
-                        disabled={submitting || isReadOnly}
-                        className="w-5 h-5 rounded text-primary focus:ring-primary/20 accent-primary cursor-pointer disabled:cursor-not-allowed"
-                      />
-                      <label
-                        htmlFor="unlimited-capacity-check"
-                        className="text-xs font-semibold text-on-surface cursor-pointer select-none"
-                      >
-                        Unlimited Capacity (No seat limit enforced)
-                      </label>
-                    </div>
-
-                    {/* Capacity Numeric Input */}
-                    {!unlimitedCapacity && (
-                      <div className="space-y-1">
-                        <label
-                          htmlFor="event-capacity"
-                          className="block text-xs font-semibold text-on-surface uppercase tracking-wider"
-                        >
-                          Maximum Attendees (Seats) <span className="text-error">*</span>
-                        </label>
-                        <Input
-                          id="event-capacity"
-                          name="capacity"
-                          type="number"
-                          min="1"
-                          value={capacity}
-                          onChange={(e) => {
-                            setCapacity(e.target.value);
-                            if (fieldErrors.capacity) {
-                              setFieldErrors((prev) => ({ ...prev, capacity: "" }));
-                            }
-                          }}
-                          placeholder="e.g. 100"
-                          required={!unlimitedCapacity}
-                          disabled={submitting || isReadOnly}
-                          error={fieldErrors.capacity}
-                          icon={
-                            <span className="material-symbols-outlined text-[18px]">
-                              groups
-                            </span>
-                          }
-                        />
-                        {fieldErrors.capacity && (
-                          <p className="text-xs text-error font-medium flex items-center gap-1 mt-1">
-                            <span className="material-symbols-outlined text-[14px]">error</span>
-                            <span>{fieldErrors.capacity}</span>
-                          </p>
-                        )}
-                        {isEditMode && existingEvent?.registered_count > 0 && (
-                          <p className="text-[11px] text-text-muted flex items-center gap-1 mt-1">
-                            <span className="material-symbols-outlined text-[14px] text-primary">
-                              info
-                            </span>
-                            <span>
-                              Current registrations: <strong>{existingEvent.registered_count}</strong>.
-                              Capacity cannot be reduced below this count.
-                            </span>
-                          </p>
-                        )}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Section D: Form Action Buttons */}
-                  <div className="pt-6 border-t border-border-subtle flex flex-col sm:flex-row items-center justify-between gap-4">
-                    <Link
-                      to={isEditMode ? `/events/${id}` : "/events"}
-                      className="text-xs font-semibold text-text-muted hover:text-on-surface transition-colors py-2"
-                    >
-                      Cancel &amp; Discard
-                    </Link>
-
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      size="md"
-                      disabled={submitting || isReadOnly}
-                      isLoading={submitting}
-                      className="w-full sm:w-auto px-8 py-2.5 shadow-sm"
-                    >
-                      <span className="material-symbols-outlined text-[18px]">
-                        save
-                      </span>
-                      <span>{isEditMode ? "Save Changes" : "Save Draft"}</span>
-                    </Button>
-                  </div>
-                </form>
-              </div>
-
-              {/* ============================================================ */}
-              {/* RIGHT COLUMN: Live Public Event Card Preview (5 cols on lg)  */}
-              {/* ============================================================ */}
-              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-28">
-                {/* Preview Box */}
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between px-1">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary text-[20px]">
-                        visibility
-                      </span>
-                      <h2 className="text-sm font-bold text-on-surface uppercase tracking-wider">
-                        Live Public Preview
-                      </h2>
-                    </div>
-                    <span className="text-[11px] font-semibold text-text-muted bg-surface-lavender px-2.5 py-0.5 rounded-full border border-border-subtle">
-                      Real-time
+                  <span className={`text-[11px] font-semibold uppercase tracking-wider block truncate ${bannerPreviewUrl ? "text-white drop-shadow" : "text-text-muted"}`}>
+                    {clubName}
+                  </span>
+                </div>
+                <div className="p-5 sm:p-6 flex flex-col gap-3">
+                  <span className="text-xs font-semibold text-primary truncate">{clubName}</span>
+                  <h3 className="text-lg text-on-surface font-bold leading-snug line-clamp-2">{title.trim() || "Your event title"}</h3>
+                  <div className="flex flex-col gap-1.5 text-xs text-on-surface-variant">
+                    <span className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[17px] text-primary">schedule</span>
+                      {previewSchedule(startsAt, endsAt)}
+                    </span>
+                    <span className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-[17px] text-primary">location_on</span>
+                      {venue.trim() || "Place to be announced"}
+                    </span>
+                    <span className="flex items-center gap-2 text-text-muted">
+                      <span className="material-symbols-outlined text-[17px] text-primary">confirmation_number</span>
+                      {unlimitedCapacity || !capacity ? "No seat limit" : `${capacity} ${Number(capacity) === 1 ? "seat" : "seats"}`}
                     </span>
                   </div>
-
-                  <p className="text-xs text-text-muted px-1">
-                    This card reflects how campus students will view your event in the discovery explorer.
-                  </p>
-
-                  {/* Live Rendered Card */}
-                  <article className="w-full bg-surface-white rounded-3xl overflow-hidden border border-border-subtle shadow-xs space-y-0 transition-all">
-                    {/* Visual Card Cover / Backdrop Plate */}
-                    <div className="h-32 bg-gradient-to-br from-surface-lavender via-secondary-fixed/40 to-surface-lavender/30 p-5 flex flex-col justify-between relative overflow-hidden">
-                      {bannerPreviewUrl && (
-                        <>
-                          <img
-                            src={bannerPreviewUrl}
-                            alt=""
-                            className="absolute inset-0 w-full h-full object-cover"
-                          />
-                          <div className="absolute inset-0 bg-surface-white/55" aria-hidden="true" />
-                        </>
-                      )}
-                      <div className="flex items-center justify-between relative z-10">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-xl bg-surface-white flex items-center justify-center text-primary font-bold shadow-xs">
-                            <HandIcon name="campaign" className="w-[23px] h-[23px] text-[18px]" />
-                          </div>
-                          <span className="text-xs font-bold text-on-surface truncate max-w-[180px]">
-                            {clubName}
-                          </span>
-                        </div>
-
-                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
-                          {isEditMode && existingEvent?.status
-                            ? existingEvent.status.toUpperCase()
-                            : "DRAFT"}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-[11px] text-text-muted font-medium relative z-10 truncate">
-                        <span className="material-symbols-outlined text-[14px] text-primary">
-                          location_on
-                        </span>
-                        <span className="truncate">
-                          {venue || "Venue to be announced"}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Card Body */}
-                    <div className="p-6 space-y-4">
-                      {/* Schedule Tag */}
-                      <div className="flex items-center gap-1.5 text-xs text-text-muted">
-                        <span className="material-symbols-outlined text-[16px] text-primary">
-                          calendar_today
-                        </span>
-                        <span className="font-semibold text-on-surface">
-                          {formatDhakaPreview(startsAt, endsAt)}
-                        </span>
-                      </div>
-
-                      {/* Title */}
-                      <h3 className="text-lg font-bold text-on-surface line-clamp-2 leading-tight">
-                        {title || "Untitled Campus Event"}
-                      </h3>
-
-                      {/* Description preview */}
-                      <p className="text-xs text-text-muted line-clamp-3 leading-relaxed">
-                        {description ||
-                          "No description provided yet. Add details on the left to let students know about your event."}
-                      </p>
-
-                      {/* Capacity Ribbon */}
-                      <div className="pt-2 border-t border-border-subtle/80 flex items-center justify-between text-xs text-text-muted">
-                        <span className="flex items-center gap-1.5">
-                          <span className="material-symbols-outlined text-[16px] text-primary">
-                            groups
-                          </span>
-                          <span>
-                            {unlimitedCapacity
-                              ? "Unlimited Capacity"
-                              : capacity
-                              ? `${capacity} seats max`
-                              : "Unlimited Capacity"}
-                          </span>
-                        </span>
-
-                        <span className="text-[11px] text-primary font-bold">
-                          View Details →
-                        </span>
-                      </div>
-                    </div>
-                  </article>
+                  <span className="mt-2 w-full py-2.5 rounded-full bg-surface-lavender text-primary text-xs font-semibold flex items-center justify-center gap-1.5 opacity-70 select-none">
+                    View Details
+                  </span>
                 </div>
-
-                {/* Operator Guidelines Box */}
-                <div className="p-5 rounded-2xl bg-surface-lavender/50 border border-border-subtle space-y-2 text-xs">
-                  <div className="flex items-center gap-2 font-bold text-primary">
-                    <span className="material-symbols-outlined text-[18px]">info</span>
-                    <span>Event Lifecycle Guidelines</span>
-                  </div>
-                  <ul className="space-y-1.5 text-text-muted list-disc list-inside leading-relaxed">
-                    <li>Newly created events start as <strong>Drafts</strong> and are visible only to you.</li>
-                    <li>Publish or cancel an event from your <strong>Events</strong> list.</li>
-                    <li>Dates and schedules are strictly preserved in <strong>Asia/Dhaka (+06:00 BST)</strong>.</li>
-                    <li>Once published, events can be edited until their scheduled end time.</li>
-                  </ul>
-                </div>
-              </div>
-            </div>
+              </article>
+              <ul className="p-5 rounded-2xl bg-surface-lavender/50 flex flex-col gap-2 text-[13px] leading-5 text-on-surface">
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-primary">edit_note</span>
+                  New events are drafts: only you can see them until you publish.
+                </li>
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-primary">campaign</span>
+                  Publishing tells the club&apos;s followers and members.
+                </li>
+                <li className="flex gap-2">
+                  <span className="material-symbols-outlined text-[18px] text-primary">update</span>
+                  You can edit a published event until it ends; registered students are told if the time or place changes.
+                </li>
+              </ul>
+            </aside>
           </div>
         </div>
       </main>
 
-      {/* Footer */}
       <footer className="w-full bg-surface-container-low border-t border-border-subtle mt-16">
         <div className="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-text-muted">
             <p>© 2026 JnUVerse · A student project for Jagannath University</p>
-            <p>Club Operator Event Portal</p>
+            <p>
+              Centralized Student &amp; Club Portal ·{" "}
+              <a href="https://www.streamlinehq.com" target="_blank" rel="noopener noreferrer" className="inline-flex items-center min-h-6 hover:text-primary underline-offset-2 hover:underline">
+                Icons by Streamline
+              </a>
+            </p>
           </div>
         </div>
       </footer>
