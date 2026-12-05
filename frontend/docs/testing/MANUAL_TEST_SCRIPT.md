@@ -166,9 +166,11 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 10. Collaborations (operator)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 10.1 | Robotics operator → Collaborations → Propose to Debate Circle (optional linked event) | Sent; appears under Outgoing; Debate operator notified | |
-| 10.2 | Propose again to the same club | "A pending collaboration request already exists…" | |
-| 10.3 | Robotics operator: accept the Green Earth request; Debate operator rejects the request from step 10.1 (or Robotics cancels it) | Status updates; partners appear on club pages after accept | |
+| 10.1 | Robotics operator → Collaborations → **Propose a collaboration**: pick Debate Circle from the logo cards, a title, optional details and event → Send request | Toast "Request sent"; the Sent tab opens with it first ("Waiting for their answer"); Debate operator notified | |
+| 10.1b | Propose form: Green Earth Club card; type something then press Escape | Green Earth is greyed out with "A request is already waiting"; Escape asks "Discard this request?" (Keep writing / Discard) | |
+| 10.2 | Propose again to the same club | The club card is greyed out ("A request is already waiting"); if it slips through, the form says a request with that club is already waiting | |
+| 10.3 | Robotics operator: **Accept** the Green Earth request (popup with its logo: told, partners on both club pages, can't be undone); Debate operator declines step 10.1 (or Robotics → **Cancel request**) | Toasts; the status chip changes; after Accept, Green Earth appears in "Your partner clubs" and on both club pages | |
+| 10.3b | Collaborations: **Details** on a request; chips All / Waiting / Accepted / Declined / Cancelled; Sort; phone width | Popup with both logos, text, linked event, sent and answered times (no BST, no raw ID); chips wrap on a phone | |
 | 10.4 | Notification click (collaboration_update) | Opens `/operator/collaborations` | |
 
 ## 11. Content reports

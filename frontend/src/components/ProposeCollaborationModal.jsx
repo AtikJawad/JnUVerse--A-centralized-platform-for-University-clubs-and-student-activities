@@ -1,813 +1,304 @@
-import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { clubsAPI, eventsAPI, collaborationsAPI, extractErrorMessage } from "../services/api";
+import { useState, useEffect, useMemo, useRef } from "react";
+import PropTypes from "prop-types";
+import { collaborationsAPI, extractErrorMessage } from "../services/api";
+import ClubLogo from "./ClubLogo";
 import HandIcon from "./HandIcon";
+import ConfirmDialog from "./ConfirmDialog";
+import DialogA11y from "./DialogA11y";
+import { WHITE_TILE } from "../utils/iconTile";
 
 /**
- * Format ISO datetime string to short date in Asia/Dhaka (+06:00 BST).
- */
-function formatDhakaDate(isoString) {
-  if (!isoString) return "";
-  const date = new Date(isoString);
-  if (isNaN(date.getTime())) return "";
-
-  return new Intl.DateTimeFormat("en-US", {
-    timeZone: "Asia/Dhaka",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  }).format(date);
-}
-
-/**
- * Extract two-letter monogram from club name.
- */
-function getClubMonogram(name) {
-  if (!name) return "CB";
-  const cleaned = name
-    .replace(/^\[.*?\]\s*/, "")
-    .replace(/^JnU\s+/i, "")
-    .trim();
-
-  const words = cleaned.split(/\s+/).filter(Boolean);
-  if (words.length >= 2) {
-    return (words[0][0] + words[1][0]).toUpperCase();
-  }
-  if (words.length === 1 && words[0].length >= 2) {
-    return words[0].slice(0, 2).toUpperCase();
-  }
-  return name.slice(0, 2).toUpperCase();
-}
-
-/**
- * ProposeCollaborationModal
+ * ProposeCollaborationModal — ask another club to team up (walkthrough screen 26, Anik's choices)
  *
- * Dedicated modal allowing authenticated Club Operators to propose
- * an inter-society collaboration with another university club.
+ * Pick the club from logo cards (a club with a request already waiting either way is shown but can't be picked:
+ * the backend allows one waiting request per pair), a title, optional details, and optionally one of your own
+ * published events that hasn't ended. Closing with typed text asks "Discard this request?".
+ * POST /api/collaborations/ { target_club: slug, title, description?, event? }; the other club's operator is told.
  *
- * Props:
- * - isOpen (boolean): Controls modal visibility.
- * - onClose (function): Triggered on close or cancel.
- * - onSuccess (function): Callback with created Collaboration object.
- * - currentClub (object): { id, slug, name } of the operating club.
+ * Props: clubs (all clubs, with logos), myClubSlug, waitingWith (Set of club slugs with a waiting request),
+ * events (your upcoming published events), onClose, onSent(created).
  */
-export default function ProposeCollaborationModal({
-  isOpen,
-  onClose,
-  onSuccess,
-  currentClub,
-}) {
-  // Form State
-  const [targetClubSlug, setTargetClubSlug] = useState("");
+
+const TITLE_MAX = 200;
+
+const initials = (name = "") =>
+  name
+    .split(/\s+/)
+    .filter((w) => /^[A-Za-z]/.test(w) && !["and", "of", "the", "&"].includes(w.toLowerCase()))
+    .slice(0, 2)
+    .map((w) => w[0].toUpperCase())
+    .join("");
+
+const eventDay = (iso) =>
+  iso ? new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Dhaka", weekday: "short", month: "short", day: "numeric" }).format(new Date(iso)) : "";
+
+export default function ProposeCollaborationModal({ clubs, myClubSlug, waitingWith, events, onClose, onSent }) {
+  const [club, setClub] = useState("");
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
-  const [selectedEventId, setSelectedEventId] = useState("");
+  const [eventId, setEventId] = useState("");
+  const [search, setSearch] = useState("");
+  const [errors, setErrors] = useState({});
+  const [sending, setSending] = useState(false);
+  const [askDiscard, setAskDiscard] = useState(false);
+  const askRef = useRef(false);
+  askRef.current = askDiscard;
 
-  // Target Clubs Selection State
-  const [availableClubs, setAvailableClubs] = useState([]);
-  const [clubsLoading, setClubsLoading] = useState(false);
-  const [clubsError, setClubsError] = useState("");
-  const [clubsIncomplete, setClubsIncomplete] = useState(false);
-  const [clubSearchQuery, setClubSearchQuery] = useState("");
+  const others = useMemo(() => clubs.filter((c) => c.slug !== myClubSlug), [clubs, myClubSlug]);
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return q ? others.filter((c) => c.name.toLowerCase().includes(q)) : others;
+  }, [others, search]);
+  const chosen = others.find((c) => c.slug === club);
 
-  // Own Eligible Events State
-  const [eligibleEvents, setEligibleEvents] = useState([]);
-  const [eventsLoading, setEventsLoading] = useState(false);
-  const [eventsIncomplete, setEventsIncomplete] = useState(false);
-
-  // Submission State
-  const [submitting, setSubmitting] = useState(false);
-  const [submitError, setSubmitError] = useState("");
-  const [validationErrors, setValidationErrors] = useState({});
-
-  // Safety refs
-  const isMountedRef = useRef(true);
-  const modalContentRef = useRef(null);
-
-  useEffect(() => {
-    isMountedRef.current = true;
-    return () => {
-      isMountedRef.current = false;
-    };
-  }, []);
-
-  // Fetch available target clubs with full pagination and deduplication
-  const fetchClubs = useCallback(async () => {
-    setClubsLoading(true);
-    setClubsError("");
-    setClubsIncomplete(false);
-    try {
-      const response = await clubsAPI.getAll({ page_size: 50 });
-      if (!isMountedRef.current) return;
-
-      let rawClubs = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.results)
-        ? response.data.results
-        : [];
-
-      // Continue fetching remaining pages safely until next is null (or safe ceiling of 20 pages = 1,000 clubs)
-      let nextUrl = response.data?.next;
-      let pageNum = 2;
-      const MAX_CLUB_PAGES = 20;
-      while (nextUrl && pageNum <= MAX_CLUB_PAGES) {
-        const nextRes = await clubsAPI.getAll({ page: pageNum, page_size: 50 });
-        if (!isMountedRef.current) return;
-        const pageItems = Array.isArray(nextRes.data?.results)
-          ? nextRes.data.results
-          : [];
-        rawClubs = [...rawClubs, ...pageItems];
-        nextUrl = nextRes.data?.next;
-        pageNum++;
-      }
-
-      // If nextUrl is still non-null after reaching the safety ceiling, flag list as incomplete
-      if (nextUrl) {
-        setClubsIncomplete(true);
-      }
-
-      // Deduplicate clubs by unique id and slug
-      const seen = new Set();
-      const uniqueClubs = [];
-      for (const club of rawClubs) {
-        const key = club.id || club.slug;
-        if (!key || seen.has(key)) continue;
-        seen.add(key);
-        uniqueClubs.push(club);
-      }
-
-      // Filter out operator's own club
-      const ownSlug = currentClub?.slug?.toLowerCase();
-      const ownId = currentClub?.id;
-      const filtered = uniqueClubs.filter((c) => {
-        if (!c.slug) return false;
-        if (ownSlug && c.slug.toLowerCase() === ownSlug) return false;
-        if (ownId && c.id === ownId) return false;
-        return true;
-      });
-
-      setAvailableClubs(filtered);
-    } catch (err) {
-      if (isMountedRef.current) {
-        setClubsError(extractErrorMessage(err, "Failed to load partner clubs."));
-      }
-    } finally {
-      if (isMountedRef.current) {
-        setClubsLoading(false);
-      }
-    }
-  }, [currentClub?.slug, currentClub?.id]);
-
-  // Fetch operator's own published upcoming events with full pagination and deduplication
-  const fetchOwnEvents = useCallback(async () => {
-    setEventsLoading(true);
-    setEventsIncomplete(false);
-    try {
-      const response = await eventsAPI.getAll({
-        mine: "true",
-        upcoming: "true",
-        page_size: 50,
-      });
-      if (!isMountedRef.current) return;
-
-      let rawEvents = Array.isArray(response.data)
-        ? response.data
-        : Array.isArray(response.data?.results)
-        ? response.data.results
-        : [];
-
-      // Continue fetching remaining pages safely until next is null (or safe ceiling of 10 pages = 500 events)
-      let nextUrl = response.data?.next;
-      let pageNum = 2;
-      const MAX_EVENT_PAGES = 10;
-      while (nextUrl && pageNum <= MAX_EVENT_PAGES) {
-        const nextRes = await eventsAPI.getAll({
-          mine: "true",
-          upcoming: "true",
-          page: pageNum,
-          page_size: 50,
-        });
-        if (!isMountedRef.current) return;
-        const pageItems = Array.isArray(nextRes.data?.results)
-          ? nextRes.data.results
-          : [];
-        rawEvents = [...rawEvents, ...pageItems];
-        nextUrl = nextRes.data?.next;
-        pageNum++;
-      }
-
-      // If nextUrl is still non-null after reaching the safety ceiling, flag list as incomplete
-      if (nextUrl) {
-        setEventsIncomplete(true);
-      }
-
-      // Deduplicate events by id
-      const seen = new Set();
-      const uniqueEvents = [];
-      for (const evt of rawEvents) {
-        if (!evt.id || seen.has(evt.id)) continue;
-        seen.add(evt.id);
-        uniqueEvents.push(evt);
-      }
-
-      // Only published events that have not ended can be linked per backend contract
-      const now = new Date();
-      const valid = uniqueEvents.filter((e) => {
-        if (e.status !== "published") return false;
-        const endsAt = new Date(e.ends_at);
-        return endsAt > now;
-      });
-
-      setEligibleEvents(valid);
-    } catch {
-      // Non-fatal if event list fails; event association is optional
-      if (isMountedRef.current) {
-        setEligibleEvents([]);
-      }
-    } finally {
-      if (isMountedRef.current) {
-        setEventsLoading(false);
-      }
-    }
-  }, []);
-
-  // Load data when modal opens
-  useEffect(() => {
-    if (isOpen) {
-      setSubmitError("");
-      setValidationErrors({});
-      fetchClubs();
-      fetchOwnEvents();
-    }
-  }, [isOpen, fetchClubs, fetchOwnEvents]);
-
-  // Keyboard Escape listener
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === "Escape" && isOpen && !submitting) {
-        onClose();
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [isOpen, submitting, onClose]);
-
-  // Focus Trap & Initial Focus on Open / Return Focus to Trigger on Close
-  useEffect(() => {
-    if (!isOpen) {
-      // Restore focus to trigger when closing
-      const triggerBtn = document.getElementById("propose-collaboration-btn");
-      triggerBtn?.focus();
-      return;
-    }
-
-    const timer = setTimeout(() => {
-      const focusable = modalContentRef.current?.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable && focusable.length > 0) {
-        const firstInput = modalContentRef.current?.querySelector("select, input");
-        if (firstInput) {
-          firstInput.focus();
-        } else {
-          focusable[0]?.focus();
-        }
-      }
-    }, 50);
-
-    const handleTabKey = (e) => {
-      if (e.key !== "Tab" || !modalContentRef.current) return;
-
-      const focusable = modalContentRef.current.querySelectorAll(
-        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-      );
-      if (focusable.length === 0) return;
-
-      const firstElement = focusable[0];
-      const lastElement = focusable[focusable.length - 1];
-
-      if (e.shiftKey) {
-        if (document.activeElement === firstElement) {
-          e.preventDefault();
-          lastElement.focus();
-        }
-      } else {
-        if (document.activeElement === lastElement) {
-          e.preventDefault();
-          firstElement.focus();
-        }
-      }
-    };
-
-    window.addEventListener("keydown", handleTabKey);
-    return () => {
-      clearTimeout(timer);
-      window.removeEventListener("keydown", handleTabKey);
-    };
-  }, [isOpen]);
-
-  // Filtered target clubs based on search query
-  const filteredClubs = useMemo(() => {
-    if (!clubSearchQuery.trim()) return availableClubs;
-    const query = clubSearchQuery.toLowerCase().trim();
-    return availableClubs.filter(
-      (c) =>
-        c.name?.toLowerCase().includes(query) ||
-        c.slug?.toLowerCase().includes(query)
-    );
-  }, [availableClubs, clubSearchQuery]);
-
-  // Currently selected target club object
-  const selectedClub = useMemo(() => {
-    if (!targetClubSlug) return null;
-    return availableClubs.find((c) => c.slug === targetClubSlug) || null;
-  }, [availableClubs, targetClubSlug]);
-
-  // Form Validation
-  const validateForm = () => {
-    const errors = {};
-
-    if (!targetClubSlug) {
-      errors.target_club = "Please select a partner club for this proposal.";
-    } else if (
-      currentClub?.slug &&
-      targetClubSlug.toLowerCase() === currentClub.slug.toLowerCase()
-    ) {
-      errors.target_club = "You cannot send a collaboration request to your own club.";
-    }
-
-    const trimmedTitle = title.trim();
-    if (!trimmedTitle) {
-      errors.title = "Proposal initiative title is required.";
-    } else if (trimmedTitle.length > 200) {
-      errors.title = "Title cannot exceed 200 characters.";
-    }
-
-    setValidationErrors(errors);
-    return Object.keys(errors).length === 0;
+  const dirty = Boolean(club || title || description || eventId);
+  const requestClose = () => {
+    if (sending || askRef.current) return;
+    if (dirty) setAskDiscard(true);
+    else onClose();
   };
 
-  // Submit Handler
-  const handleSubmit = async (e) => {
+  useEffect(() => setErrors((e) => ({ ...e, target_club: undefined })), [club]);
+
+  const submit = async (e) => {
     e.preventDefault();
-    setSubmitError("");
-
-    if (!validateForm()) {
-      return;
-    }
-
-    setSubmitting(true);
-
+    const next = {};
+    if (!club) next.target_club = "Pick a club.";
+    if (!title.trim()) next.title = "Add a title.";
+    setErrors(next);
+    if (Object.keys(next).length) return;
+    setSending(true);
     try {
-      const payload = {
-        target_club: targetClubSlug,
+      const res = await collaborationsAPI.create({
+        target_club: club,
         title: title.trim(),
-      };
-
-      if (description.trim()) {
-        payload.description = description.trim();
-      }
-
-      if (selectedEventId) {
-        payload.event = selectedEventId;
-      }
-
-      const response = await collaborationsAPI.create(payload);
-      const createdCollab = response.data;
-
-      // Reset form state
-      setTargetClubSlug("");
-      setTitle("");
-      setDescription("");
-      setSelectedEventId("");
-      setClubSearchQuery("");
-      setValidationErrors({});
-
-      onSuccess(createdCollab);
+        ...(description.trim() ? { description: description.trim() } : {}),
+        ...(eventId ? { event: eventId } : {}),
+      });
+      onSent(res.data);
     } catch (err) {
-      if (!isMountedRef.current) return;
-
+      const data = err.response?.data || {};
       if (err.response?.status === 409) {
-        setSubmitError(
-          err.response.data?.detail ||
-            "A pending collaboration request already exists between these clubs."
-        );
-      } else if (err.response?.status === 400) {
-        const data = err.response.data;
-        if (data && typeof data === "object") {
-          const fieldErrors = {};
-          if (data.target_club) {
-            fieldErrors.target_club = Array.isArray(data.target_club)
-              ? data.target_club.join(" ")
-              : data.target_club;
-          }
-          if (data.title) {
-            fieldErrors.title = Array.isArray(data.title)
-              ? data.title.join(" ")
-              : data.title;
-          }
-          if (data.description) {
-            fieldErrors.description = Array.isArray(data.description)
-              ? data.description.join(" ")
-              : data.description;
-          }
-          if (data.event) {
-            fieldErrors.event = Array.isArray(data.event)
-              ? data.event.join(" ")
-              : data.event;
-          }
-          setValidationErrors(fieldErrors);
+        setErrors({ target_club: `A request with ${chosen?.name || "this club"} is already waiting for an answer.` });
+      } else if (err.response?.status === 400 && typeof data === "object") {
+        const fieldErrors = {};
+        for (const key of ["target_club", "title", "description", "event"]) {
+          if (data[key]) fieldErrors[key] = [].concat(data[key]).join(" ");
         }
-        setSubmitError(
-          extractErrorMessage(err, "Please correct the highlighted form errors.")
-        );
-      } else if (err.response?.status === 403) {
-        setSubmitError(
-          "Access denied. Only authenticated club operators can propose collaborations."
-        );
+        setErrors(Object.keys(fieldErrors).length ? fieldErrors : { form: extractErrorMessage(err, "Please try again.") });
       } else {
-        setSubmitError(
-          extractErrorMessage(
-            err,
-            "Failed to submit collaboration proposal. Please try again."
-          )
-        );
+        setErrors({ form: extractErrorMessage(err, "Please try again.") });
       }
     } finally {
-      if (isMountedRef.current) {
-        setSubmitting(false);
-      }
+      setSending(false);
     }
   };
 
-  if (!isOpen) return null;
+  const inputClass = (bad) =>
+    `w-full rounded-2xl bg-surface-white border px-4 text-[15px] text-on-surface placeholder:text-text-muted focus:outline-none focus:ring-2 focus:ring-primary/30 transition-colors ${
+      bad ? "border-rose-400" : "border-border-subtle hover:border-primary/40"
+    }`;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="propose-collab-title"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-on-surface/50 backdrop-blur-xs animate-in fade-in duration-200"
-      onClick={() => {
-        if (!submitting) onClose();
-      }}
-    >
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-[#141733]/45 backdrop-blur-sm jv-fade-in" onClick={requestClose}>
       <div
-        ref={modalContentRef}
-        className="bg-surface-white rounded-3xl max-w-xl w-full shadow-2xl border border-border-subtle flex flex-col max-h-[90dvh] transform scale-100 transition-all duration-200 overflow-hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="propose-title"
+        className="w-full max-w-3xl max-h-[92vh] overflow-y-auto rounded-t-[28px] sm:rounded-[28px] bg-surface-white shadow-[0_30px_70px_-20px_rgba(20,23,51,0.45)] jv-pop-in"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Modal Header (Fixed at top) */}
-        <div className="flex items-start justify-between p-6 sm:p-8 pb-4 border-b border-border-subtle shrink-0">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl text-primary flex items-center justify-center shrink-0 bg-surface-white border border-border-subtle shadow-[0_6px_16px_-8px_rgba(43,52,185,0.25)]">
-              <HandIcon name="handshake" className="w-[31px] h-[31px] text-[24px]" />
-            </div>
-            <div>
-              <h2
-                id="propose-collab-title"
-                className="text-lg font-extrabold text-on-surface tracking-tight"
-              >
-                Propose Inter-Club Collaboration
-              </h2>
-              <p className="text-xs text-text-muted mt-0.5">
-                Propose a partnership to another club on JnUVerse.
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={onClose}
-            className="text-text-muted hover:text-on-surface p-1.5 rounded-full hover:bg-surface-lavender transition-colors disabled:opacity-50"
-            aria-label="Close dialog"
-          >
-            <span className="material-symbols-outlined text-[20px]">close</span>
-          </button>
-        </div>
-
-        {/* Scrollable Form Body Container (Scrolls cleanly on mobile without clipping actions) */}
-        <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="flex-1 overflow-y-auto px-6 sm:px-8 py-4 flex flex-col gap-4">
-            {/* Informational Policy Strip (Direct from Stitch Protocol) */}
-            <div className="p-3.5 rounded-2xl bg-surface-lavender/60 border border-border-subtle text-xs text-text-muted flex items-start gap-2.5 leading-relaxed shrink-0">
-              <span className="material-symbols-outlined text-primary text-[18px] shrink-0 mt-0.5">
-                verified_user
-              </span>
+        <DialogA11y onClose={requestClose} />
+        <form onSubmit={submit} noValidate>
+          <div className="flex items-start justify-between gap-4 px-6 sm:px-8 pt-6 sm:pt-7 pb-4 border-b border-border-subtle">
+            <div className="flex items-center gap-3">
+              <div className={`w-12 h-12 rounded-2xl flex items-center justify-center ${WHITE_TILE} text-primary-container`}>
+                <HandIcon name="handshake" className="w-8 h-8 text-[24px]" />
+              </div>
               <div>
-                <span className="font-bold text-on-surface">How it works:</span>{" "}
-                The other club's operator is notified and can accept or reject it. Only one pending request is allowed between two clubs at a time.
+                <h2 id="propose-title" className="text-xl font-bold text-on-surface">
+                  Propose a collaboration
+                </h2>
+                <p className="text-[14px] text-text-muted">Their club&apos;s operator is told and can accept or decline.</p>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={requestClose}
+              aria-label="Close"
+              className="w-10 h-10 shrink-0 rounded-full flex items-center justify-center text-text-muted hover:text-primary hover:bg-surface-lavender transition-colors"
+            >
+              <span className="material-symbols-outlined">close</span>
+            </button>
+          </div>
 
-            {/* Global Error Alert */}
-            {submitError && (
-              <div
-                role="alert"
-                className="p-4 rounded-2xl bg-error-container/30 border border-error/30 text-xs text-error flex items-start gap-2.5 leading-relaxed shrink-0"
-              >
-                <span className="material-symbols-outlined text-[18px] shrink-0 mt-0.5">
-                  error
-                </span>
-                <div className="flex-1 font-semibold">{submitError}</div>
-              </div>
-            )}
-
-            {/* Field 1: Target Club Selector */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="target-club-select"
-                className="text-xs font-bold text-on-surface flex items-center justify-between"
-              >
-                <span>
-                  Target Partner Club <span className="text-error">*</span>
-                </span>
-                {availableClubs.length > 0 && (
-                  <span className="text-[11px] text-text-muted font-normal">
-                    {availableClubs.length} societies eligible
-                  </span>
+          <div className="px-6 sm:px-8 py-6 flex flex-col gap-5">
+            {/* Club */}
+            <div>
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-2">
+                <p className="text-[14px] font-semibold text-on-surface">Which club?</p>
+                {others.length > 6 && (
+                  <input
+                    type="search"
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Search clubs"
+                    aria-label="Search clubs"
+                    className="h-9 px-4 rounded-full bg-surface-lavender/40 border border-border-subtle text-[13px] focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  />
                 )}
-              </label>
-
-              {/* Club Selection Dropdown */}
-              {clubsLoading ? (
-                <div className="h-11 px-3 rounded-xl bg-canvas-base border border-border-subtle flex items-center gap-2 text-xs text-text-muted">
-                  <span className="w-3.5 h-3.5 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  <span>Loading university clubs...</span>
-                </div>
-              ) : clubsError ? (
-                <div className="p-3 rounded-xl bg-error-container/20 border border-error/20 text-xs text-error flex items-center justify-between">
-                  <span>{clubsError}</span>
-                  <button
-                    type="button"
-                    onClick={fetchClubs}
-                    className="font-bold underline text-xs ml-2"
-                  >
-                    Retry
-                  </button>
-                </div>
-              ) : (
-                <div className="relative">
-                  <select
-                    id="target-club-select"
-                    value={targetClubSlug}
-                    onChange={(e) => {
-                      setTargetClubSlug(e.target.value);
-                      if (validationErrors.target_club) {
-                        setValidationErrors((prev) => ({ ...prev, target_club: "" }));
-                      }
-                    }}
-                    required
-                    aria-invalid={Boolean(validationErrors.target_club)}
-                    aria-describedby={
-                      validationErrors.target_club ? "target-club-error" : undefined
-                    }
-                    className={`w-full h-11 px-3.5 pr-10 rounded-xl bg-surface-white text-xs font-semibold text-on-surface border transition-all appearance-none cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                      validationErrors.target_club
-                        ? "border-error focus:border-error"
-                        : "border-border-subtle focus:border-primary"
-                    }`}
-                  >
-                    <option value="">-- Select a club --</option>
-                    {filteredClubs.map((club) => (
-                      <option key={club.id || club.slug} value={club.slug}>
-                        {club.name} (@{club.slug})
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined text-text-muted text-[20px] absolute right-3 top-2.5 pointer-events-none">
-                    expand_more
-                  </span>
-                </div>
-              )}
-
-              {validationErrors.target_club && (
-                <span
-                  id="target-club-error"
-                  role="alert"
-                  className="text-[11px] text-error font-semibold"
-                >
-                  {validationErrors.target_club}
-                </span>
-              )}
-
-              {clubsIncomplete && (
-                <p
-                  role="note"
-                  className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl px-3 py-2 mt-1 flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[15px] shrink-0 text-amber-600">
-                    info
-                  </span>
-                  <span>
-                    Loading limit reached (1,000 clubs). The selection list may be incomplete; use search to find a specific club.
-                  </span>
-                </p>
-              )}
-
-              {/* Selected Club Preview Strip */}
-              {selectedClub && (
-                <div className="flex items-center gap-3 p-3 bg-surface-lavender/50 rounded-xl border border-border-subtle mt-1 animate-in fade-in duration-150">
-                  <div className="w-10 h-10 rounded-lg bg-surface-white flex items-center justify-center text-primary font-bold text-sm shrink-0 border border-border-subtle shadow-xs">
-                    {selectedClub.logo ? (
-                      <img
-                        src={selectedClub.logo}
-                        alt={selectedClub.name}
-                        className="w-full h-full object-cover rounded-lg"
-                        onError={(e) => {
-                          e.target.onerror = null;
-                          e.target.style.display = "none";
-                        }}
-                      />
-                    ) : (
-                      getClubMonogram(selectedClub.name)
-                    )}
-                  </div>
-                  <div className="flex flex-col min-w-0 flex-1">
-                    <span className="text-xs font-bold text-on-surface truncate">
-                      {selectedClub.name}
-                    </span>
-                    <span className="text-[11px] text-text-muted">
-                      @{selectedClub.slug} · Verified Campus Society
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-surface-white text-primary text-[10px] font-bold border border-border-subtle">
-                    Recipient
-                  </span>
-                </div>
-              )}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5" role="radiogroup" aria-label="Which club?">
+                {shown.map((c) => {
+                  const on = club === c.slug;
+                  const waiting = waitingWith.has(c.slug);
+                  return (
+                    <button
+                      key={c.slug}
+                      type="button"
+                      role="radio"
+                      aria-checked={on}
+                      disabled={waiting}
+                      onClick={() => setClub(c.slug)}
+                      className={`text-left p-3 rounded-2xl border-2 flex items-center gap-3 transition-colors ${
+                        waiting
+                          ? "border-border-subtle opacity-60 cursor-not-allowed"
+                          : on
+                            ? "border-primary bg-primary/[0.04] hover:bg-primary/[0.07]"
+                            : "border-border-subtle hover:border-primary/40 hover:bg-surface-lavender/50"
+                      }`}
+                    >
+                      <ClubLogo src={c.logo} name={c.name} className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 font-bold text-[14px] text-primary ${WHITE_TILE}`}>
+                        {initials(c.name)}
+                      </ClubLogo>
+                      <span className="min-w-0">
+                        <span className="block text-[14px] font-bold text-on-surface">{c.name}</span>
+                        <span className="block text-[13px] text-text-muted">
+                          {waiting ? "A request is already waiting" : `${c.member_count ?? 0} members · ${c.follower_count ?? 0} followers`}
+                        </span>
+                      </span>
+                      {on && <span className="material-symbols-outlined text-primary ml-auto">check_circle</span>}
+                    </button>
+                  );
+                })}
+                {shown.length === 0 && <p className="text-[14px] text-text-muted">No clubs match.</p>}
+              </div>
+              {errors.target_club && <p className="mt-2 text-[13px] text-rose-600">{errors.target_club}</p>}
             </div>
 
-            {/* Field 2: Proposal Title / Initiative Scope */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="propose-title"
-                  className="text-xs font-bold text-on-surface"
-                >
-                  Proposal Title / Initiative Scope <span className="text-error">*</span>
+            {/* Title */}
+            <div>
+              <div className="flex items-baseline justify-between mb-1.5">
+                <label htmlFor="propose-name" className="text-[14px] font-semibold text-on-surface">
+                  What do you want to do together?
                 </label>
-                <span className="text-[11px] text-text-muted font-mono">
-                  {title.length} / 200
+                <span className="text-[12px] text-text-muted">
+                  {title.length} / {TITLE_MAX}
                 </span>
               </div>
               <input
-                id="propose-title"
-                type="text"
-                maxLength={200}
-                required
-                aria-invalid={Boolean(validationErrors.title)}
-                aria-describedby={
-                  validationErrors.title ? "propose-title-error" : undefined
-                }
+                id="propose-name"
                 value={title}
+                maxLength={TITLE_MAX}
                 onChange={(e) => {
                   setTitle(e.target.value);
-                  if (validationErrors.title) {
-                    setValidationErrors((prev) => ({ ...prev, title: "" }));
-                  }
+                  setErrors((x) => ({ ...x, title: undefined }));
                 }}
-                placeholder="e.g. Joint Tech-Debate Gala 2026: AI Ethics & National Policy"
-                className={`w-full h-11 px-3.5 rounded-xl bg-surface-white text-xs text-on-surface placeholder:text-text-muted border transition-all font-medium focus:outline-none focus:ring-2 focus:ring-primary/20 ${
-                  validationErrors.title
-                    ? "border-error focus:border-error"
-                    : "border-border-subtle focus:border-primary"
-                }`}
+                placeholder="e.g. Joint robot show at the Green Week"
+                className={`${inputClass(errors.title)} h-12`}
               />
-              {validationErrors.title && (
-                <span
-                  id="propose-title-error"
-                  role="alert"
-                  className="text-[11px] text-error font-semibold"
-                >
-                  {validationErrors.title}
-                </span>
-              )}
+              {errors.title && <p className="mt-1.5 text-[13px] text-rose-600">{errors.title}</p>}
             </div>
 
-            {/* Field 3: Core Statement & Objectives (Optional Description) */}
-            <div className="flex flex-col gap-1.5">
-              <div className="flex items-center justify-between">
-                <label
-                  htmlFor="propose-description"
-                  className="text-xs font-bold text-on-surface"
-                >
-                  Core Statement &amp; Objectives{" "}
-                  <span className="text-text-muted font-normal text-[11px]">
-                    (Optional)
-                  </span>
-                </label>
-              </div>
+            {/* Details */}
+            <div>
+              <label htmlFor="propose-details" className="block text-[14px] font-semibold text-on-surface mb-1.5">
+                Details <span className="font-normal text-text-muted">(optional)</span>
+              </label>
               <textarea
-                id="propose-description"
+                id="propose-details"
                 rows={4}
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
-                placeholder="Explain the proposed collaborative initiative, joint workshop format, technical judges, co-branding, or venue clearance goals..."
-                className="w-full p-3.5 rounded-xl bg-surface-white text-xs text-on-surface placeholder:text-text-muted border border-border-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all font-normal leading-relaxed resize-y min-h-[90px]"
+                placeholder="What each club would do, when and where."
+                className={`${inputClass(errors.description)} py-3 resize-y leading-relaxed`}
               />
+              {errors.description && <p className="mt-1.5 text-[13px] text-rose-600">{errors.description}</p>}
             </div>
 
-            {/* Field 4: Associated Campus Event (Optional) */}
-            <div className="flex flex-col gap-1.5">
-              <label
-                htmlFor="propose-event"
-                className="text-xs font-bold text-on-surface flex items-center justify-between"
-              >
-                <span className="flex items-center gap-1.5">
-                  <span className="material-symbols-outlined text-primary text-[15px]">
-                    calendar_month
-                  </span>
-                  <span>Link Published Event</span>
-                  <span className="text-text-muted font-normal text-[11px]">
-                    (Optional)
-                  </span>
-                </span>
-                {eligibleEvents.length > 0 && (
-                  <span className="text-[11px] text-text-muted font-normal">
-                    {eligibleEvents.length} upcoming events
-                  </span>
-                )}
+            {/* Event */}
+            <div>
+              <label htmlFor="propose-event" className="block text-[14px] font-semibold text-on-surface mb-1.5">
+                Link one of your events <span className="font-normal text-text-muted">(optional)</span>
               </label>
-
-              {eventsLoading ? (
-                <div className="h-10 px-3 rounded-xl bg-canvas-base border border-border-subtle flex items-center gap-2 text-xs text-text-muted">
-                  <span className="w-3 h-3 border-2 border-primary border-t-transparent rounded-full animate-spin" />
-                  <span>Checking eligible club events...</span>
-                </div>
-              ) : (
-                <div className="relative">
-                  <select
-                    id="propose-event"
-                    value={selectedEventId}
-                    onChange={(e) => setSelectedEventId(e.target.value)}
-                    className="w-full h-11 px-3.5 pr-10 rounded-xl bg-surface-white text-xs font-medium text-on-surface border border-border-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all appearance-none cursor-pointer"
-                  >
-                    <option value="">
-                      No specific event (General joint initiative / alliance)
-                    </option>
-                    {eligibleEvents.map((evt) => (
-                      <option key={evt.id} value={evt.id}>
-                        {evt.title} ({formatDhakaDate(evt.starts_at)})
-                      </option>
-                    ))}
-                  </select>
-                  <span className="material-symbols-outlined text-text-muted text-[20px] absolute right-3 top-2.5 pointer-events-none">
-                    expand_more
-                  </span>
-                </div>
-              )}
-              <span className="text-[11px] text-text-muted">
-                Only published, upcoming events belonging to your own club can be linked.
-              </span>
-
-              {eventsIncomplete && (
-                <p
-                  role="note"
-                  className="text-[11px] text-amber-700 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/50 rounded-xl px-3 py-2 mt-1 flex items-center gap-1.5"
-                >
-                  <span className="material-symbols-outlined text-[15px] shrink-0 text-amber-600">
-                    info
-                  </span>
-                  <span>
-                    Loading limit reached (500 events). Some eligible upcoming events may not be displayed in the dropdown.
-                  </span>
-                </p>
-              )}
+              <select
+                id="propose-event"
+                value={eventId}
+                onChange={(e) => setEventId(e.target.value)}
+                className={`${inputClass(errors.event)} h-12 cursor-pointer`}
+              >
+                <option value="">No event</option>
+                {events.map((ev) => (
+                  <option key={ev.id} value={ev.id}>
+                    {ev.title} · {eventDay(ev.starts_at)}
+                  </option>
+                ))}
+              </select>
+              <p className="mt-1.5 text-[13px] text-text-muted">
+                {events.length ? "Only your published events that haven't ended can be linked." : "You have no published upcoming events to link."}
+              </p>
+              {errors.event && <p className="mt-1.5 text-[13px] text-rose-600">{errors.event}</p>}
             </div>
+
+            {errors.form && <p className="text-[14px] text-rose-600">{errors.form}</p>}
           </div>
 
-          {/* Modal Action Buttons (Fixed at bottom - never clipped on mobile) */}
-          <div className="flex items-center justify-end gap-3 px-6 sm:px-8 py-4 border-t border-border-subtle bg-surface-white shrink-0">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={onClose}
-              className="px-5 py-2.5 rounded-full border border-border-subtle bg-surface-white hover:bg-surface-lavender text-on-surface text-xs font-semibold transition-colors disabled:opacity-50"
-            >
-              Cancel
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || !targetClubSlug || !title.trim()}
-              className="px-6 py-2.5 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-xs hover:shadow-md transition-all flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed active:scale-95"
-            >
-              {submitting ? (
-                <>
-                  <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                  <span>Dispatching Proposal...</span>
-                </>
-              ) : (
-                <>
-                  <span className="material-symbols-outlined text-[16px]">
-                    send
-                  </span>
-                  <span>Submit Proposal</span>
-                </>
-              )}
-            </button>
+          <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-3 px-6 sm:px-8 py-5 border-t border-border-subtle bg-surface-lavender/20">
+            <p className="text-[13px] text-text-muted">{chosen ? `To ${chosen.name}` : " "}</p>
+            <div className="flex gap-2 justify-end">
+              <button
+                type="button"
+                onClick={requestClose}
+                disabled={sending}
+                className="h-11 px-5 rounded-full bg-surface-lavender text-on-surface text-[14px] font-semibold hover:bg-surface-variant transition-colors disabled:opacity-60"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={sending}
+                className="inline-flex items-center gap-1.5 h-11 px-6 rounded-full bg-primary text-white text-[14px] font-bold hover:bg-primary-hover transition-colors disabled:opacity-60"
+              >
+                <span className="material-symbols-outlined text-[18px]">send</span>
+                {sending ? "Sending…" : "Send request"}
+              </button>
+            </div>
           </div>
         </form>
       </div>
+
+      {askDiscard && (
+        <div onClick={(e) => e.stopPropagation()}>
+          <ConfirmDialog
+            icon="warning"
+            title="Discard this request?"
+            body="What you wrote will be lost."
+            confirmLabel="Discard"
+            cancelLabel="Keep writing"
+            onConfirm={onClose}
+            onCancel={() => setAskDiscard(false)}
+          />
+        </div>
+      )}
     </div>
   );
 }
+
+ProposeCollaborationModal.propTypes = {
+  clubs: PropTypes.array.isRequired,
+  myClubSlug: PropTypes.string,
+  waitingWith: PropTypes.instanceOf(Set).isRequired,
+  events: PropTypes.array.isRequired,
+  onClose: PropTypes.func.isRequired,
+  onSent: PropTypes.func.isRequired,
+};
