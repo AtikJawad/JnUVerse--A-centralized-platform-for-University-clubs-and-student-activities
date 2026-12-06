@@ -179,8 +179,10 @@ try {
     check(J, "Members page lists approved members", members.results.every((m) => t.includes(m.name)), `${members.count} members`);
 
     const my = await apiGet("/api/analytics/my-club/", operator.access);
-    await open("/operator/analytics", "Your club's performance");
-    check(J, "Analytics: events launched matches the report", (await numberAfter("Events launched")) === String(my.summary.events_launched), `${my.summary.events_launched}`);
+    await open("/operator/analytics", "How your club compares");
+    // the Events card: its number, then the caption "N ended · M cancelled" (screen 27)
+    const eventsCard = (await text()).match(/Events\s*\n\s*([\d,]+)\s*\n\s*[\d,]+ ended/i);
+    check(J, "Analytics: events matches the report", eventsCard?.[1] === String(my.summary.events_launched), `${my.summary.events_launched}`);
     if (my.best_rated_event) check(J, "Analytics: best-rated event shown", (await text()).includes(my.best_rated_event.title), my.best_rated_event.title);
 
     const ended = my.events.find((e) => e.is_completed && e.registered > 0);

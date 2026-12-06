@@ -187,7 +187,10 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 12. Analytics and activity
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 12.1 | Robotics operator → Analytics → presets and a custom range; From later than To | Both reports update; error for reversed dates; page dims while loading | |
+| 12.1 | Robotics operator → Analytics → presets and a custom range; From later than To | Both sections update; the line under the filter says which events are counted; error for reversed dates; page dims while loading | |
+| 12.1b | Analytics: the four cards (Events, Registrations, Attendance, Rating); **Registered and attended by month** (Chart / Table); hover a month | Plain words (no "Report 5/3", "Fill rate", "Upcoming / ongoing"); grouped columns with a tooltip per month and the note that attendance only counts ended events | |
+| 12.1c | Analytics: **Download CSV**; at phone width the events list | CSV: event, date, status, registered, seats, seats filled %, attended, attendance %, rating, ratings; on a phone each event is a small card, nothing cut off | |
+| 12.1d | How your club compares: switch Registrations / Attendance / Rating | Each club with its hand-drawn logo, yours marked "(you)"; the line "You're 1st of 6 clubs for registrations." changes with the switch | |
 | 12.2 | After step 8.5, check My Club attendance and the Arduino Basics Bootcamp event report | Attendance figures and response rate changed accordingly | |
 | 12.3 | Chart / Table switch, hover and Tab through bars | Same numbers in both views; tooltips on hover and focus | |
 | 12.4 | Anik → Activity | Score in the middle of the ring = clubs joined + events attended + ratings given; attendance rate ≤ 100 % | |

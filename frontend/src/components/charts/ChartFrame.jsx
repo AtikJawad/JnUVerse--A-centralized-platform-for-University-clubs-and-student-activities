@@ -18,27 +18,27 @@ export default function ChartFrame({ title, subtitle, legend, table, children })
   const [view, setView] = useState("chart");
 
   return (
-    <section className="bg-surface-white border border-slate-200/60 rounded-xl p-5 sm:p-6 flex flex-col gap-4">
+    <section className="bg-surface-white rounded-3xl shadow-[0_4px_24px_rgba(43,52,185,0.04)] p-5 sm:p-6 flex flex-col gap-4 min-w-0">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex flex-col gap-0.5">
-          <h3 className="text-[15px] font-semibold tracking-tight" style={{ color: TEXT_PRIMARY }}>
+          <h3 className="text-[17px] font-bold tracking-tight" style={{ color: TEXT_PRIMARY }}>
             {title}
           </h3>
           {subtitle && (
-            <p className="text-[12px]" style={{ color: TEXT_SECONDARY }}>
+            <p className="text-[13px]" style={{ color: TEXT_SECONDARY }}>
               {subtitle}
             </p>
           )}
         </div>
-        <div className="inline-flex p-0.5 rounded-lg bg-slate-100" role="group" aria-label={`${title} view`}>
+        <div className="inline-flex p-1 rounded-full bg-surface-lavender/70" role="group" aria-label={`${title} view`}>
           {["chart", "table"].map((v) => (
             <button
               key={v}
               type="button"
               onClick={() => setView(v)}
               aria-pressed={view === v}
-              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold capitalize transition-colors ${
-                view === v ? "bg-surface-white text-on-surface shadow-sm" : "text-slate-500 hover:text-slate-800"
+              className={`h-8 px-3.5 rounded-full text-[13px] font-semibold capitalize transition-colors ${
+                view === v ? "bg-surface-white text-primary shadow-sm hover:bg-surface-lavender" : "text-on-surface-variant hover:text-primary hover:bg-surface-white/60"
               }`}
             >
               {v}
@@ -50,7 +50,7 @@ export default function ChartFrame({ title, subtitle, legend, table, children })
       {legend && legend.length >= 2 && view === "chart" && (
         <ul className="flex flex-wrap items-center gap-4" aria-label="Legend">
           {legend.map((item) => (
-            <li key={item.label} className="flex items-center gap-1.5 text-[12px]" style={{ color: TEXT_SECONDARY }}>
+            <li key={item.label} className="flex items-center gap-1.5 text-[13px]" style={{ color: TEXT_SECONDARY }}>
               {item.shape === "line" ? (
                 <span className="w-3.5 h-0.5 rounded-full" style={{ backgroundColor: item.color }} />
               ) : (
@@ -66,10 +66,10 @@ export default function ChartFrame({ title, subtitle, legend, table, children })
         children
       ) : (
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-[12px]">
+          <table className="w-full text-left border-collapse text-[13px]">
             <caption className="sr-only">{title}</caption>
             <thead>
-              <tr className="border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr className="border-b border-slate-200 text-[12px] uppercase tracking-wider text-text-muted">
                 {table.columns.map((c) => (
                   <th key={c.key} scope="col" className={`py-2 px-2 font-medium ${c.align === "right" ? "text-right" : ""}`}>
                     {c.label}

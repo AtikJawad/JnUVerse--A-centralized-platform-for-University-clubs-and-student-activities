@@ -9,7 +9,8 @@ import { DEEMPHASIS, GRID, SERIES, TEXT_PRIMARY, TEXT_SECONDARY } from "./chartT
  * rest use the de-emphasis gray. Bars are 16px (≤ 24px cap), square at the baseline with a 4px rounded
  * data end, value at the tip in text tokens. Every bar is keyboard-focusable and shows a tooltip.
  *
- * @param {Array<{key: string, label: string, value: number, display?: string, highlight?: boolean, detail?: string}>} data
+ * @param {Array<{key: string, label: string, value: number, display?: string, highlight?: boolean, detail?: string, leading?: React.ReactNode}>} data
+ *   `leading` (e.g. the club's logo, screen 27) is drawn before the label
  * @param {number} [max] - Scale maximum (defaults to the largest value; 100 for percentages)
  * @param {(v: number) => string} [format] - Value formatter for labels and tooltips
  * @param {boolean} [emphasis] - Highlight rows with `highlight: true`, gray the others
@@ -45,13 +46,16 @@ export default function BarChart({ data, max, format = (v) => String(v), emphasi
         const pct = Math.max(0, Math.min(100, ((d.value || 0) / scaleMax) * 100));
         const color = emphasis && !d.highlight ? DEEMPHASIS : SERIES[0];
         return (
-          <div key={d.key} className="grid grid-cols-[minmax(0,9rem)_1fr] sm:grid-cols-[minmax(0,12rem)_1fr] items-center gap-3">
-            <span
-              className={`text-[12px] truncate ${d.highlight ? "font-semibold" : ""}`}
-              style={{ color: d.highlight ? TEXT_PRIMARY : TEXT_SECONDARY }}
-              title={d.label}
-            >
-              {d.label}
+          <div key={d.key} className="grid grid-cols-[minmax(0,9.5rem)_1fr] sm:grid-cols-[minmax(0,14rem)_1fr] lg:grid-cols-[minmax(0,18rem)_1fr] items-center gap-3">
+            <span className="flex items-center gap-2 min-w-0">
+              {d.leading}
+              <span
+                className={`text-[13px] truncate ${d.highlight ? "font-bold" : ""}`}
+                style={{ color: d.highlight ? TEXT_PRIMARY : TEXT_SECONDARY }}
+                title={d.label}
+              >
+                {d.label}
+              </span>
             </span>
             <div
               className="flex items-center gap-2 min-w-0 outline-none focus-visible:bg-surface-lavender/60 py-1"
@@ -66,7 +70,7 @@ export default function BarChart({ data, max, format = (v) => String(v), emphasi
                 className="h-4 rounded-r-[4px] transition-opacity hover:opacity-85"
                 style={{ width: `${pct}%`, minWidth: d.value > 0 ? 2 : 0, backgroundColor: color }}
               />
-              <span className="text-[12px] font-semibold tabular-nums shrink-0" style={{ color: TEXT_PRIMARY }}>
+              <span className="text-[13px] font-semibold tabular-nums shrink-0" style={{ color: TEXT_PRIMARY }}>
                 {d.display ?? format(d.value)}
               </span>
             </div>

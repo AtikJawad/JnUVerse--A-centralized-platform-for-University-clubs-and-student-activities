@@ -3,9 +3,11 @@
  *
  * Launches the installed Google Chrome headless with a throwaway profile and exposes a few page
  * helpers used by the Week 9 test scripts (screenshots, DOM text, localStorage, viewport).
+ * The profile (about 30 MB each) is deleted on close() and, as a fallback, when the script exits:
+ * before Week 10 it was never removed, and hundreds of runs filled the disk (Anik's Mac, 2026-12-06).
  */
 import { spawn } from "node:child_process";
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -19,6 +21,18 @@ export async function launchChrome({ port = 9333 } = {}) {
     ["--headless=new", "--disable-gpu", "--hide-scrollbars", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "about:blank"],
     { stdio: "ignore" }
   );
+  const removeProfile = () => {
+    try {
+      rmSync(profile, { recursive: true, force: true });
+    } catch {
+      /* already gone */
+    }
+  };
+  // fallback: a script that crashes or is stopped still removes its profile
+  process.once("exit", () => {
+    proc.kill();
+    removeProfile();
+  });
   let targets = [];
   for (let i = 0; i < 50 && !targets.length; i++) {
     await sleep(200);
@@ -128,6 +142,9 @@ export async function launchChrome({ port = 9333 } = {}) {
     }
     ws.close();
     proc.kill();
+    // wait for Chrome to let go of its files, then delete the throwaway profile
+    await Promise.race([new Promise((r) => proc.once("exit", r)), sleep(3000)]);
+    removeProfile();
   };
 
   return { page, close };
