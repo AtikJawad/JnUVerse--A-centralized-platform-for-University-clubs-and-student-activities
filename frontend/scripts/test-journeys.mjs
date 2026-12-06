@@ -188,7 +188,7 @@ try {
     const ended = my.events.find((e) => e.is_completed && e.registered > 0);
     if (ended) {
       const dept = await apiGet(`/api/analytics/events/${ended.id}/department-participation/`, operator.access);
-      await open(`/operator/events/${ended.id}/analytics`, "Department-wise participation");
+      await open(`/operator/events/${ended.id}/analytics`, "Who came");
       t = await text();
       check(J, "Event report: departments match the API", dept.departments.every((d) => t.includes(d.department)), dept.departments.map((d) => d.department).join(", "));
       check(J, "Event report: registered total matches", (await numberAfter("Registered")) === String(dept.totals.registered), `${dept.totals.registered}`);

@@ -605,7 +605,12 @@ export default function OperatorEventAttendees() {
                 label="Seats left"
                 value={seatsLeft == null ? "Unlimited" : seatsLeft}
                 caption={
-                  seatsLeft == null
+                  // registration closes when the event starts (backend); ended / cancelled events take no one
+                  event.status === "cancelled"
+                    ? "Event cancelled"
+                    : started
+                      ? "Registration closed"
+                      : seatsLeft == null
                     ? "Anyone can register"
                     : seatsLeft === 0
                       ? "The event is full"
