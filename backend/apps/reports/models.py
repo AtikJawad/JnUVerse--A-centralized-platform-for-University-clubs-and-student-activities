@@ -42,3 +42,8 @@ class ContentReport(models.Model):
             models.UniqueConstraint(fields=["reporter", "event"], condition=Q(event__isnull=False), name="report_once_per_event"),
         ]
         indexes = [models.Index(fields=["status", "-created_at"])]
+
+    def __str__(self):
+        # e.g. "Spam report on Cultural Forum" (shown in the admin, walkthrough screen 30)
+        target = self.club.name if self.club_id else (self.event.title if self.event_id else "nothing")
+        return f"{self.get_reason_display()} report on {target}"

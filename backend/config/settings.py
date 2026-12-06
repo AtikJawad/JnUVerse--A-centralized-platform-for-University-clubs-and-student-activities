@@ -237,6 +237,10 @@ CSRF_TRUSTED_ORIGINS = env_list(
     default="",
 )
 
+# The website, for "Open on the website" links in the admin (walkthrough screen 30). Defaults to the first
+# CORS origin, which is the website in every environment; set FRONTEND_URL to override.
+FRONTEND_URL = env("FRONTEND_URL", CORS_ALLOWED_ORIGINS[0] if CORS_ALLOWED_ORIGINS else "http://localhost:5173").rstrip("/")
+
 SIMPLE_JWT = {
     "ACCESS_TOKEN_LIFETIME": timedelta(minutes=30),
     "REFRESH_TOKEN_LIFETIME": timedelta(days=7),

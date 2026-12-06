@@ -15,6 +15,11 @@ from django.urls import include, path
 
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView
 
+# JnUVerse branding for the Django admin (walkthrough screen 30)
+admin.site.site_header = "JnUVerse admin"
+admin.site.site_title = "JnUVerse admin"
+admin.site.index_title = "Platform team"
+
 def health_check(request):
     return JsonResponse({"status": "ok", "project": "JnUVerse backend"})
 

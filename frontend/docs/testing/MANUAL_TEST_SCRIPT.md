@@ -183,6 +183,9 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 11.5 | Anik → flag icon (My Reports) | Sports Club report with steps Received ✔ → **Under review** → Decision, "Sent … / Updated …" dates; "How reports work" and "What the statuses mean" cards; no count tiles or REP codes | |
 | 11.6 | Rakib → My Reports; Sadia → My Reports | Rakib: last step green **Resolved**; Sadia: last step grey **Dismissed** (her new report from 11.1 is listed as Received) | |
 | 11.7 | My Reports at phone width (375 px) | One card per report, nothing cut off, no sideways scrolling | |
+| 11.8 | Platform team: `/admin/` on the backend (local admin account) → Content reports | "JnUVerse admin"; each report reads like "Spam report on Cultural Forum" with Reported, Reported by, Sent, Updated; search works; no "Add content report" | |
+| 11.9 | Open Sadia's report, change Status to **Under review**, Save; then select two reports → Action "Mark selected reports as resolved" → Go | Only Status is editable; the list shows the new status and an Updated date; Sadia's My Reports shows the new step and "Updated …" | |
+| 11.10 | Admin → Events / Collaboration requests / Event ratings; Users → a student | The three sections open read-only (no Add, no Save); ratings show no student; the user page shows the password hashed with **Reset password** | |
 
 ## 12. Analytics and activity
 | # | Step | Expected | Result |
