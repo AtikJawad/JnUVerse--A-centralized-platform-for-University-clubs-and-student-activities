@@ -56,6 +56,14 @@ It prints "Local demo ready". This imports the sample student records, creates t
 
 ---
 
+### Step 6b. Or: a realistic copy of the showcase data (optional)
+
+The live demo uses the showcase data (six clubs, 19 students, three months of activity, logos and banners). To get the same on your machine, on the **local** database only:
+```
+python manage.py seed_showcase --fresh --settings=config.settings_local
+```
+The password for every showcase account comes from `--password` or the `SHOWCASE_PASSWORD` environment variable (ask Anik; it is never written in the repo). It is also the backup if the live site is down on demo day (`DEMO_RUNBOOK.md`).
+
 ## Part B. Every time you want to test
 
 ### Terminal 1, backend

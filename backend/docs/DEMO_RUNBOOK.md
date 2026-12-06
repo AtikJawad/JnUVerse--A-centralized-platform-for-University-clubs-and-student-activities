@@ -1,68 +1,54 @@
 # JnUVerse Live Demo Runbook
 
-Names below come from the demo seed command. Exact numbers and dates depend on when you seed, so **rehearse after re-seeding** and trust what you see on screen over this page.
+For the showcase demo on the live site, using the **showcase data** (`seed_showcase`: six clubs, 19 students plus two left unregistered, three months of activity). The step-by-step script and the logins are kept privately by Anik (`docs/showcase/DEMO_SCRIPT.md` and `DEMO_ACCOUNTS.md`, not in the repo); ask him for them. This page has no passwords on purpose: the repo is public.
 
 ## 1. Before the demo
 
-**The day before, then again one hour before.** From `backend/`, with the production `.env`:
+**Reload the showcase data 1–2 days before** (Anik decides, from `backend/` with the production `.env`):
 ```
-python manage.py seed_demo_events --reset --allow-remote
-python manage.py seed_demo_events --allow-remote
+python manage.py seed_showcase --fresh --allow-remote
 ```
-This only touches `[DEMO]` data. Dates are relative to the moment you run it, so run it again if the demo is more than a few days later.
+It removes the showcase data and loads it again, with dates relative to the moment it runs:
+- the Arduino Basics Bootcamp ended the day before (students can rate it for 7 days after it ends);
+- the Introduction to ROS Seminar started an hour before (attendance can be marked; "Happening now" only shows for 2 hours, so load about an hour before if that should be visible);
+- the Robo Soccer Challenge has 18 of 19 seats taken (the last seat is taken live).
+
+**Platform team account for `/admin/`** (only with Anik's and Atik's go-ahead; the showcase data has none):
+```
+DJANGO_SUPERUSER_PASSWORD='<strong password>' python manage.py createsuperuser --noinput --email <team email>
+```
 
 **Wake the server.** Open `https://jnuverse-a-centralized-platform-for.onrender.com/api/health/` two minutes before starting. The first request after idle can take up to a minute.
 
-**Open the app** at `https://jnuverse.vercel.app` (preview URLs will not work: CORS only allows this domain).
+**Open the app** at `https://jnuverse.vercel.app` only (preview URLs will not work: CORS only allows this domain).
 
-## 2. Logins
-| Who | Login | Password |
+**Three windows:** a normal window (visitor, then student), a private window (club operator), a second browser on the backend's `/admin/` (platform team). All logged out, zoom 100 %.
+
+## 2. The demo (about 15 minutes)
+
+| Part | Who | What it shows |
 |---|---|---|
-| Student 1 to 5 | `demo1@demo.jnuverse.test` … `demo5@demo.jnuverse.test` | `Demo-Pass-12345` |
-| Club operators (Robotics, Debate, Photography, Cultural Forum, Sports) | `democlub1@demo.jnuverse.test` … `democlub5@demo.jnuverse.test` | `Demo-Pass-12345` |
-| Research Society operator | `club1@example.com` | `Str0ng-Pass-123` |
-| New student registration | any ID and email listed in `backend/data/student_records_sample.csv` | choose one |
+| A | Visitor | Home, Explore Clubs, a club page, Events |
+| B | New student | Registration with the student ID and university email check; choosing interests |
+| C | Student | Dashboard, rating an ended event, following a club, asking to join, taking the last seat, notifications, My Activity (report 4) |
+| D | Club operator | Approving and rejecting join requests, publishing a draft (the student's notification arrives), marking attendance, a members-only notice, accepting a collaboration |
+| E | Club operator | Analytics (reports 5 and 3) and one event's report (reports 1 and 2) |
+| F | New club | Registering a club and its first sign-in with the get-started checklist |
+| G | Student + platform team | Reporting an event, reviewing it in `/admin/`, the student seeing "Under review" |
 
-On the **local stack** every account uses `Str0ng-Pass-123`.
+Several records are kept untouched in the showcase data so these steps can be done live (one unregistered student, two waiting join requests, a draft event, a waiting collaboration, an unrated event). Do not use them before the demo.
 
-## 3. Walk-through (about 12 minutes)
+## 3. If something goes wrong
 
-**A. Visitor, no login (1 min)**
-Explore Clubs and Events as a visitor. Point out search and that private pages are protected.
-
-**B. Student journey: demo1 (3 min)**
-1. Log in as demo1. Show the dashboard: upcoming events, events waiting for a rating, suggested clubs, notifications bell.
-2. Open **[DEMO] Rated Workshop** and give it a rating (rating only, no text).
-3. Open an upcoming event and register. Show the remaining capacity drop.
-4. Log in as demo5. Follow a suggested club and request membership: status becomes **Pending**.
-
-**C. Operator journey: democlub1, Robotics Club (4 min)**
-1. Log in as democlub1. Show the dashboard and any **pending membership request** (create one first as a student if none exists).
-2. Approve it. Show that the member list has student ID, name, department and batch but **no email**.
-3. Create an event, publish it, and show demo1's notification bell receive it.
-4. Open **Attendance** on an event that has started and mark who attended.
-5. Open **Collaborations**: accept a pending request if one exists (send one from another club's operator beforehand); show the accepted partner.
-6. Upload a club logo and an event banner (use a small JPEG or PNG under 2 MB). Show it appears on the club page.
-
-**D. Analytical reports: democlub1 (3 min)**
-1. **Department participation** and **Post-event rating** for *Rated Workshop* (an ended event with attendance marked).
-2. **Club vs club**: all clubs side by side (events launched, registration rate, attendance, rating).
-3. **My club report**: monthly trend and per-event table (attendance, ratings, monthly trend).
-4. As demo1: **Student activity** report (clubs joined, events attended, ratings given, activity score).
-
-**E. Safety talking points (1 min)**
-- Two roles only; operators cannot act on another club's data (try it: you get "forbidden").
-- Rate limiting: repeated wrong logins return "too many attempts" for about a minute.
-- Content reporting: as demo1, report a club; reports are stored for review in Django admin.
-
-## 4. If something goes wrong
 | Symptom | Fix |
 |---|---|
 | Page spins for a long time at the start | Render is waking up; wait up to a minute, or open `/api/health/` first. |
-| Dashboards show 0 upcoming or 0 to rate | Demo dates expired. Re-seed (section 1). |
-| "Too many attempts, try again in a minute" | The login rate limit; wait about a minute. |
+| "Too many attempts. Please wait N seconds" | The sign-in limit (10 per minute per account); wait, use another window meanwhile. |
+| A live step was already done (seat taken, request answered) | Someone used the site after the reload: say what would happen and move on, then reload again before the next run. |
+| Nothing to rate, or the ROS seminar not started yet | The data is older or newer than planned; reload (section 1). |
 | Images do not load | Check Render has `USE_SUPABASE_STORAGE=True` and the `SUPABASE_*` variables, and the bucket is public. |
-| Data looks changed after rehearsal | Rehearsal writes (ratings, approvals, uploads) persist; re-seed to restore. |
+| The live site is down | Use the local copy: `LOCAL_TEST_STACK.md`, then `seed_showcase --fresh --settings=config.settings_local`. |
 
-## 5. After the demo
-Re-seed to restore the original demo data. Any real accounts you created (for example a student you registered live) stay in the database.
+## 4. After the demo
+
+Rehearsals and the demo write to the database (registrations, ratings, approvals, a new club, a report). Reload with `seed_showcase --fresh --allow-remote` to restore the showcase data; accounts made outside the showcase data stay: the platform team account, and **a club registered live** (club names must be unique, so a rehearsal should use a different club name than the demo, or delete that club in `/admin/` afterwards). A student registered live from the showcase list (e.g. Tahmida) is removed by the reload and can register again.
