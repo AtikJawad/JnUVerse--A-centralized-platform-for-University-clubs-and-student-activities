@@ -69,6 +69,11 @@ The frontend keeps automated checks read-only. Known writes so far (all on `[DEM
   - **Covers:** after Render deployed `71273ff`, `seed_showcase --allow-remote` (no reset) attached the 6 club cover photos (uploaded to the Supabase bucket). All other counts were unchanged.
   - **Interests:** the same run gave Anik's account the Sports and Environment interests from `students.csv`.
   - **Checked:** 6/6 covers open; live `test:journeys` 26/26, `test:resilience` 9/9, `audit:roles` 120/120.
+- **2026-12-06, showcase Phase 7: live reload for the demo (Anik's go-ahead; demo planned Tue, Dec 8):**
+  - **Run:** `seed_showcase --fresh --allow-remote` from Anik's Mac (production `.env`), after a `--dry-run` with the same counts. It removed the showcase data (6 clubs, 20 events, 25 accounts) and loaded it again: 6 clubs, 20 events, 19 student and 6 operator accounts, 128 registrations, 44 ratings, 9 notices, 156 notifications, 4 collaborations, 4 reports. About 2 minutes.
+  - **Brings to the live site:** the hand-drawn club logos (uploaded to the Supabase bucket; the old files deleted), the gender-matched profile pictures, report dates, and notices that no longer look "Edited".
+  - **Not touched:** accounts outside the showcase data. No admin account was created in this run.
+  - **Checked (read-only):** Robo Soccer 18/19, Drone Building Session a draft, Nusrat and Sumaiya waiting at Robotics, Green Earth's collaboration pending, ROS attendance unmarked, Anik has not rated Arduino, followed Sports or asked to join Green Earth, Tahmida has no account; new logos and pictures shown on https://jnuverse.vercel.app.
 
 ---
 
