@@ -14,7 +14,7 @@ import { WHITE_TILE } from "../utils/iconTile";
  * Download CSV; "Ratings": the average, how many rated, the response, the rating window and the spread of
  * ratings. Before the event ends one card says when the report opens. Dashboard-style cards, plain words.
  * Data: GET /api/events/:id/, GET /api/analytics/events/:id/department-participation/ (409 until a
- * published event has ended), GET /api/analytics/events/:id/post-event-rating/ (409 unless published).
+ * published event has ended), GET /api/analytics/events/:id/ratings/ (409 unless published).
  * Backend rules: any registered student may rate 1–5 during the 7 days after the event ends; operators
  * only ever see totals.
  */

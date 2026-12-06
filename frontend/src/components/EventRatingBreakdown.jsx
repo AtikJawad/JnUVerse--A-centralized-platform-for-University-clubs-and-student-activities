@@ -12,7 +12,7 @@ import { WHITE_TILE } from "../utils/iconTile";
  * Same look as the event report's Ratings: the donut ring Anik chose (average in the middle, a count and
  * share per star level beside it), one plain privacy line and a link to the full report. No jargon
  * ("Auditorium Consensus", "Rating Tier", "Audience Share", "Strict Privacy Safeguard") and no Refresh.
- * Data: GET /api/events/:id/ratings/summary/ (average, count, breakdown "1".."5"; operator of the club only,
+ * Data: GET /api/events/:id/rating-summary/ (average, count, breakdown "1".."5"; operator of the club only,
  * never individual ratings).
  */
 export default function EventRatingBreakdown({ eventId, eventTitle = "Event", onClose }) {
