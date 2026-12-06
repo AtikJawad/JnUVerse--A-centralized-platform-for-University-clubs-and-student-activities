@@ -60,7 +60,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 | 1.0 | Open https://jnuverse.vercel.app while logged out | Public home page: "Your campus life, all in one place." with Explore clubs / Join JnUVerse and three pills (Follow clubs, Register for events, Verified JnU students), popular clubs (one-sentence description), upcoming events, "How JnUVerse works." with a student card and a club operator card; no "Student Portal" pill in the navbar; "Overview" is highlighted | |
 | 1.0b | On the login page, click "Just looking? Browse clubs and events" | Back on the public home page | |
 | 1.1 | Open `/clubs`, search "Robotics"; then try each category chip (on a phone too) | Robotics card shown; navbar shows only Overview, Explore Clubs, Events, plus Sign In and Join. Cards show no "@handle" or "Verified" badge; on a phone all chips are visible (they wrap) | |
-| 1.2 | Open a club, then an event | Club page: category at the top, no "Verified" or "@handle", an "Upcoming events" list (on a phone the Follow / Request Membership card comes first); event says log in to register; no Report button | |
+| 1.2 | Open a club, then an event | Club page: category at the top, no "Verified" or "@handle", an "Upcoming events" list (on a phone the Follow / Request to join card comes first); event says log in to register; no Report button | |
 | 1.3 | Open `/does-not-exist` | "We couldn't find that page." with the path, "Back to home", "Explore clubs" and "Events"; footer at the bottom | |
 | 1.4 | Open `/operator/analytics` | Redirected to the **login page** (one login for students and operators); after signing in as the Robotics operator you return to Analytics | |
 | 1.5 | Log in with a wrong password | "Sign-in failed — The student ID, email or password is not correct…" | |
@@ -85,12 +85,12 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 |:---:|---|---|:---:|
 | 3.1 | Sadia: Follow the suggested club (Photography Society) on the dashboard | Button becomes "Following"; after reloading, the club appears in "Your communities." as a card with a "Following" chip and its next event | |
 | 3.2 | Sadia: **Join** Photography Society | "Request sent. Photography Society will review it."; the card shows "Request pending"; the operator of that club sees the request | |
-| 3.3 | Sadia: club page → **Withdraw request** | A JnUVerse popup "Withdraw your request?" (Cancel closes it); after confirming: "Your request was withdrawn." and back to "Request Membership" | |
+| 3.3 | Sadia: club page → **Withdraw request** | A JnUVerse popup "Withdraw your request?" (Cancel closes it); after confirming: "Your request was withdrawn." and back to "Request to join" | |
 | 3.3b | Sadia: hover over **Following**, then click it | It turns red and reads "Unfollow"; a popup asks "Unfollow …? Are you sure you want to unfollow?"; Cancel keeps following, Unfollow stops it. Same on Explore Clubs | |
 | 3.3c | Sadia → Explore Clubs | A banner hero; moving the mouse near the category tiles pulls them toward it (wide screen). "Picked for you" shows a club she doesn't follow or belong to, with "Shares your interests: …"; cards that share an interest say "Matches your interests"; no "Running a club at JnU?" strip; footer at the bottom | |
 | 3.3d | Sadia → Explore Clubs: Show **Following**, then **My clubs**, then **All** | Only followed clubs, then only clubs she's a member of (or a friendly "You don't follow any clubs yet" / "You're not a member of any club yet"), then all again | |
 | 3.3e | Sadia → the picked club's **Request to join** → Send request | Popup "Ask to join …?"; toast "Request sent"; the button becomes "Request pending" and My Clubs lists the request (withdraw it there) | |
-| 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request Membership | |
+| 3.4 | Shakil: Robotics & Automation Club page | Note "Your previous membership request was not approved…" + Request to join | |
 | 3.5 | Nafis: Sports Club page | Note "You were removed from this club…" | |
 | 3.6b | Anik: **My Clubs** | A hero banner with the text centred and club-type icons floating behind it; cards without "Verified" or "@handle"; buttons View Club + Leave club / Withdraw request / Request to join; unfollow asks first; each action shows a toast | |
 | 3.6 | Anik: Photography Society → **Leave Club** | Popup "Leave Photography Society?"; after confirming: "You left Photography Society."; My Clubs no longer lists it as joined | |
@@ -158,7 +158,7 @@ Mark each step ✅ / ❌. For every ❌ write what you saw (and a screenshot) in
 ## 9. Club profile (operator)
 | # | Step | Expected | Result |
 |:---:|---|---|:---:|
-| 9.1 | Navbar club logo → club page → Edit Profile | No "Club Status" card; the form starts with one line on saving ("Photos save as soon as you pick them…"), then Logo and Cover photo (no Editable / Public pills); the Student View preview shows Follow / Request Membership greyed with "Preview: … work for students only" and they cannot be clicked; on a phone the About card and form come before the preview | |
+| 9.1 | Navbar club logo → club page → Edit Profile | No "Club Status" card; the form starts with one line on saving ("Photos save as soon as you pick them…"), then Logo and Cover photo (no Editable / Public pills); the Student View preview shows Follow / Request to join greyed with "Preview: … work for students only" and they cannot be clicked; on a phone the About card and form come before the preview | |
 | 9.2 | Upload logo (drag & drop and click), replace, remove | Preview updates; logo on cards, profile, navbar avatar | |
 | 9.3 | Logo > 2 MB / not an image | Error message; nothing saved | |
 | 9.3b | Edit Profile → Cover Photo: upload, replace, remove (and a file > 5 MB) | Cover shows on the club card, Explore Clubs featured panel and home page; error for the large file | |

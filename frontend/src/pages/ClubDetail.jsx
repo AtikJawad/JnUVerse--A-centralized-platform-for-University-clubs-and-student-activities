@@ -1348,7 +1348,7 @@ export default function ClubDetail() {
                           </span>
                           <span className="w-full py-2.5 px-4 rounded-full bg-primary text-white text-xs font-bold flex items-center justify-center gap-1.5 opacity-70 select-none">
                             <span className="material-symbols-outlined text-[16px]">person_add</span>
-                            Request Membership
+                            Request to join
                           </span>
                           <p className="flex items-center gap-1.5 text-[11px] text-text-muted px-1">
                             <span className="material-symbols-outlined text-[15px]">visibility</span>
@@ -1431,7 +1431,7 @@ export default function ClubDetail() {
                             className="w-full py-2.5 px-4 rounded-full bg-primary hover:bg-primary-hover text-white text-xs font-bold shadow-sm transition-all flex items-center justify-center gap-1.5"
                           >
                             <span className="material-symbols-outlined text-[16px]">person_add</span>
-                            <span>{membershipLoading ? "Submitting..." : "Request Membership"}</span>
+                            <span>{membershipLoading ? "Sending..." : "Request to join"}</span>
                           </button>
                           </>
                         )}
