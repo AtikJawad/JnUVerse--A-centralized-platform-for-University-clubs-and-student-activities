@@ -219,6 +219,9 @@ export default function OperatorDashboard() {
   const [rejectTarget, setRejectTarget] = useState(null);
   const [notices, setNotices] = useState([]); // latest club notices, for the hero ribbon
   const [eventTotal, setEventTotal] = useState(null); // every event the club made (get-started checklist)
+  // the checklist waits for both extra requests, so a set-up club never sees it flash while they load
+  const [noticesReady, setNoticesReady] = useState(false);
+  const [eventsReady, setEventsReady] = useState(false);
 
   const loadAll = useCallback(async () => {
     if (!slug) {
@@ -241,11 +244,13 @@ export default function OperatorDashboard() {
       noticesAPI
         .getAll({ mine: true, page_size: 10 })
         .then((res) => setNotices(res.data?.results || []))
-        .catch(() => setNotices([]));
+        .catch(() => setNotices([]))
+        .finally(() => setNoticesReady(true));
       eventsAPI
         .getAll({ mine: true, page_size: 1 })
         .then((res) => setEventTotal(res.data?.count ?? (res.data?.results || []).length))
-        .catch(() => setEventTotal(null));
+        .catch(() => setEventTotal(null))
+        .finally(() => setEventsReady(true));
     } catch (err) {
       setError(extractErrorMessage(err, "Failed to load your club dashboard."));
     } finally {
@@ -314,7 +319,7 @@ export default function OperatorDashboard() {
       ]
     : [];
   // a club that has set nothing up yet is here for the first time
-  const firstVisit = club && eventTotal === 0 && setupSteps.every((st) => !st.done);
+  const firstVisit = club && noticesReady && eventTotal === 0 && setupSteps.every((st) => !st.done);
   const pendingCount = counts.pending_membership_requests ?? requests.length;
   const nextEvent = dashboard?.next_events?.[0];
 
@@ -513,7 +518,7 @@ export default function OperatorDashboard() {
 
           {!loading && !error && dashboard && (
             <>
-              <GetStarted steps={setupSteps} />
+              {noticesReady && eventsReady && <GetStarted steps={setupSteps} />}
 
               {/* 2. Four stat cards */}
               <section aria-label="Club numbers" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
