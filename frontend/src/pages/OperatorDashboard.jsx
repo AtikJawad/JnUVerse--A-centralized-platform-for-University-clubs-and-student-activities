@@ -6,9 +6,10 @@ import ClubLogo from "../components/ClubLogo";
 import Avatar from "../components/Avatar";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
-import api, { clubsAPI, dashboardAPI, extractErrorMessage, noticesAPI } from "../services/api";
+import api, { clubsAPI, dashboardAPI, eventsAPI, extractErrorMessage, noticesAPI } from "../services/api";
 import { avatarUrl } from "../utils/avatars";
 import HandIcon from "../components/HandIcon";
+import { WHITE_TILE } from "../utils/iconTile";
 
 /**
  * OperatorDashboard — Week 7 Stage 5, redesigned at walkthrough screen 19 (Anik's choices)
@@ -105,6 +106,78 @@ function ClubRibbon({ items }) {
 }
 
 /** Stat card with a hand-drawn icon on a white tile (walkthrough screen 19 trial). */
+/**
+ * Get-started checklist for a new club (walkthrough screen 31, Anik): six steps that tick themselves from the
+ * real club data, each linking to where it is done, with a small progress ring. Hidden once all are done.
+ */
+function GetStarted({ steps }) {
+  const done = steps.filter((st) => st.done).length;
+  if (done === steps.length) return null;
+  const r = 22;
+  const c = 2 * Math.PI * r;
+  return (
+    <section className={`${CARD} p-6 sm:p-8`} aria-labelledby="get-started-title">
+      <div className="flex items-center gap-4 mb-5">
+        <svg width="56" height="56" viewBox="0 0 56 56" role="img" aria-label={`${done} of ${steps.length} done`} className="shrink-0">
+          <circle cx="28" cy="28" r={r} fill="none" stroke="#E2E4F3" strokeWidth="6" />
+          <circle
+            cx="28"
+            cy="28"
+            r={r}
+            fill="none"
+            stroke="#444ED0"
+            strokeWidth="6"
+            strokeLinecap="round"
+            strokeDasharray={`${(done / steps.length) * c} ${c}`}
+            transform="rotate(-90 28 28)"
+          />
+          <text x="28" y="32" textAnchor="middle" fontSize="13" fontWeight="800" fill="#181A2C">
+            {done}/{steps.length}
+          </text>
+        </svg>
+        <div>
+          <h2 id="get-started-title" className="text-xl font-bold text-on-surface">
+            Get your club ready
+          </h2>
+          <p className="text-[14px] text-text-muted">
+            {done} of {steps.length} done. Students see your logo, cover photo and description first.
+          </p>
+        </div>
+      </div>
+      <ul className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {steps.map((st) => (
+          <li key={st.key}>
+            <Link
+              to={st.to}
+              state={st.state}
+              className={`flex items-center gap-3 p-3.5 rounded-2xl border transition-colors ${
+                st.done
+                  ? "border-emerald-100 bg-emerald-50/60 hover:bg-emerald-50"
+                  : "border-border-subtle hover:border-primary/40 hover:bg-surface-lavender/50"
+              }`}
+            >
+              <span className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${WHITE_TILE} ${st.done ? "text-emerald-600" : st.tone}`}>
+                {st.done ? (
+                  <span className="material-symbols-outlined text-[24px]">check</span>
+                ) : (
+                  <HandIcon name={st.icon} className="w-7 h-7 text-[20px]" />
+                )}
+              </span>
+              <span className="min-w-0">
+                <span className={`block text-[14px] font-bold ${st.done ? "text-emerald-800 line-through decoration-emerald-300" : "text-on-surface"}`}>
+                  {st.title}
+                </span>
+                <span className="block text-[13px] text-text-muted">{st.done ? "Done" : st.hint}</span>
+              </span>
+              {!st.done && <span className="material-symbols-outlined text-[18px] text-primary ml-auto">arrow_forward</span>}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 function StatCard({ stat, icon, iconClass, label, value, caption, to, cta }) {
   return (
     <div className={`${CARD} p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 hover:shadow-[0_14px_36px_-6px_rgba(43,52,185,0.12)] transition-all`}>
@@ -145,6 +218,7 @@ export default function OperatorDashboard() {
   const [toast, setToast] = useState(null); // {type, title, text, image}
   const [rejectTarget, setRejectTarget] = useState(null);
   const [notices, setNotices] = useState([]); // latest club notices, for the hero ribbon
+  const [eventTotal, setEventTotal] = useState(null); // every event the club made (get-started checklist)
 
   const loadAll = useCallback(async () => {
     if (!slug) {
@@ -168,6 +242,10 @@ export default function OperatorDashboard() {
         .getAll({ mine: true, page_size: 10 })
         .then((res) => setNotices(res.data?.results || []))
         .catch(() => setNotices([]));
+      eventsAPI
+        .getAll({ mine: true, page_size: 1 })
+        .then((res) => setEventTotal(res.data?.count ?? (res.data?.results || []).length))
+        .catch(() => setEventTotal(null));
     } catch (err) {
       setError(extractErrorMessage(err, "Failed to load your club dashboard."));
     } finally {
@@ -223,6 +301,20 @@ export default function OperatorDashboard() {
   const clubName = club?.name || dashboard?.club?.name || user?.club?.name || "Your club";
   const publicPath = slug ? `/clubs/${slug}` : "/clubs";
   const EDIT_STATE = { edit: true }; // opens the club page in edit mode
+
+  // Get-started checklist (screen 31): ticks come from the real club data
+  const setupSteps = club
+    ? [
+        { key: "logo", title: "Add a logo", hint: "Shown on every card of your club", icon: "photo_camera", tone: "text-primary-container", done: Boolean(club.logo), to: publicPath, state: EDIT_STATE },
+        { key: "cover", title: "Add a cover photo", hint: "The wide photo on your club page", icon: "palette", tone: "text-secondary", done: Boolean(club.cover), to: publicPath, state: EDIT_STATE },
+        { key: "about", title: "Write a description", hint: "Tell students what your club does", icon: "edit_note", tone: "text-blue-600", done: Boolean((club.description || "").trim()), to: publicPath, state: EDIT_STATE },
+        { key: "interests", title: "Pick interests", hint: "Helps students find your club", icon: "travel_explore", tone: "text-emerald-600", done: (club.interests || []).length > 0, to: publicPath, state: EDIT_STATE },
+        { key: "event", title: "Create your first event", hint: "Start as a draft, publish when ready", icon: "event", tone: "text-amber-600", done: (eventTotal ?? 1) > 0, to: "/operator/events/new" },
+        { key: "notice", title: "Post your first notice", hint: "Say hello to your followers", icon: "campaign", tone: "text-rose-500", done: notices.length > 0, to: "/operator/notices" },
+      ]
+    : [];
+  // a club that has set nothing up yet is here for the first time
+  const firstVisit = club && eventTotal === 0 && setupSteps.every((st) => !st.done);
   const pendingCount = counts.pending_membership_requests ?? requests.length;
   const nextEvent = dashboard?.next_events?.[0];
 
@@ -337,13 +429,15 @@ export default function OperatorDashboard() {
                 </ClubLogo>
               </div>
               <h1 className="text-[28px] leading-9 sm:text-[40px] sm:leading-[48px] lg:text-[48px] lg:leading-[58px] font-bold text-on-surface tracking-tight mb-3">
-                Welcome back,{" "}
+                {firstVisit ? "Welcome to JnUVerse," : "Welcome back,"}{" "}
                 <span className="bg-gradient-to-r from-primary via-primary-container to-secondary bg-clip-text text-transparent">
                   {clubName}.
                 </span>
               </h1>
               <p className="text-[16px] leading-7 text-text-muted max-w-xl mx-auto mb-7">
-                Your members, events and requests, all in one place.
+                {firstVisit
+                  ? "Your club's home on JnUVerse. Start with the steps below."
+                  : "Your members, events and requests, all in one place."}
               </p>
               <div className="flex flex-wrap items-center justify-center gap-3">
                 <Link
@@ -419,6 +513,8 @@ export default function OperatorDashboard() {
 
           {!loading && !error && dashboard && (
             <>
+              <GetStarted steps={setupSteps} />
+
               {/* 2. Four stat cards */}
               <section aria-label="Club numbers" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                 <StatCard

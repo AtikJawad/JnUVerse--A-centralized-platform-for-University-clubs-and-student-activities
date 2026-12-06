@@ -991,7 +991,7 @@ export default function ClubDetail() {
                               <span className="material-symbols-outlined text-primary text-[24px]">manage_accounts</span>
                               <div className="flex flex-col">
                                 <span className="text-xs font-bold text-on-surface">Members</span>
-                                <span className="text-[11px] text-text-muted">Review applications and approved roster.</span>
+                                <span className="text-[13px] text-text-muted">See your members and answer requests to join.</span>
                               </div>
                             </div>
                             <Link

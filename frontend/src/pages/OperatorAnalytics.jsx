@@ -350,6 +350,32 @@ export default function OperatorAnalytics() {
                 description="Cancelled events don't count. Attendance only counts events that have ended."
               />
 
+              {(summary.events_launched || 0) === 0 ? (
+                /* screen 31: a club with no events yet gets one friendly card instead of dashes and empty boxes */
+                <div className={`${CARD} p-8 sm:p-10 flex flex-col items-center text-center gap-3`}>
+                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center ${WHITE_TILE} text-primary-container`}>
+                    <HandIcon name="insights" className="w-10 h-10 text-[28px]" />
+                  </div>
+                  <h3 className="text-lg font-bold text-on-surface">
+                    {preset === "all" ? "Your analytics start after your first event" : "No events in this period"}
+                  </h3>
+                  <p className="text-[15px] text-text-muted max-w-lg">
+                    {preset === "all"
+                      ? "Once you publish events, you'll see registrations, attendance and ratings here, month by month."
+                      : "Try a longer period, or All time."}
+                  </p>
+                  {preset === "all" && (
+                    <Link
+                      to="/operator/events/new"
+                      className="inline-flex items-center gap-1.5 h-10 px-5 rounded-full bg-primary text-white text-[14px] font-semibold hover:bg-primary-hover transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[18px]">add</span>
+                      New event
+                    </Link>
+                  )}
+                </div>
+              ) : (
+                <>
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-6">
                 <StatCard
                   icon="event"
@@ -563,6 +589,8 @@ export default function OperatorAnalytics() {
                   </>
                 )}
               </div>
+                </>
+              )}
             </section>
 
             {/* ---------------- How your club compares ---------------- */}
